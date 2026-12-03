@@ -3530,7 +3530,7 @@
       };
 
       function getHwLunchMenuMap() {
-        const extra = lsJsonGet('fd_hw_lunch_menus', {});
+        const extra = lsGetJSON('fd_hw_lunch_menus', {});
         return { ...DEFAULT_HW_LUNCH_MENUS, ...(extra && typeof extra === 'object' ? extra : {}) };
       }
 
