@@ -3529,15 +3529,48 @@
         '2027-01-08': ['유니자장면', '쌀밥', '단무지', '딸기', '블루베리요거트', '새우청경채만두', '배추김치', '우유']
       };
 
+      const DEFAULT_HR_LUNCH_MENUS = {
+        '2026-12-01': { lunch: ['친환경팥밥', '대합살미역국', '한돈육전', '도라지진미고추장볶음', '이색나물', '배추김치', '삼색꿀떡'], snack: ['우리쌀초코스틱케이크', 'ABC착즙주스'] },
+        '2026-12-02': { lunch: ['충무김밥', '김치말이잔치국수', '어묵오징어무침', '현미찹쌀가지부각', '석박지', '친환경딸기'], snack: ['딸기잼샌드위치', '한약재료들어간배도라지주스'] },
+        '2026-12-03': { lunch: ['차조밥', '껍질콩합탕', '파채오리불고기', '깐쇼새우', '맛김', '배추김치', '찐고구마'], snack: ['방울증편', '유기농보리차'] },
+        '2026-12-04': { lunch: ['현미밥', '아욱된장국', '삼치엿장조림', '크림소스미트볼', '참나물팽이버섯무침', '배추김치', '황금향'], snack: ['미니약과도넛', '무농약감귤100%착즙주스'] },
+        '2026-12-07': { lunch: ['찹쌀밥', '청국장찌개', '촉촉한수제포크커틀릿', '들기름막국수', '새우젓애호박볶음', '알타리김치', '골드키위'], snack: ['감자튀김', '새콤달콤딸기'] },
+        '2026-12-08': { lunch: ['귀리밥', '부대찌개', '고등어카레구이', '단호박꿀찜', '파프리카스틱', '배추김치', '오렌지'], snack: ['공룡모양 치킨너겟', '사과즙주스'] },
+        '2026-12-09': { lunch: ['혼합잡곡밥', '조랭이떡국', '안동찜닭', '우엉채강정', '청경채된장나물', '배추김치', '토마토'], snack: ['전복어묵바', '골드파인애플'] },
+        '2026-12-10': { lunch: ['소고기콩나물밥', '시금치된장국', '미니바삭만두', '배추김치', '작은붕어빵', '유기농우리쌀식혜'], snack: ['우리밀제주감귤과즙', '블루베리요거트'] },
+        '2026-12-11': { lunch: ['보리밥', '꽃게탕', '돼지고기짜장볶음', '감자어묵조림', '봄동나물', '깍두기', '바나나'], snack: ['꿀백설기', '샐러드주스'] },
+        '2026-12-14': { lunch: ['혼합잡곡밥', '쇠고기우거지국', '가자미무조림', '토마토프리타타', '브로콜리숙회', '배추김치', '귤'], snack: ['콘마요핫도그', '산양유발효유'] },
+        '2026-12-15': { lunch: ['찹쌀밥', '참치김치찌개', '맵지않아요 떡볶이 김말이튀김', '미니새송이메추리알조림', '시금치나물', '배추김치', '사과'], snack: ['콤비네이션피자설기', '새콤달콤딸기'] },
+        '2026-12-16': { lunch: ['단호박카레라이스', '누룽지탕', '동그랑땡', '통곡물멸치볶음', '깍두기', '밀감푸딩'], snack: ['흑임자찹쌀씨앗호떡', '발효유'] },
+        '2026-12-17': { lunch: ['현미밥', '낙지연포탕', '순살간장양념치킨', '도토리묵무침', '콜라비무생채', '배추김치', '귤'], snack: ['떠먹는 요구르트', '바나나'] },
+        '2026-12-21': { lunch: ['찹쌀밥', '설렁탕', '김치녹두전', '볼어묵볶음', '부추나물', '깍두기', '황금향'], snack: ['우리쌀떡닭꼬치', '포도즙주스'] }
+      };
+
       function getHwLunchMenuMap() {
         const extra = lsGetJSON('fd_hw_lunch_menus', {});
         return { ...DEFAULT_HW_LUNCH_MENUS, ...(extra && typeof extra === 'object' ? extra : {}) };
+      }
+
+      function getHrLunchMenuMap() {
+        const extra = lsGetJSON('fd_hr_lunch_menus', {});
+        return { ...DEFAULT_HR_LUNCH_MENUS, ...(extra && typeof extra === 'object' ? extra : {}) };
       }
 
       function stopLunchSpeech() {
         try {
           if (window.speechSynthesis) window.speechSynthesis.cancel();
         } catch {}
+      }
+
+      function pickSoftKoreanVoice(voices) {
+        const ko = (voices || []).filter(v => (v.lang || '').toLowerCase().startsWith('ko'));
+        if (!ko.length) return null;
+        const preferred = ['natural', 'sun-hi', 'yuna', 'heami', 'google', 'female', '여성'];
+        for (const kw of preferred) {
+          const hit = ko.find(v => (v.name || '').toLowerCase().includes(kw));
+          if (hit) return hit;
+        }
+        return ko[0];
       }
 
       function speakLunchText(text) {
@@ -3550,16 +3583,16 @@
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(text);
           u.lang = 'ko-KR';
-          u.rate = 0.95;
-          u.pitch = 1.05;
+          u.rate = 1.15;
+          u.pitch = 1.0;
           const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-          const koVoice = voices.find(v => (v.lang || '').toLowerCase().startsWith('ko'));
+          const koVoice = pickSoftKoreanVoice(voices);
           if (koVoice) u.voice = koVoice;
-          u.onstart = () => { if (statusEl) statusEl.textContent = '🔊 점심 메뉴를 읽어주는 중이에요...'; };
+          u.onstart = () => { if (statusEl) statusEl.textContent = '🔊 메뉴를 읽어주는 중이에요...'; };
           u.onend = () => { if (statusEl) statusEl.textContent = '✅ 모두 읽어드렸어요! 맛있게 먹어요!'; };
           u.onerror = () => { if (statusEl) statusEl.textContent = '음성 재생을 시작할 수 없어 화면으로 보여드릴게요.'; };
           window.speechSynthesis.speak(u);
-          if (statusEl) statusEl.textContent = '🔊 점심 메뉴를 읽어드려요!';
+          if (statusEl) statusEl.textContent = '🔊 메뉴를 읽어드려요!';
         } catch {
           if (statusEl) statusEl.textContent = '음성 재생을 시작할 수 없어 화면으로 보여드릴게요.';
         }
@@ -3568,8 +3601,7 @@
       let lastLunchSpeech = '';
       function openAndSpeakLunch() {
         const targetDate = getActiveMorningDate();
-        const menuMap = getHwLunchMenuMap();
-        const items = menuMap[targetDate];
+        const isHw = activeMorningKid === 'hyunwoo';
         const [yy, mm, dd] = targetDate.split('-').map(Number);
         const dowNames = ['일', '월', '화', '수', '목', '금', '토'];
         const dow = dowNames[new Date(yy, mm - 1, dd).getDay()];
@@ -3578,23 +3610,52 @@
         const dateEl = document.getElementById('lunchModalDate');
         const bodyEl = document.getElementById('lunchModalBody');
         const replayBtn = document.getElementById('replayLunchBtn');
-        if (titleEl) titleEl.textContent = '🍱 삼성초 현우 오늘 점심';
+        if (titleEl) titleEl.textContent = isHw ? '🍱 삼성초 현우 오늘 점심' : '🍱 사천유치원 해리 오늘 식단';
         if (dateEl) dateEl.textContent = `${yy}년 ${mm}월 ${dd}일 (${dow})`;
 
-        if (Array.isArray(items) && items.length > 0) {
-          if (bodyEl) {
-            bodyEl.innerHTML = items.map(item =>
+        if (isHw) {
+          const items = getHwLunchMenuMap()[targetDate];
+          if (Array.isArray(items) && items.length > 0) {
+            if (bodyEl) {
+              bodyEl.innerHTML = items.map(item =>
+                `<span style="background:#fef9c3;border:1.5px solid #ca8a04;border-radius:10px;padding:5px 10px;font-size:14px;font-weight:800;color:#713f12;">${item}</span>`
+              ).join('');
+            }
+            if (replayBtn) replayBtn.classList.remove('hidden');
+            lastLunchSpeech = `${mm}월 ${dd}일 ${dow}요일 현우 학교 점심 메뉴는 ${items.join(', ')} 입니다. 맛있게 먹어요!`;
+          } else {
+            if (bodyEl) {
+              bodyEl.innerHTML = '<div style="font-size:15px;font-weight:700;color:var(--muted);padding:8px 0;">오늘은 학교 급식이 없는 날이에요! (주말·공휴일 또는 방학)</div>';
+            }
+            if (replayBtn) replayBtn.classList.add('hidden');
+            lastLunchSpeech = `${mm}월 ${dd}일 ${dow}요일은 학교 급식이 없는 날이에요.`;
+          }
+        } else {
+          const entry = getHrLunchMenuMap()[targetDate];
+          if (entry && Array.isArray(entry.lunch) && entry.lunch.length > 0) {
+            const lunchBadges = entry.lunch.map(item =>
+              `<span style="background:#fce7f3;border:1.5px solid #db2777;border-radius:10px;padding:5px 10px;font-size:14px;font-weight:800;color:#831843;">${item}</span>`
+            ).join('');
+            const snackBadges = (entry.snack || []).map(item =>
               `<span style="background:#fef9c3;border:1.5px solid #ca8a04;border-radius:10px;padding:5px 10px;font-size:14px;font-weight:800;color:#713f12;">${item}</span>`
             ).join('');
+            if (bodyEl) {
+              bodyEl.innerHTML = `
+                <div style="width:100%;font-size:12px;font-weight:800;color:#9d174d;">🍽️ 점심</div>
+                ${lunchBadges}
+                ${snackBadges ? `<div style="width:100%;font-size:12px;font-weight:800;color:#92400e;margin-top:6px;">🍪 오후 간식 (오전: 우유)</div>${snackBadges}` : ''}
+              `;
+            }
+            if (replayBtn) replayBtn.classList.remove('hidden');
+            const snackSpeech = entry.snack && entry.snack.length ? ` 오후 간식은 ${entry.snack.join(', ')} 입니다.` : '';
+            lastLunchSpeech = `${mm}월 ${dd}일 ${dow}요일 해리 유치원 점심은 ${entry.lunch.join(', ')} 이고,${snackSpeech} 맛있게 먹어요!`;
+          } else {
+            if (bodyEl) {
+              bodyEl.innerHTML = '<div style="font-size:15px;font-weight:700;color:var(--muted);padding:8px 0;">오늘은 유치원 급식이 없는 날이에요! (주말·체험학습·방학)</div>';
+            }
+            if (replayBtn) replayBtn.classList.add('hidden');
+            lastLunchSpeech = `${mm}월 ${dd}일 ${dow}요일은 유치원 급식이 없는 날이에요.`;
           }
-          if (replayBtn) replayBtn.classList.remove('hidden');
-          lastLunchSpeech = `${mm}월 ${dd}일 ${dow}요일 현우 학교 점심 메뉴는 ${items.join(', ')} 입니다. 맛있게 먹어요!`;
-        } else {
-          if (bodyEl) {
-            bodyEl.innerHTML = '<div style="font-size:15px;font-weight:700;color:var(--muted);padding:8px 0;">오늘은 학교 급식이 없는 날이에요! (주말·공휴일 또는 방학)</div>';
-          }
-          if (replayBtn) replayBtn.classList.add('hidden');
-          lastLunchSpeech = `${mm}월 ${dd}일 ${dow}요일은 학교 급식이 없는 날이에요.`;
         }
         document.getElementById('lunchModal').classList.add('show');
         speakLunchText(lastLunchSpeech);
@@ -3629,7 +3690,8 @@
         }
         const hwLunchBtn = document.getElementById('hwLunchBtn');
         if (hwLunchBtn) {
-          hwLunchBtn.classList.toggle('hidden', activeMorningKid !== 'hyunwoo');
+          hwLunchBtn.classList.remove('hidden');
+          hwLunchBtn.textContent = activeMorningKid === 'hyunwoo' ? '🔊 오늘 점심' : '🔊 오늘 점심·간식';
         }
 
         const todayStr = getLogicalDate(new Date());
