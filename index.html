@@ -1,0 +1,3657 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>가족 대시보드</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --border: #1e293b;
+      --yellow: #fde047;
+      --blue: #3b82f6;
+      --pink: #ec4899;
+      --green: #22c55e;
+      --orange: #f97316;
+      --purple: #8b5cf6;
+      --red: #ef4444;
+      --shadow: 0 4px 0 #1e293b;
+      --shadow-sm: 0 2px 0 #1e293b;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea, select {
+      user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      line-height: 1.5;
+      touch-action: manipulation;
+    }
+
+    body {
+      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      border: 2.5px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
+    }
+
+    button:active, .tapped {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 var(--border);
+    }
+
+    .app-wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ===== 픽셀 아트 헤더 ===== */
+    .pixel-header {
+      position: relative;
+      border: 3px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      background: linear-gradient(180deg, #38bdf8 0%, #7dd3fc 58%, #bae6fd 82%, #86efac 82%, #22c55e 88%, #16a34a 100%);
+      padding: 14px 14px 26px 14px;
+    }
+
+    .pixel-cloud {
+      position: absolute;
+      background: #ffffff;
+      box-shadow:
+        12px 0 0 #ffffff,
+        24px 0 0 #ffffff,
+        6px -8px 0 #ffffff,
+        18px -8px 0 #ffffff,
+        -6px 6px 0 #e0f2fe,
+        30px 6px 0 #e0f2fe;
+      width: 14px;
+      height: 10px;
+      opacity: 0.92;
+      pointer-events: none;
+    }
+    .cloud-1 { top: 22px; left: 18%; transform: scale(1.2); }
+    .cloud-2 { top: 38px; left: 52%; transform: scale(0.95); }
+    .cloud-3 { top: 18px; right: 24%; transform: scale(1.1); }
+
+    .pixel-grass {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 18px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          #15803d 0px, #15803d 12px,
+          #22c55e 12px, #22c55e 24px,
+          #4ade80 24px, #4ade80 30px,
+          #16a34a 30px, #16a34a 42px
+        );
+      border-top: 3px solid var(--border);
+      pointer-events: none;
+    }
+
+    /* 상단 알약 탭 메뉴 */
+    .tab-bar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-pill {
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 2.5px solid var(--border);
+      box-shadow: 0 2px 0 var(--border);
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .tab-pill.active {
+      background: var(--yellow);
+      transform: translateY(1px);
+      box-shadow: 0 1px 0 var(--border);
+    }
+
+    .header-main {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .header-main {
+        flex-direction: row;
+        align-items: stretch;
+        justify-content: space-between;
+      }
+    }
+
+    .clock-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow-sm);
+      min-width: 260px;
+    }
+
+    .town-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: flex-start;
+      background: #dcfce7;
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .dot-clock {
+      font-family: 'JetBrains Mono', 'Pretendard', monospace;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+
+    @media (min-width: 768px) {
+      .dot-clock { font-size: 32px; }
+    }
+
+    .date-line {
+      font-size: 14px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    /* 헤더 오른쪽 흰색 날씨 카드 */
+    .weather-card {
+      background: #ffffff;
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+      flex: 1;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .weather-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .weather-now {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .weather-emoji { font-size: 32px; line-height: 1; }
+    .weather-temp { font-size: 26px; font-weight: 800; }
+    .weather-desc { font-size: 13px; color: var(--muted); }
+
+    .aq-badges { display: flex; gap: 6px; flex-wrap: wrap; }
+    .aq-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      background: #e0f2fe;
+    }
+    .aq-good { background: #bbf7d0; }
+    .aq-mid { background: #bae6fd; }
+    .aq-bad { background: #fed7aa; }
+    .aq-verybad { background: #fecaca; }
+
+    .weather-slots {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .slot-item {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 5px 4px;
+      text-align: center;
+      font-size: 12px;
+    }
+
+    .weather-tip {
+      font-size: 12px;
+      background: #fef9c3;
+      border: 2px solid #eab308;
+      border-radius: 10px;
+      padding: 5px 9px;
+      font-weight: 700;
+    }
+
+    .weather-attr {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .weather-attr a { color: var(--muted); text-decoration: underline; }
+
+    /* ===== 본문 2열 대시보드 (태블릿 768px+ 2열) ===== */
+    .board-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 768px) {
+      .board-grid {
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+      }
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .retro-card {
+      background: var(--card);
+      border: 3px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 2px dashed #cbd5e1;
+      padding-bottom: 8px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-stat {
+      font-size: 12px;
+      font-weight: 700;
+      background: #f1f5f9;
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 9px;
+    }
+
+    /* ===== 월간 캘린더 ===== */
+    .cal-nav { display: flex; align-items: center; gap: 6px; }
+    .cal-nav button { padding: 4px 9px; font-size: 12px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .cal-dow { text-align: center; font-size: 12px; font-weight: 800; color: var(--muted); padding-bottom: 4px; }
+    .cal-dow.sun { color: var(--red); }
+    .cal-dow.sat { color: var(--blue); }
+
+    .cal-cell {
+      min-height: 46px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .cal-cell.empty { background: #f8fafc; border-color: transparent; cursor: default; }
+    .cal-cell.today { border: 3px solid var(--border); background: #fef08a; }
+    .cal-cell.selected { outline: 3px solid var(--blue); }
+    .cal-num { font-size: 12px; font-weight: 700; }
+    .cal-dots { display: flex; gap: 3px; flex-wrap: wrap; justify-content: center; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--border); }
+    .cal-legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: 11px; color: var(--muted); }
+    .legend-item { display: inline-flex; align-items: center; gap: 4px; }
+
+    /* ===== 체크 리스트 공통 ===== */
+    .check-list { display: flex; flex-direction: column; gap: 8px; }
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border: 2.5px solid var(--border);
+      border-radius: 12px;
+      background: #f8fafc;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .check-row.done { background: #dcfce7; border-color: #16a34a; }
+    .check-left { display: flex; align-items: center; gap: 9px; flex: 1; min-width: 0; }
+    .check-box {
+      width: 22px;
+      height: 22px;
+      border: 2.5px solid var(--border);
+      border-radius: 7px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .check-row.done .check-box { background: #22c55e; color: #fff; }
+    .check-text { font-size: 14px; font-weight: 700; word-break: break-word; }
+    .check-row.done .check-text { text-decoration: line-through; color: #475569; }
+
+    .del-btn { padding: 3px 8px; font-size: 12px; background: #fee2e2; border-width: 2px; }
+    .inline-form { display: flex; gap: 6px; flex-wrap: wrap; }
+    .inline-form input, .inline-form select {
+      border: 2.5px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 13px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .inline-form input[type="text"] { flex: 1; min-width: 120px; }
+
+    /* ===== 아이 레벨 카드 ===== */
+    .kids-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 520px) {
+      .kids-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .kid-box {
+      border: 2.5px solid var(--border);
+      border-radius: 14px;
+      padding: 11px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .kid-box.hyunwoo { background: #f0fdf4; }
+    .kid-box.haeri { background: #fff7ed; }
+    .kid-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .kid-name { font-size: 16px; font-weight: 800; }
+    .lv-badge {
+      background: var(--yellow);
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .xp-track {
+      width: 100%;
+      height: 14px;
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      background: #fff;
+      overflow: hidden;
+    }
+    .xp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4ade80, #22c55e);
+      transition: width 0.25s ease;
+    }
+    .kid-meta { display: flex; justify-content: space-between; font-size: 12px; color: #475569; font-weight: 700; }
+
+    /* ===== 포켓몬 키우기 (알 단계 & 부화 경험치) ===== */
+    .incubator-card {
+      border: 2.5px solid var(--border);
+      border-radius: 16px;
+      background: #fff;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .incubator-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .inc-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .inc-egg-icon {
+      font-size: 54px;
+      line-height: 1;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+    }
+
+    /* ===== 공부 할 일 3열 그리드 (사진 속 버튼 스타일) ===== */
+    .study-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 540px) {
+      .study-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 900px) {
+      .study-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .study-btn-item {
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      touch-action: pan-y;
+      box-shadow: 0 1px 0 var(--border);
+      transition: all 0.08s ease;
+    }
+
+    .morning-split {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 768px) {
+      .morning-split { grid-template-columns: 1fr 1fr; }
+    }
+    .morning-kid-box {
+      border: 2.5px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      background: #f8fafc;
+    }
+    .morning-kid-box.hyunwoo {
+      background: #eff6ff;
+      border-color: #2563eb;
+    }
+    .morning-kid-box.haeri {
+      background: #fdf2f8;
+      border-color: #db2777;
+    }
+    .morning-kid-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .check-row {
+      touch-action: pan-y;
+    }
+
+    .day-chip {
+      padding: 4px 8px;
+      font-size: 12px;
+      border-radius: 8px;
+      background: #fff;
+      border: 2px solid var(--border);
+      font-weight: 800;
+      box-shadow: none;
+    }
+    .day-chip.on {
+      background: var(--yellow);
+    }
+    .study-date-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: #fef9c3;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 10px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .study-date-bar input[type="date"] {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      min-width: 150px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .study-date-bar button {
+      padding: 4px 10px;
+      font-size: 12px;
+      background: #fff;
+    }
+
+    .study-btn-item:active {
+      transform: translateY(1px);
+    }
+
+    .study-btn-item.done {
+      background: #e0f2fe;
+      border-color: #0284c7;
+    }
+
+    .study-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .study-item-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .study-item-text {
+      font-size: 14px;
+      font-weight: 800;
+      color: #1e293b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .study-check-circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px dashed #94a3b8;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .study-btn-item.done .study-check-circle {
+      border: 2px solid #0284c7;
+      background: #0284c7;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    /* ===== 포켓몬 도감 그리드 ===== */
+    .dex-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 520px) {
+      .dex-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    @media (min-width: 768px) {
+      .dex-grid { grid-template-columns: repeat(6, 1fr); }
+    }
+
+    .dex-slot {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      background: #f8fafc;
+      text-align: center;
+    }
+
+    .dex-slot.caught {
+      border: 2px solid var(--border);
+      background: #fef9c3;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dex-slot:not(.caught) .dex-emoji { filter: grayscale(1) opacity(0.2); }
+    .dex-img { width: 60px; height: 60px; object-fit: contain; display: block; margin: 0 auto 2px; }
+    .dex-slot:not(.caught) .dex-img { filter: brightness(0) opacity(0.2); }
+
+    /* ===== 포켓몬 도감 놀이터 (호수·풀밭·산 만화 배경) ===== */
+    .pokemon-park {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 210px;
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      background: url('pokemon-park-bg.jpg') center center / cover no-repeat;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 12px;
+    }
+    .park-empty-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.45);
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f172a;
+      text-align: center;
+      padding: 12px;
+    }
+    .park-mon {
+      position: absolute;
+      width: 64px;
+      height: 64px;
+      transform: translate(-50%, -50%);
+      transition: left 2.4s linear, top 2.4s ease-in-out;
+      cursor: pointer;
+      user-select: none;
+    }
+    .park-mon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35));
+      animation: parkHop 1.1s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .park-mon.flip img {
+      transform: scaleX(-1);
+    }
+    .park-mon.legendary img {
+      filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.95));
+    }
+    .park-mon-tag {
+      position: absolute;
+      bottom: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.95);
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .park-mon.show-name .park-mon-tag {
+      opacity: 1;
+    }
+    @keyframes parkHop {
+      0% { margin-top: 0px; }
+      100% { margin-top: -6px; }
+    }
+
+    /* ===== D-day 목록 ===== */
+    .dday-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .dday-badge {
+      background: #e0e7ff;
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 12px;
+    }
+    .dday-badge.soon { background: #fecaca; }
+
+    /* ===== 정리 시간 타이머 ===== */
+    .tidy-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 6px;
+      text-align: center;
+    }
+    .tidy-timer {
+      font-family: 'JetBrains Mono', 'Pretendard', monospace;
+      font-size: 42px;
+      font-weight: 800;
+      color: #0f172a;
+      background: #fef9c3;
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .tidy-tip {
+      background: #e0f2fe;
+      border: 2.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      width: 100%;
+    }
+
+    /* ===== 푸터 한 줄 소식 & 배경음악 ===== */
+    .footer-bar {
+      background: #ffffff;
+      border: 3px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .news-wrap { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 200px; }
+    .news-text { font-size: 13px; font-weight: 700; color: var(--ink); }
+    .footer-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* ===== 등원 도우미 오버레이 ===== */
+    .morning-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: linear-gradient(180deg, #e0f2fe 0%, #fef9c3 100%);
+      padding: 16px;
+      padding-bottom: calc(20px + env(safe-area-inset-bottom));
+      overflow-y: auto;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .morning-overlay.show { display: flex; }
+    .morning-inner { width: 100%; max-width: 640px; display: flex; flex-direction: column; gap: 12px; }
+    .bounce-card {
+      background: #fde047;
+      border: 3px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 14px 16px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 800;
+      animation: bounceCard 1.5s infinite ease-in-out;
+    }
+    @keyframes bounceCard {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .walk-track {
+      background: #ffffff;
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .walk-bar {
+      position: relative;
+      height: 16px;
+      background: #e2e8f0;
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      margin: 12px 18px 6px 18px;
+    }
+    .walk-fill { height: 100%; background: #4ade80; border-radius: 999px; transition: width 0.3s ease; }
+    .walk-chick { position: absolute; top: -15px; font-size: 26px; transform: translateX(-50%); transition: left 0.3s ease; }
+    .walk-ends { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; }
+
+    .hold-btn {
+      position: relative;
+      overflow: hidden;
+      background: #fff;
+      padding: 12px 16px;
+      font-size: 14px;
+      touch-action: none;
+      -webkit-touch-callout: none;
+      user-select: none;
+    }
+    .hold-progress {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: rgba(59, 130, 246, 0.28);
+      pointer-events: none;
+    }
+
+    /* ===== 밤 화면 오버레이 ===== */
+    .night-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 950;
+      background: #000000;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.32);
+      touch-action: manipulation;
+    }
+    .night-overlay.show { display: flex; }
+    .night-clock-wrap { text-align: center; opacity: 0; transition: opacity 0.25s ease; pointer-events: none; }
+    .night-clock-wrap.visible { opacity: 1; }
+    .night-clock {
+      font-family: 'JetBrains Mono', 'Pretendard', monospace;
+      font-size: 44px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.35);
+      margin-bottom: 12px;
+    }
+    .night-date { font-size: 15px; color: rgba(255, 255, 255, 0.28); }
+    .night-unlock-corner {
+      position: absolute;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      right: 18px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.55);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      padding: 12px 14px;
+      border-radius: 12px;
+      overflow: hidden;
+      touch-action: none;
+      -webkit-touch-callout: none;
+      user-select: none;
+      box-shadow: none;
+    }
+    .night-unlock-corner .hold-progress {
+      background: rgba(253, 224, 71, 0.35);
+    }
+
+    /* ===== 포켓몬 부화 팝업 ===== */
+    .hatch-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 980;
+      background: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .hatch-modal.show { display: flex; }
+    .hatch-card {
+      background: #fff;
+      border: 4px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 22px 20px;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      animation: bounceCard 0.8s ease;
+    }
+
+
+    /* 현우(파랑) / 해리(핑크) 전용 테마 */
+    .tab-pill[data-tab="hyunwoo"] {
+      background: #dbeafe;
+      color: #1e40af;
+      border-color: #1d4ed8;
+    }
+    .tab-pill[data-tab="hyunwoo"].active {
+      background: #2563eb;
+      color: #ffffff;
+    }
+    .tab-pill[data-tab="haeri"] {
+      background: #fce7f3;
+      color: #9d174d;
+      border-color: #be185d;
+    }
+    .tab-pill[data-tab="haeri"].active {
+      background: #db2777;
+      color: #ffffff;
+    }
+
+    #view-hyunwoo .retro-card {
+      background: #eff6ff;
+      border-color: #1d4ed8;
+    }
+    #view-hyunwoo .incubator-card {
+      background: #ffffff;
+      border-color: #3b82f6;
+    }
+    #view-hyunwoo .study-btn-item {
+      background: #dbeafe;
+      border-color: #3b82f6;
+    }
+    #view-hyunwoo .study-btn-item.done {
+      background: #2563eb;
+      border-color: #1e3a8a;
+    }
+    #view-hyunwoo .study-btn-item.done .study-item-text {
+      color: #ffffff;
+    }
+    #view-hyunwoo .study-btn-item.done .study-check-circle {
+      background: #ffffff;
+      border-color: #ffffff;
+      color: #2563eb;
+    }
+
+    #view-haeri .retro-card {
+      background: #fdf2f8;
+      border-color: #be185d;
+    }
+    #view-haeri .incubator-card {
+      background: #ffffff;
+      border-color: #ec4899;
+    }
+    #view-haeri .study-btn-item {
+      background: #fce7f3;
+      border-color: #ec4899;
+    }
+    #view-haeri .study-btn-item.done {
+      background: #db2777;
+      border-color: #831843;
+    }
+    #view-haeri .study-btn-item.done .study-item-text {
+      color: #ffffff;
+    }
+    #view-haeri .study-btn-item.done .study-check-circle {
+      background: #ffffff;
+      border-color: #ffffff;
+      color: #db2777;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <!-- 픽셀 아트 헤더 -->
+    <header class="pixel-header">
+      <div class="pixel-cloud cloud-1"></div>
+      <div class="pixel-cloud cloud-2"></div>
+      <div class="pixel-cloud cloud-3"></div>
+      <div class="pixel-grass"></div>
+
+      <nav class="tab-bar" id="tabBar">
+        <button class="tab-pill active" data-tab="dashboard">대시보드</button>
+        <button class="tab-pill" data-tab="kids">🌅 아침 미션</button>
+        <button class="tab-pill" data-tab="hyunwoo">👦 현우 할 일</button>
+        <button class="tab-pill" data-tab="haeri">👧 해리 할 일</button>
+        <button class="tab-pill" data-tab="tidy">정리</button>
+        <button type="button" id="parentModeBtn" style="border-radius:999px;padding:7px 14px;font-size:13px;background:#ffedd5;color:#9a3412;border:2.5px solid var(--border);box-shadow:0 2px 0 var(--border);font-weight:800;margin-left:auto;">🔒 부모 모드</button>
+      </nav>
+
+      <div class="header-main">
+        <div class="clock-box">
+          <div class="town-badge">🏡 사천시 사남면 우리 집</div>
+          <div class="dot-clock" id="headerClock">00:00:00</div>
+          <div class="date-line" id="headerDate">2026년 12월 2일 수요일</div>
+        </div>
+
+        <div class="weather-card" id="weatherCard">
+          <div class="weather-top">
+            <div class="weather-now">
+              <div class="weather-emoji" id="wEmoji">⛅</div>
+              <div>
+                <div class="weather-temp" id="wTemp">--°</div>
+                <div class="weather-desc" id="wDesc">사천시 사남면 날씨 불러오는 중...</div>
+              </div>
+            </div>
+            <div class="aq-badges" id="aqBadges">
+              <span class="aq-badge">미세먼지 확인 중</span>
+            </div>
+          </div>
+          <div class="weather-slots" id="wSlots"></div>
+          <div class="weather-tip" id="wTip">오늘 날씨에 맞춘 외출 팁을 불러오고 있어요.</div>
+          <div class="weather-attr" id="wAttr"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 탭 1: 대시보드 (폰 1열 / 태블릿 768px+ 2열) -->
+    <main id="view-dashboard" class="board-grid">
+      <div class="col-stack">
+        <!-- 월간 캘린더 -->
+        <section class="retro-card">
+          <div class="card-head" style="flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span style="font-size:16px;">📅</span>
+              <select id="calYearSelect" style="border:2px solid var(--border);border-radius:8px;padding:3px 6px;font-family:inherit;font-size:14px;font-weight:800;background:#fff;"></select>
+              <select id="calMonthSelect" style="border:2px solid var(--border);border-radius:8px;padding:3px 6px;font-family:inherit;font-size:14px;font-weight:800;background:#fff;"></select>
+            </div>
+            <div class="cal-nav">
+              <button id="calPrev">◀</button>
+              <button id="calToday">오늘</button>
+              <button id="calNext">▶</button>
+            </div>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+          <div class="cal-legend">
+            <span class="legend-item"><span class="dot" style="background:var(--blue)"></span>동선</span>
+            <span class="legend-item"><span class="dot" style="background:var(--pink)"></span>희정</span>
+            <span class="legend-item"><span class="dot" style="background:var(--green)"></span>현우</span>
+            <span class="legend-item"><span class="dot" style="background:var(--orange)"></span>해리</span>
+            <span class="legend-item"><span class="dot" style="background:var(--purple)"></span>가족</span>
+          </div>
+          <div id="calSelectedPanel"></div>
+        </section>
+
+        <!-- 이번 달 일정 -->
+        <section class="retro-card">
+          <div class="card-head">
+            <h2 class="card-title" id="monthlyEventsTitle">🗓️ 이번 달 일정</h2>
+            <span class="pill-stat" id="todayTomorrowCount">0건</span>
+          </div>
+          <div id="todayTomorrowList" class="check-list"></div>
+        </section>
+      </div>
+
+      <div class="col-stack">
+        <!-- 가족 메모장 (추가·삭제 가능) -->
+        <section class="retro-card">
+          <div class="card-head">
+            <h2 class="card-title">📝 가족 메모장</h2>
+            <span class="pill-stat" id="memoCount">0건</span>
+          </div>
+          <div id="memoList" class="check-list"></div>
+          <div class="inline-form">
+            <select id="memoWhoInput">
+              <option value="가족">가족</option>
+              <option value="동선">동선</option>
+              <option value="희정">희정</option>
+              <option value="현우">현우</option>
+              <option value="해리">해리</option>
+            </select>
+            <input type="text" id="memoTextInput" placeholder="가족에게 남길 메모 입력" />
+            <button id="memoAddBtn" style="background:var(--yellow);">추가</button>
+          </div>
+        </section>
+
+        <!-- 다가오는 날 D-day 목록 -->
+        <section class="retro-card">
+          <div class="card-head">
+            <h2 class="card-title">🎉 다가오는 날</h2>
+            <span class="pill-stat" id="ddayCount">0건</span>
+          </div>
+          <div id="ddayList" class="check-list"></div>
+          <div class="inline-form">
+            <input type="text" id="ddayTitleInput" placeholder="기념일 이름" />
+            <input type="date" id="ddayDateInput" />
+            <select id="ddayCalType">
+              <option value="solar">양력</option>
+              <option value="lunar">음력</option>
+            </select>
+            <select id="ddayRepeatType">
+              <option value="yearly">매년 반복</option>
+              <option value="once">한 번만</option>
+            </select>
+            <button id="ddayAddBtn" style="background:var(--yellow);">추가</button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- 탭 2: 아침 미션 (현우/해리 선택 + 미션·스티커 한 묶음) -->
+    <section id="view-kids" class="col-stack hidden">
+      <div class="retro-card">
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <button type="button" id="morningPickHyunwoo" style="flex:1;padding:10px 12px;font-size:15px;background:#2563eb;color:#fff;">👦 현우 미션 · 스티커</button>
+          <button type="button" id="morningPickHaeri" style="flex:1;padding:10px 12px;font-size:15px;background:#fff;color:#be185d;">👧 해리 미션 · 스티커</button>
+        </div>
+        <div class="card-head">
+          <h2 class="card-title" id="morningKidTitle">👦 현우 아침 미션 (08:00~08:50)</h2>
+          <span class="pill-stat" id="morningTabStat">0/5</span>
+        </div>
+        <div class="study-date-bar parent-only hidden" id="morningDateBar">
+          <span>📅 부모 확인 날짜</span>
+          <input type="date" id="morningDateInput" />
+          <button type="button" id="morningTodayBtn">오늘</button>
+          <button type="button" id="morningResetDateBtn" style="background:#fee2e2;color:#b91c1c;">체크 초기화</button>
+        </div>
+        <div id="morningTabList" style="margin-bottom:14px;"></div>
+        <div style="border-top:2px dashed #cbd5e1;padding-top:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-size:14px;font-weight:800;" id="morningStickerTitle">⭐ 현우 스티커 & 포켓몬 연동</span>
+            <span class="pill-stat parent-only hidden" style="background:#fef08a;">🔓 점수 수정 가능</span>
+          </div>
+          <div id="kidsCardsTab"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 탭 3: 현우 할 일 (포켓몬 키우기 + 현우 공부 목록) -->
+    <section id="view-hyunwoo" class="col-stack hidden">
+      <div class="retro-card">
+        <div class="card-head">
+          <h2 class="card-title">👦 현우의 포켓몬 키우기 & 할 일</h2>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <button type="button" id="hwOpenDexBtn" style="background:#e0f2fe;color:#0369a1;white-space:nowrap;">📖 도감 보기</button>
+            <button id="hwEditTodoBtn" class="parent-only hidden" style="background:var(--yellow);white-space:nowrap;">✏️ 할 일 고치기</button>
+          </div>
+        </div>
+        <div class="incubator-card" id="hwIncubator">
+          <div class="incubator-top">
+            <span class="lv-badge" id="hwEggStage">알 단계</span>
+            <span class="pill-stat" id="hwEggType">⚡ 전기</span>
+          </div>
+          <div class="inc-center">
+            <div class="inc-egg-icon" id="hwEggIcon">🥚</div>
+            <div style="font-size:16px;font-weight:800;" id="hwEggName">현우의 노란 번개 알</div>
+            <div style="font-size:12px;color:var(--muted);font-weight:700;" id="hwEggSub">할 일을 체크하면 경험치가 쌓여요!</div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:4px;">
+              <span>🐣 부화까지 경험치</span>
+              <span id="hwExpText">0 / 8 EXP</span>
+            </div>
+            <div class="xp-track">
+              <div class="xp-fill" id="hwExpFill" style="width:0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap;">
+            <h3 style="margin:0;font-size:15px;font-weight:800;">📝 현우의 공부 목록</h3>
+            <span class="pill-stat" id="hwStudyCount">0 / 0 완료</span>
+          </div>
+          <div class="study-date-bar parent-only hidden" id="hwStudyDateBar">
+            <span>📅 부모 확인 날짜</span>
+            <input type="date" id="hwStudyDateInput" />
+            <button type="button" id="hwStudyTodayBtn">오늘</button>
+          </div>
+          <div class="study-grid" id="hwStudyGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 탭 4: 해리 할 일 (포켓몬 키우기 + 해리 공부 목록) -->
+    <section id="view-haeri" class="col-stack hidden">
+      <div class="retro-card">
+        <div class="card-head">
+          <h2 class="card-title">👧 해리의 포켓몬 키우기 & 할 일</h2>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <button type="button" id="hrOpenDexBtn" style="background:#fce7f3;color:#be185d;white-space:nowrap;">📖 도감 보기</button>
+            <button id="hrEditTodoBtn" class="parent-only hidden" style="background:var(--yellow);white-space:nowrap;">✏️ 할 일 고치기</button>
+          </div>
+        </div>
+        <div class="incubator-card" id="hrIncubator">
+          <div class="incubator-top">
+            <span class="lv-badge" id="hrEggStage">알 단계</span>
+            <span class="pill-stat" id="hrEggType">🌸 물</span>
+          </div>
+          <div class="inc-center">
+            <div class="inc-egg-icon" id="hrEggIcon">🥚</div>
+            <div style="font-size:16px;font-weight:800;" id="hrEggName">해리의 느긋느긋 핑크 알</div>
+            <div style="font-size:12px;color:var(--muted);font-weight:700;" id="hrEggSub">할 일을 체크하면 경험치가 쌓여요!</div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:4px;">
+              <span>🐣 부화까지 경험치</span>
+              <span id="hrExpText">0 / 8 EXP</span>
+            </div>
+            <div class="xp-track">
+              <div class="xp-fill" id="hrExpFill" style="width:0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap;">
+            <h3 style="margin:0;font-size:15px;font-weight:800;">📝 해리의 공부 목록</h3>
+            <span class="pill-stat" id="hrStudyCount">0 / 0 완료</span>
+          </div>
+          <div class="study-date-bar parent-only hidden" id="hrStudyDateBar">
+            <span>📅 부모 확인 날짜</span>
+            <input type="date" id="hrStudyDateInput" />
+            <button type="button" id="hrStudyTodayBtn">오늘</button>
+          </div>
+          <div class="study-grid" id="hrStudyGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 탭 4: 포켓몬 도감 (각자 할 일에서 진입) -->
+    <section id="view-pokemon" class="col-stack hidden">
+      <div class="retro-card" id="dexCardHyunwoo">
+        <div class="card-head">
+          <h2 class="card-title">⚡ 현우의 포켓몬 도감</h2>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <span class="pill-stat" id="dexStatHyunwoo">0/42마리</span>
+            <button type="button" id="hwBackFromDexBtn" style="padding:5px 10px;font-size:12px;background:#e0f2fe;color:#0369a1;">← 현우 할 일</button>
+            <button type="button" id="hwResetDexBtn" class="parent-only hidden" style="padding:4px 8px;font-size:12px;background:#fee2e2;color:#b91c1c;">🗑️ 도감 초기화</button>
+          </div>
+        </div>
+        <div class="pokemon-park" id="parkHyunwoo"></div>
+        <div class="dex-grid" id="dexGridHyunwoo"></div>
+      </div>
+      <div class="retro-card" id="dexCardHaeri">
+        <div class="card-head">
+          <h2 class="card-title">🌸 해리의 포켓몬 도감</h2>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <span class="pill-stat" id="dexStatHaeri">0/42마리</span>
+            <button type="button" id="hrBackFromDexBtn" style="padding:5px 10px;font-size:12px;background:#fce7f3;color:#be185d;">← 해리 할 일</button>
+            <button type="button" id="hrResetDexBtn" class="parent-only hidden" style="padding:4px 8px;font-size:12px;background:#fee2e2;color:#b91c1c;">🗑️ 도감 초기화</button>
+          </div>
+        </div>
+        <div class="pokemon-park" id="parkHaeri"></div>
+        <div class="dex-grid" id="dexGridHaeri"></div>
+      </div>
+    </section>
+
+    <!-- 탭 5: 정리 시간 -->
+    <section id="view-tidy" class="col-stack hidden">
+      <div class="retro-card">
+        <div class="card-head">
+          <h2 class="card-title">🧹 반짝반짝 정리 시간</h2>
+          <span class="pill-stat" id="tidyStickerBadge">시간 안에 끝내면 포켓몬 1마리!</span>
+        </div>
+        <div class="tidy-box">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+            <button class="tidy-preset" data-min="5">5분</button>
+            <button class="tidy-preset" data-min="10">10분</button>
+            <button class="tidy-preset" data-min="15">15분</button>
+          </div>
+          <div class="tidy-timer" id="tidyClock">05:00</div>
+          <div class="tidy-tip" id="tidyTip">💡 장난감은 큰 상자부터 먼저 담으면 금방 끝나요!</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+            <button id="tidyStartBtn" style="background:#bae6fd;">시작</button>
+            <button id="tidyPauseBtn">잠깐 멈춤</button>
+            <button id="tidyResetBtn">다시 맞추기</button>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;margin-top:6px;">
+            <select id="tidyKidSelect" style="border:2.5px solid var(--border);border-radius:10px;padding:8px;font-family:inherit;font-weight:700;">
+              <option value="both">현우·해리 함께</option>
+              <option value="hyunwoo">현우</option>
+              <option value="haeri">해리</option>
+            </select>
+            <button id="tidyFinishBtn" style="background:var(--yellow);padding:10px 18px;font-size:16px;">🎉 정리 끝! 포켓몬 잡기</button>
+            <button id="tidyCancelRewardBtn" style="background:#fee2e2;color:#b91c1c;padding:10px 14px;font-size:14px;">↩️ 점수 취소</button>
+            <button id="tidyResetExpBtn" class="parent-only hidden" style="background:#fecaca;color:#991b1b;padding:10px 14px;font-size:14px;">🗑️ 경험치 초기화</button>
+          </div>
+          <div id="tidyEvoPreview" style="width:100%;margin-top:8px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 맨 아래: 한 줄 소식 + 배경음악 재생 버튼 -->
+    <footer class="footer-bar">
+      <div class="news-wrap">
+        <span>📢</span>
+        <span class="news-text" id="newsText">오늘도 사이좋게, 즐거운 하루 보내요!</span>
+        <button id="newsEditBtn" style="padding:4px 9px;font-size:12px;">고치기</button>
+      </div>
+      <div class="inline-form hidden" id="newsForm" style="flex:1;">
+        <input type="text" id="newsInput" placeholder="가족 한 줄 소식 입력" />
+        <button id="newsSaveBtn">저장</button>
+      </div>
+      <div class="footer-actions">
+        <button id="bgmBtn">🎵 배경음악 켜기</button>
+        <button id="nightPreviewBtn" style="font-size:12px;">🌙 밤 화면</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 공부 할 일 추가/삭제 모달 -->
+  <div class="hatch-modal" id="editModal" style="z-index:910;">
+    <div class="hatch-card" style="max-width:440px;text-align:left;align-items:stretch;">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px dashed #cbd5e1;padding-bottom:8px;">
+        <h3 style="margin:0;font-size:16px;font-weight:800;">✏️ <span id="editKidName">현우</span> 공부 할 일 고치기</h3>
+        <button id="closeEditModal" style="padding:4px 8px;font-size:12px;">✕</button>
+      </div>
+      <div id="editListWrap" style="max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin:8px 0;"></div>
+      <div style="display:flex;flex-direction:column;gap:6px;background:#f8fafc;border:2px solid var(--border);border-radius:12px;padding:8px;margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span style="font-size:12px;font-weight:800;">📅 해야 하는 요일</span>
+          <div style="display:flex;gap:4px;">
+            <button type="button" class="day-chip" id="dayPresetAll" style="font-size:11px;padding:2px 7px;">매일</button>
+            <button type="button" class="day-chip" id="dayPresetWeek" style="font-size:11px;padding:2px 7px;">월~금</button>
+            <button type="button" class="day-chip" id="dayPresetWknd" style="font-size:11px;padding:2px 7px;">주말</button>
+          </div>
+        </div>
+        <div id="newTodoDaysWrap" style="display:flex;gap:4px;flex-wrap:wrap;">
+          <button type="button" class="day-chip on" data-dow="1">월</button>
+          <button type="button" class="day-chip on" data-dow="2">화</button>
+          <button type="button" class="day-chip on" data-dow="3">수</button>
+          <button type="button" class="day-chip on" data-dow="4">목</button>
+          <button type="button" class="day-chip on" data-dow="5">금</button>
+          <button type="button" class="day-chip on" data-dow="6">토</button>
+          <button type="button" class="day-chip on" data-dow="0">일</button>
+        </div>
+      </div>
+      <div class="inline-form">
+        <input type="text" id="newTodoEmoji" placeholder="이모지(📐)" style="width:65px;text-align:center;" />
+        <input type="text" id="newTodoText" placeholder="새 공부 할 일" style="flex:1;" />
+        <button id="addTodoBtn" style="background:var(--yellow);white-space:nowrap;">추가</button>
+        <button id="cancelEditTodoBtn" class="hidden" style="background:#e2e8f0;white-space:nowrap;">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 등원 도우미 잠금 화면 (평일 08:00~08:50) -->
+  <div class="morning-overlay" id="morningOverlay">
+    <div class="morning-inner">
+      <div class="bounce-card" id="morningBounce">🐣 같이 하자! 오늘도 신나는 등원 준비!</div>
+      <div class="walk-track">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:800;">
+          <span id="morningClockText">지금 08:00</span>
+          <span id="morningLeftText">출발까지 50분</span>
+        </div>
+        <div class="walk-bar">
+          <div class="walk-fill" id="morningWalkFill" style="width:0%;"></div>
+          <div class="walk-chick" id="morningChick" style="left:0%;">🐣</div>
+        </div>
+        <div class="walk-ends">
+          <span>🐣 출발 준비</span>
+          <span>🏫 등원 완료!</span>
+        </div>
+      </div>
+      <div class="retro-card">
+        <div class="card-head">
+          <h2 class="card-title">🎒 등원 미션</h2>
+          <button id="gentleModeBtn" style="font-size:12px;">🐢 늦어도 괜찮아 모드: 꺼짐</button>
+        </div>
+        <div id="morningMissionList" class="morning-split"></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="hold-btn" id="adultUnlockBtn">
+          <span class="hold-progress" id="adultHoldProgress"></span>
+          <span style="position:relative;z-index:1;">🔒 출발까지 (어른: 3초 길게 눌러 10분 해제)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 밤 화면 오버레이 (22:00~07:00) -->
+  <div class="night-overlay" id="nightOverlay">
+    <div class="night-clock-wrap" id="nightClockWrap">
+      <div class="night-clock" id="nightClock">22:00</div>
+      <div class="night-date" id="nightDate">잘 자요, 우리 가족</div>
+    </div>
+    <button type="button" class="night-unlock-corner" id="nightSnoozeBtn">
+      <span class="hold-progress" id="nightHoldProgress"></span>
+      <span style="position:relative;z-index:1;">3초 길게 눌러 밤 화면 끄기</span>
+    </button>
+  </div>
+
+  <!-- 포켓몬 부화 축하 팝업 -->
+  <div class="hatch-modal" id="hatchModal">
+    <div class="hatch-card">
+      <div style="font-size:14px;font-weight:800;color:#0284c7;" id="hatchWho">현우의 알이 부화했어요!</div>
+      <div style="font-size:64px;line-height:1;" id="hatchEmoji">⚡</div>
+      <div style="font-size:22px;font-weight:900;" id="hatchName">피카츄</div>
+      <div style="font-size:13px;color:var(--muted);font-weight:700;">도감에 새로운 포켓몬이 등록되었어요!</div>
+      <button id="closeHatchBtn" style="background:var(--yellow);width:100%;padding:10px;font-size:16px;">신난다! 확인</button>
+    </div>
+  </div>
+
+  <!-- 부모 모드 비밀번호 모달 -->
+  <div class="hatch-modal" id="parentPinModal" style="z-index:995;">
+    <div class="hatch-card" style="max-width:360px;text-align:left;align-items:stretch;">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px dashed #cbd5e1;padding-bottom:8px;">
+        <h3 style="margin:0;font-size:16px;font-weight:800;">🔒 부모 모드 잠금 해제</h3>
+        <button id="closePinModal" style="padding:4px 8px;font-size:12px;">✕</button>
+      </div>
+      <div style="font-size:13px;color:var(--muted);">일정·메모·기념일·할 일을 삭제하려면 비밀번호를 입력하세요. (초기 비번: <b>0000</b>)</div>
+      <div id="pinErrMsg" style="font-size:12px;color:var(--red);font-weight:700;display:none;">비밀번호가 맞지 않아요.</div>
+      <div class="inline-form">
+        <input type="password" id="parentPinInput" inputmode="numeric" placeholder="비밀번호 입력" style="flex:1;" />
+        <button id="parentPinConfirmBtn" style="background:var(--yellow);">확인</button>
+      </div>
+      <div style="border-top:1px dashed #cbd5e1;padding-top:8px;margin-top:4px;">
+        <div style="font-size:12px;font-weight:700;margin-bottom:4px;">비밀번호 변경 (현재 비번 입력 후 새 비번)</div>
+        <div class="inline-form">
+          <input type="password" id="newPinInput" inputmode="numeric" placeholder="새 비밀번호 (4자리 등)" style="flex:1;" />
+          <button id="changePinBtn" style="font-size:12px;">비번 변경</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // ===== 1. 날짜 및 새벽 4시 기준 논리 날짜 =====
+      function getLogicalDate(d) {
+        const dt = new Date(d.getTime());
+        if (dt.getHours() < 4) dt.setDate(dt.getDate() - 1);
+        return formatYMD(dt);
+      }
+
+      function formatYMD(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function formatKoreanDate(d) {
+        const days = ['일', '월', '화', '수', '목', '금', '토'];
+        return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${days[d.getDay()]}요일`;
+      }
+
+      function pad2(n) { return String(n).padStart(2, '0'); }
+
+      function onTap(el, handler) {
+        if (!el) return;
+        let activePointerId = null;
+        let startX = 0;
+        let startY = 0;
+        let moved = false;
+
+        el.addEventListener('pointerdown', function (e) {
+          if (e.button && e.button !== 0) return;
+          activePointerId = e.pointerId;
+          startX = e.clientX;
+          startY = e.clientY;
+          moved = false;
+        });
+
+        el.addEventListener('pointermove', function (e) {
+          if (e.pointerId !== activePointerId || moved) return;
+          if (Math.abs(e.clientX - startX) > 8 || Math.abs(e.clientY - startY) > 8) {
+            moved = true;
+          }
+        });
+
+        el.addEventListener('pointercancel', function (e) {
+          if (e.pointerId === activePointerId) {
+            activePointerId = null;
+            moved = false;
+          }
+        });
+
+        el.addEventListener('pointerup', function (e) {
+          if (e.pointerId !== activePointerId) return;
+          const wasMoved = moved;
+          activePointerId = null;
+          moved = false;
+          if (!wasMoved) {
+            handler(e);
+          }
+        });
+
+        el.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handler(e);
+          }
+        });
+      }
+
+      // ===== 2. 기본 데이터: 사진 속 현우 15개 & 해리 기본 목록 =====
+      const DEFAULT_HYUNWOO_STUDY = [
+        { id: 'hw_1', icon: '📐', text: '수비수학' },
+        { id: 'hw_2', icon: '🔢', text: '원리셈' },
+        { id: 'hw_3', icon: '📖', text: '영어리딩' },
+        { id: 'hw_4', icon: '🍲', text: '워드파이' },
+        { id: 'hw_5', icon: '🏆', text: '최상위수학' },
+        { id: 'hw_6', icon: '🧩', text: '플라토' },
+        { id: 'hw_7', icon: '🔤', text: '영단어' },
+        { id: 'hw_8', icon: '🀄', text: '한자' },
+        { id: 'hw_9', icon: '🖍️', text: '틀린것' },
+        { id: 'hw_10', icon: '📚', text: '영어책' },
+        { id: 'hw_11', icon: '🎧', text: '영어듣기' },
+        { id: 'hw_12', icon: '🎒', text: '학교숙제' },
+        { id: 'hw_13', icon: '🇰🇷', text: '국어활동' },
+        { id: 'hw_14', icon: '✏️', text: '중심문장3' },
+        { id: 'hw_15', icon: '📐', text: '19단' }
+      ];
+
+      const DEFAULT_HAERI_STUDY = [
+        { id: 'hr_1', icon: '🦷', text: '스스로 양치하기' },
+        { id: 'hr_2', icon: '🧼', text: '세수하고 로션바르기' },
+        { id: 'hr_3', icon: '📚', text: '그림책 1권 읽기' },
+        { id: 'hr_4', icon: '🖍️', text: '선 긋기 놀이' },
+        { id: 'hr_5', icon: '🧩', text: '퍼즐 맞추기' },
+        { id: 'hr_6', icon: '🧸', text: '내 장난감 정리하기' },
+        { id: 'hr_7', icon: '🎒', text: '유치원 가방 챙기기' },
+        { id: 'hr_8', icon: '🥛', text: '우유 마시기' },
+        { id: 'hr_9', icon: '👟', text: '스스로 신발 신기' }
+      ];
+
+      const DEFAULT_DDAYS = [
+        { id: 'd_hyunwoo', title: '현우 생일', month: 11, day: 11, calType: 'solar', yearly: true },
+        { id: 'd_haeri', title: '해리 생일', month: 9, day: 7, calType: 'solar', yearly: true },
+        { id: 'd_heejeong', title: '희정 생일', month: 8, day: 20, calType: 'solar', yearly: true },
+        { id: 'd_dongseon', title: '동선 생일', month: 5, day: 27, calType: 'lunar', yearly: true },
+        { id: 'd_xmas', title: '크리스마스', month: 12, day: 25, calType: 'solar', yearly: true }
+      ];
+
+      const MORNING_MISSIONS = [
+        { id: 'brush', label: '양치하기', icon: '🦷', praise: '와! 양치하기 끝! 입안이 개운해졌네!' },
+        { id: 'wash', label: '세수하기', icon: '🧼', praise: '세수하기 성공! 얼굴이 반짝반짝 빛난다!' },
+        { id: 'dress', label: '옷 입기', icon: '👕', praise: '스스로 옷 입기 완료! 정말 멋지다!' },
+        { id: 'eat', label: '아침 먹기', icon: '🍚', praise: '아침 밥 뚝딱! 오늘 힘이 불끈 나겠는데?' },
+        { id: 'bag', label: '가방 챙기기 (물·준비물)', icon: '🎒', praise: '가방까지 완벽해! 이제 출발할 준비 끝!' }
+      ];
+
+      const TIDY_TIPS = [
+        '💡 장난감은 큰 상자부터 먼저 담으면 금방 끝나요!',
+        '💡 바닥에 떨어진 책부터 책장에 꽂아 볼까요?',
+        '💡 양말은 짝꿍끼리 모아서 바구니에 쏙!',
+        '💡 블록은 색깔이나 크기 상관없이 한 통에 모아도 좋아요!',
+        '💡 정리 끝나면 오늘의 포켓몬이 기다리고 있어요!'
+      ];
+
+      const POKEMON_LINES = [
+        { key: 'bulbasaur_line', type: '풀', egg: '초록 씨앗 알', stages: ['bulbasaur', 'ivysaur', 'venusaur'] },
+        { key: 'charmander_line', type: '불꽃', egg: '붉은 불꽃 알', stages: ['charmander', 'charmeleon', 'charizard'] },
+        { key: 'squirtle_line', type: '물', egg: '푸른 물방울 알', stages: ['squirtle', 'wartortle', 'blastoise'] },
+        { key: 'pikachu_line', type: '전기', egg: '노란 번개 알', stages: ['pichu', 'pikachu', 'raichu'] },
+        { key: 'jigglypuff_line', type: '요정', egg: '분홍 노래 알', stages: ['igglybuff', 'jigglypuff', 'wigglytuff'] },
+        { key: 'gengar_line', type: '고스트', egg: '장난꾸러기 유령 알', stages: ['gastly', 'haunter', 'gengar'] },
+        { key: 'dragonite_line', type: '드래곤', egg: '신비한 비늘 알', stages: ['dratini', 'dragonair', 'dragonite'] },
+        { key: 'chikorita_line', type: '풀', egg: '향긋한 나뭇잎 알', stages: ['chikorita', 'bayleef', 'meganium'] },
+        { key: 'cyndaquil_line', type: '불꽃', egg: '톡톡 불씨 알', stages: ['cyndaquil', 'quilava', 'typhlosion'] },
+        { key: 'totodile_line', type: '물', egg: '장난꾸러기 악어 알', stages: ['totodile', 'croconaw', 'feraligatr'] },
+        { key: 'piplup_line', type: '물', egg: '총총 펭귄 알', stages: ['piplup', 'prinplup', 'empoleon'] },
+        { key: 'greninja_line', type: '물', egg: '날렵한 닌자 알', stages: ['froakie', 'frogadier', 'greninja'] },
+        { key: 'mewtwo_leg', type: '에스퍼', egg: '무지개 전설 알', stages: ['mewtwo'], legendary: true },
+        { key: 'mew_leg', type: '에스퍼', egg: '신비의 환상 알', stages: ['mew'], legendary: true },
+        { key: 'lugia_leg', type: '에스퍼·비행', egg: '은빛 바다 전설 알', stages: ['lugia'], legendary: true },
+        { key: 'rayquaza_leg', type: '드래곤·비행', egg: '에메랄드 하늘 전설 알', stages: ['rayquaza'], legendary: true },
+        { key: 'arceus_leg', type: '노말', egg: '황금빛 창조 전설 알', stages: ['arceus'], legendary: true },
+        { key: 'zacian_leg', type: '요정·강철', egg: '푸른 검의 전설 알', stages: ['zacian'], legendary: true }
+      ];
+
+      const POKEMON_ROSTER = [
+        { id: 'bulbasaur', name: '이상해씨', type: '풀' },
+        { id: 'ivysaur', name: '이상해풀', type: '풀' },
+        { id: 'venusaur', name: '이상해꽃', type: '풀' },
+        { id: 'charmander', name: '파이리', type: '불꽃' },
+        { id: 'charmeleon', name: '리자드', type: '불꽃' },
+        { id: 'charizard', name: '리자몽', type: '불꽃' },
+        { id: 'squirtle', name: '꼬부기', type: '물' },
+        { id: 'wartortle', name: '어니부기', type: '물' },
+        { id: 'blastoise', name: '거북왕', type: '물' },
+        { id: 'pichu', name: '피츄', type: '전기' },
+        { id: 'pikachu', name: '피카츄', type: '전기' },
+        { id: 'raichu', name: '라이츄', type: '전기' },
+        { id: 'igglybuff', name: '푸푸린', type: '요정' },
+        { id: 'jigglypuff', name: '푸린', type: '요정' },
+        { id: 'wigglytuff', name: '푸크린', type: '요정' },
+        { id: 'gastly', name: '고오스', type: '고스트' },
+        { id: 'haunter', name: '고우스트', type: '고스트' },
+        { id: 'gengar', name: '팬텀', type: '고스트' },
+        { id: 'dratini', name: '미뇽', type: '드래곤' },
+        { id: 'dragonair', name: '신뇽', type: '드래곤' },
+        { id: 'dragonite', name: '망나뇽', type: '드래곤' },
+        { id: 'chikorita', name: '치코리타', type: '풀' },
+        { id: 'bayleef', name: '베이리프', type: '풀' },
+        { id: 'meganium', name: '메가니움', type: '풀' },
+        { id: 'cyndaquil', name: '브케인', type: '불꽃' },
+        { id: 'quilava', name: '마그케인', type: '불꽃' },
+        { id: 'typhlosion', name: '블레이범', type: '불꽃' },
+        { id: 'totodile', name: '리아코', type: '물' },
+        { id: 'croconaw', name: '엘리게이', type: '물' },
+        { id: 'feraligatr', name: '장크로다일', type: '물' },
+        { id: 'piplup', name: '팽도리', type: '물' },
+        { id: 'prinplup', name: '팽태자', type: '물' },
+        { id: 'empoleon', name: '엠페르트', type: '물' },
+        { id: 'froakie', name: '개구마르', type: '물' },
+        { id: 'frogadier', name: '개굴반장', type: '물' },
+        { id: 'greninja', name: '개굴닌자', type: '물' },
+        { id: 'mewtwo', name: '뮤츠', type: '에스퍼', legendary: true },
+        { id: 'mew', name: '뮤', type: '에스퍼', legendary: true },
+        { id: 'lugia', name: '루기아', type: '에스퍼·비행', legendary: true },
+        { id: 'rayquaza', name: '레쿠쟈', type: '드래곤·비행', legendary: true },
+        { id: 'arceus', name: '아르세우스', type: '노말', legendary: true },
+        { id: 'zacian', name: '자시안', type: '요정·강철', legendary: true }
+      ];
+      const POKEMON_MAP = Object.fromEntries(POKEMON_ROSTER.map(p => [p.id, p]));
+      const POKEMON_DEX = {
+        bulbasaur:1,ivysaur:2,venusaur:3,charmander:4,charmeleon:5,charizard:6,
+        squirtle:7,wartortle:8,blastoise:9,pichu:172,pikachu:25,raichu:26,
+        igglybuff:174,jigglypuff:39,wigglytuff:40,gastly:92,haunter:93,gengar:94,
+        dratini:147,dragonair:148,dragonite:149,chikorita:152,bayleef:153,meganium:154,
+        cyndaquil:155,quilava:156,typhlosion:157,totodile:158,croconaw:159,feraligatr:160,
+        piplup:393,prinplup:394,empoleon:395,froakie:656,frogadier:657,greninja:658,
+        mewtwo:150,mew:151,lugia:249,rayquaza:384,arceus:493,zacian:888
+      };
+      document.addEventListener('error', (e) => {
+        const img = e.target;
+        if (img && img.tagName === 'IMG' && !img.dataset.fbDone) {
+          const m = (img.getAttribute('src') || '').match(/pokemon\/([a-z0-9-]+)\.png/);
+          if (m && POKEMON_DEX[m[1]]) {
+            img.dataset.fbDone = '1';
+            img.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${POKEMON_DEX[m[1]]}.png`;
+          }
+        }
+      }, true);
+
+      const PERSON_COLORS = {
+        '동선': '#3b82f6',
+        '희정': '#ec4899',
+        '현우': '#22c55e',
+        '해리': '#f97316',
+        '가족': '#8b5cf6'
+      };
+
+      function lsGet(k, fb) {
+        try { const v = localStorage.getItem(k); return v === null ? fb : v; } catch (e) { return fb; }
+      }
+      function lsSet(k, v) {
+        try { localStorage.setItem(k, String(v)); } catch (e) {}
+      }
+      function lsRemove(k) {
+        try { localStorage.removeItem(k); } catch (e) {}
+      }
+      function lsGetJSON(k, fb) {
+        const raw = lsGet(k, null);
+        if (raw === null) return fb;
+        try { return JSON.parse(raw); } catch (e) { return fb; }
+      }
+
+      function getItemsByPrefix(prefix, defaults) {
+        const items = [];
+        const deletedIds = new Set(lsGetJSON(prefix + '_deleted', []));
+        const foundIds = new Set();
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith(prefix + 'item_')) {
+              const id = k.slice((prefix + 'item_').length);
+              if (!deletedIds.has(id)) {
+                const obj = lsGetJSON(k, null);
+                if (obj) { items.push(obj); foundIds.add(id); }
+              }
+            }
+          }
+        } catch (e) {}
+        defaults.forEach(d => {
+          if (!deletedIds.has(d.id) && !foundIds.has(d.id)) items.push(d);
+        });
+        return items;
+      }
+
+      function saveItemByKey(prefix, obj) {
+        lsSet(prefix + 'item_' + obj.id, JSON.stringify(obj));
+      }
+
+      function deleteItemByKey(prefix, id) {
+        lsRemove(prefix + 'item_' + id);
+        const deleted = lsGetJSON(prefix + '_deleted', []);
+        if (!deleted.includes(id)) {
+          deleted.push(id);
+          lsSet(prefix + '_deleted', JSON.stringify(deleted));
+        }
+      }
+
+      // ===== 3. 상태 변수 =====
+      const nowInit = new Date();
+      let calYear = nowInit.getFullYear();
+      let calMonth = nowInit.getMonth();
+      let calSelectedDate = formatYMD(nowInit);
+      let currentTab = sessionStorage.getItem('fd_tab') || 'dashboard';
+      let activeKid = 'hyunwoo'; // 'hyunwoo' | 'haeri'
+      let forceMorningPreview = false;
+      let forceNightPreview = false;
+
+      function speakPraise(text) {
+        try {
+          if (typeof window.speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined') {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'ko-KR';
+            u.rate = 1.02;
+            u.pitch = 1.12;
+            window.speechSynthesis.speak(u);
+          }
+        } catch (e) {}
+      }
+
+      // ===== 4. 탭 전환 =====
+      let dexOwner = 'hyunwoo';
+      function switchTab(tab) {
+        currentTab = tab;
+        sessionStorage.setItem('fd_tab', tab);
+        const activeNav = tab === 'pokemon' ? dexOwner : tab;
+        document.querySelectorAll('.tab-pill').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === activeNav);
+        });
+        ['dashboard', 'kids', 'hyunwoo', 'haeri', 'pokemon', 'tidy'].forEach(t => {
+          const el = document.getElementById('view-' + t);
+          if (el) el.classList.toggle('hidden', t !== tab);
+        });
+      }
+
+      function openKidDex(kid) {
+        dexOwner = kid === 'haeri' ? 'haeri' : 'hyunwoo';
+        document.getElementById('dexCardHyunwoo').classList.toggle('hidden', dexOwner !== 'hyunwoo');
+        document.getElementById('dexCardHaeri').classList.toggle('hidden', dexOwner !== 'haeri');
+        switchTab('pokemon');
+      }
+
+      onTap(document.getElementById('hwOpenDexBtn'), () => openKidDex('hyunwoo'));
+      onTap(document.getElementById('hrOpenDexBtn'), () => openKidDex('haeri'));
+      onTap(document.getElementById('hwBackFromDexBtn'), () => switchTab('hyunwoo'));
+      onTap(document.getElementById('hrBackFromDexBtn'), () => switchTab('haeri'));
+
+      document.querySelectorAll('.tab-pill').forEach(btn => {
+        onTap(btn, () => switchTab(btn.dataset.tab));
+      });
+      if (!['dashboard', 'kids', 'hyunwoo', 'haeri', 'tidy'].includes(currentTab)) currentTab = 'dashboard';
+      switchTab(currentTab);
+
+      // ===== 5. 날씨 렌더링 =====
+      function getAqClass(grade) {
+        if (grade === '좋음') return 'aq-good';
+        if (grade === '나쁨') return 'aq-bad';
+        if (grade === '매우나쁨') return 'aq-verybad';
+        return 'aq-mid';
+      }
+
+      function renderMarkdownLink(md) {
+        const m = /^\[([^\]]+)\]\((https?:\/\/[^\)]+)\)$/.exec(md || '');
+        if (!m) return md || '';
+        return `<a href="${m[2]}" target="_blank" rel="noopener">${m[1]}</a>`;
+      }
+
+      function renderWeather(w) {
+        if (!w) return;
+        document.getElementById('wEmoji').textContent = w.emoji || '🌤️';
+        document.getElementById('wTemp').textContent = w.temp_c !== null && w.temp_c !== undefined ? `${w.temp_c}°` : '--°';
+        const hl = (w.high_c !== undefined && w.low_c !== undefined) ? ` (최저 ${w.low_c}° / 최고 ${w.high_c}°)` : '';
+        document.getElementById('wDesc').textContent = `${w.place_ko || '사천시 사남면'} · ${w.condition_ko || ''}${hl}`;
+
+        const aq = w.air_quality || {};
+        const pm10 = aq.pm10 || {};
+        const pm25 = aq.pm25 || {};
+        document.getElementById('aqBadges').innerHTML = `
+          <span class="aq-badge ${getAqClass(pm10.grade_1h)}">미세먼지 ${pm10.grade_1h || '-'} (${pm10.value ?? '-'})</span>
+          <span class="aq-badge ${getAqClass(pm25.grade_1h)}">초미세 ${pm25.grade_1h || '-'} (${pm25.value ?? '-'})</span>
+        `;
+
+        const slots = w.slots || [];
+        document.getElementById('wSlots').innerHTML = slots.map(s => `
+          <div class="slot-item">
+            <div style="font-weight:800;">${s.hour}</div>
+            <div style="font-size:18px;margin:2px 0;">${s.emoji}</div>
+            <div style="font-weight:700;">${s.temp_c !== null && s.temp_c !== undefined ? s.temp_c + '°' : '-'}</div>
+          </div>
+        `).join('');
+
+        document.getElementById('wTip').textContent = `💡 ${w.tip || '오늘도 좋은 하루 보내세요!'}`;
+        const attr1 = renderMarkdownLink(w.weather_attribution);
+        const attr2 = renderMarkdownLink(aq.attribution);
+        document.getElementById('wAttr').innerHTML = `${attr1} · ${attr2}`;
+      }
+
+      function fetchPublicSacheonWeather() {
+        const wUrl = 'https://api.open-meteo.com/v1/forecast?latitude=35.07&longitude=128.08&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul';
+        const aqUrl = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=35.07&longitude=128.08&current=pm10,pm2_5';
+        Promise.all([
+          fetch(wUrl).then(r => r.json()).catch(() => null),
+          fetch(aqUrl).then(r => r.json()).catch(() => null)
+        ]).then(([wData, aqData]) => {
+          if (!wData || !wData.current) return;
+          const code = wData.current.weather_code;
+          const condMap = {
+            0:'맑음',1:'대체로 맑음',2:'구름 조금',3:'흐림',45:'안개',48:'안개',
+            51:'이슬비',53:'이슬비',55:'이슬비',61:'약한 비',63:'비',65:'강한 비',
+            71:'눈',73:'눈',75:'강한 눈',80:'소나기',81:'소나기',95:'뇌우'
+          };
+          const iconMap = { 0:'☀️',1:'🌤️',2:'⛅',3:'☁️',45:'🌫️',48:'🌫️',51:'🌦️',53:'🌦️',55:'🌧️',61:'🌧️',63:'🌧️',65:'⛈️',71:'❄️',73:'❄️',75:'❄️',80:'🌦️',81:'🌧️',95:'⛈️' };
+          const pm10 = aqData && aqData.current ? Math.round(aqData.current.pm10 || 0) : '-';
+          const pm25 = aqData && aqData.current ? Math.round(aqData.current.pm2_5 || 0) : '-';
+          const grade = pm10 === '-' ? '보통' : (pm10 <= 30 && pm25 <= 15 ? '좋음' : (pm10 <= 80 && pm25 <= 35 ? '보통' : '나쁨'));
+          const hi = wData.daily && wData.daily.temperature_2m_max ? Math.round(wData.daily.temperature_2m_max[0]) : '-';
+          const lo = wData.daily && wData.daily.temperature_2m_min ? Math.round(wData.daily.temperature_2m_min[0]) : '-';
+          const rain = wData.daily && wData.daily.precipitation_probability_max ? wData.daily.precipitation_probability_max[0] : 0;
+          renderWeather({
+            area: '경남 사천시 사남면',
+            temp_c: Math.round(wData.current.temperature_2m),
+            condition: condMap[code] || '맑음',
+            icon: iconMap[code] || '🌤️',
+            hi_c: hi,
+            lo_c: lo,
+            rain_pct: rain,
+            tip: rain >= 40 ? '우산을 챙겨 주세요!' : '오늘도 좋은 하루 보내세요!',
+            air_quality: { station: '사남면', grade, pm10, pm25, attribution: 'Open-Meteo' },
+            weather_attribution: 'Open-Meteo'
+          });
+        }).catch(() => {});
+      }
+
+      if (window.initialData && window.initialData.weather) {
+        renderWeather(window.initialData.weather);
+      } else {
+        fetch('api/weather').then(r => {
+          if (!r.ok) throw new Error('no backend');
+          return r.json();
+        }).then(res => {
+          if (res && res.weather) renderWeather(res.weather);
+          else fetchPublicSacheonWeather();
+        }).catch(() => fetchPublicSacheonWeather());
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          fetch('api/weather').then(r => {
+            if (!r.ok) throw new Error('no backend');
+            return r.json();
+          }).then(res => {
+            if (res && res.weather) renderWeather(res.weather);
+            else fetchPublicSacheonWeather();
+          }).catch(() => fetchPublicSacheonWeather());
+        }
+      });
+
+      // ===== 6. 월간 캘린더 & 오늘/내일 일정 =====
+      function getCalendarEvents() {
+        const base = getItemsByPrefix('fd_cal_', []);
+        const ddays = getItemsByPrefix('fd_dday_', DEFAULT_DDAYS);
+        const nowY = new Date().getFullYear();
+        const years = Array.from(new Set([nowY, nowY + 1, calYear]));
+        const autoEvents = [];
+        ddays.forEach(it => {
+          if (!it.yearly) return;
+          let who = '가족';
+          if (it.title.includes('현우')) who = '현우';
+          else if (it.title.includes('해리')) who = '해리';
+          else if (it.title.includes('희정')) who = '희정';
+          else if (it.title.includes('동선')) who = '동선';
+
+          let m = it.month, d = it.day;
+          if (it.date && (!m || !d)) {
+            const p = it.date.split('-').map(Number);
+            m = p[1]; d = p[2];
+          }
+          years.forEach(y => {
+            let dateStr = '';
+            if (it.calType === 'lunar' && typeof lunarToSolarDate === 'function') {
+              const s = lunarToSolarDate(y, m, d);
+              if (s) dateStr = formatYMD(s);
+            } else {
+              dateStr = `${y}-${pad2(m)}-${pad2(d)}`;
+            }
+            if (dateStr) {
+              autoEvents.push({ id: `auto_${it.id}_${y}`, date: dateStr, who, title: `🎂 ${it.title}`, isAuto: true });
+            }
+          });
+        });
+        return [...base, ...autoEvents];
+      }
+
+      function renderCalendar() {
+        const ySel = document.getElementById('calYearSelect');
+        const mSel = document.getElementById('calMonthSelect');
+        if (ySel && ySel.options.length === 0) {
+          for (let y = 2020; y <= 2040; y++) {
+            const opt = document.createElement('option');
+            opt.value = String(y);
+            opt.textContent = y + '년';
+            ySel.appendChild(opt);
+          }
+          ySel.addEventListener('change', () => {
+            calYear = parseInt(ySel.value, 10);
+            renderCalendar();
+          });
+        }
+        if (mSel && mSel.options.length === 0) {
+          for (let m = 0; m < 12; m++) {
+            const opt = document.createElement('option');
+            opt.value = String(m);
+            opt.textContent = (m + 1) + '월';
+            mSel.appendChild(opt);
+          }
+          mSel.addEventListener('change', () => {
+            calMonth = parseInt(mSel.value, 10);
+            renderCalendar();
+          });
+        }
+        if (ySel) ySel.value = String(calYear);
+        if (mSel) mSel.value = String(calMonth);
+        const grid = document.getElementById('calGrid');
+        const dows = ['일', '월', '화', '수', '목', '금', '토'];
+        let html = dows.map((d, i) => `<div class="cal-dow ${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${d}</div>`).join('');
+
+        const firstDay = new Date(calYear, calMonth, 1).getDay();
+        const lastDate = new Date(calYear, calMonth + 1, 0).getDate();
+        const todayStr = formatYMD(new Date());
+        const events = getCalendarEvents();
+
+        for (let i = 0; i < firstDay; i++) html += `<div class="cal-cell empty"></div>`;
+
+        for (let d = 1; d <= lastDate; d++) {
+          const dateStr = `${calYear}-${pad2(calMonth + 1)}-${pad2(d)}`;
+          const dayEvs = events.filter(ev => ev.date === dateStr);
+          const dots = dayEvs.slice(0, 4).map(ev => `<span class="dot" style="background:${PERSON_COLORS[ev.who] || '#8b5cf6'}"></span>`).join('');
+          const cls = ['cal-cell'];
+          if (dateStr === todayStr) cls.push('today');
+          if (dateStr === calSelectedDate) cls.push('selected');
+          html += `<div class="${cls.join(' ')}" data-date="${dateStr}"><span class="cal-num">${d}</span><div class="cal-dots">${dots}</div></div>`;
+        }
+
+        grid.innerHTML = html;
+        grid.querySelectorAll('.cal-cell[data-date]').forEach(cell => {
+          onTap(cell, () => {
+            calSelectedDate = cell.dataset.date;
+            renderCalendar();
+          });
+        });
+
+        renderSelectedDatePanel(events);
+        renderTodayTomorrow(events);
+      }
+
+      function renderSelectedDatePanel(events) {
+        const panel = document.getElementById('calSelectedPanel');
+        const list = events.filter(ev => ev.date === calSelectedDate);
+        const rowsHtml = list.length
+          ? list.map(ev => `
+              <div class="dday-row" style="margin-bottom:6px;">
+                <span><span class="dot" style="display:inline-block;background:${PERSON_COLORS[ev.who] || '#8b5cf6'};margin-right:6px;"></span>[${ev.who}] ${ev.title}</span>
+                ${(isParentMode() && !ev.isAuto) ? `<button class="del-btn" data-del-cal="${ev.id}">삭제</button>` : ''}
+              </div>
+            `).join('')
+          : `<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">${calSelectedDate} 일정이 없어요.</div>`;
+
+        panel.innerHTML = `
+          <div style="border-top:2px dashed #cbd5e1;padding-top:8px;margin-top:4px;">
+            <div style="font-size:13px;font-weight:800;margin-bottom:6px;">📌 ${calSelectedDate} 일정</div>
+            ${rowsHtml}
+            <div class="inline-form">
+              <select id="calWhoInput">
+                <option value="가족">가족</option>
+                <option value="동선">동선</option>
+                <option value="희정">희정</option>
+                <option value="현우">현우</option>
+                <option value="해리">해리</option>
+              </select>
+              <input type="text" id="calTitleInput" placeholder="일정 입력" />
+              <button id="calAddBtn">등록</button>
+            </div>
+          </div>
+        `;
+
+        panel.querySelectorAll('[data-del-cal]').forEach(btn => {
+          onTap(btn, () => {
+            deleteItemByKey('fd_cal_', btn.dataset.delCal);
+            renderCalendar();
+          });
+        });
+
+        onTap(document.getElementById('calAddBtn'), () => {
+          const inp = document.getElementById('calTitleInput');
+          const who = document.getElementById('calWhoInput').value;
+          const title = (inp.value || '').trim();
+          if (!title) return;
+          saveItemByKey('fd_cal_', { id: 'c' + Date.now(), date: calSelectedDate, who, title });
+          inp.value = '';
+          renderCalendar();
+        });
+      }
+
+      function renderTodayTomorrow(events) {
+        const now = new Date();
+        const todayStr = formatYMD(now);
+        const ymPrefix = `${calYear}-${pad2(calMonth + 1)}-`;
+        const isCurrentMonth = (calYear === now.getFullYear() && calMonth === now.getMonth());
+        const titleEl = document.getElementById('monthlyEventsTitle');
+        if (titleEl) {
+          titleEl.textContent = isCurrentMonth ? `🗓️ 이번 달 일정 (${calMonth + 1}월)` : `🗓️ ${calYear}년 ${calMonth + 1}월 일정`;
+        }
+
+        const list = events
+          .filter(ev => ev.date && ev.date.startsWith(ymPrefix))
+          .sort((a, b) => a.date.localeCompare(b.date));
+        document.getElementById('todayTomorrowCount').textContent = `${list.length}건`;
+        const wrap = document.getElementById('todayTomorrowList');
+        if (!list.length) {
+          wrap.innerHTML = `<div style="font-size:13px;color:var(--muted);">${calMonth + 1}월에 등록된 일정이 없어요.</div>`;
+          return;
+        }
+        const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+        const unlocked = isParentMode();
+        wrap.innerHTML = list.map(ev => {
+          const [y, m, d] = ev.date.split('-').map(Number);
+          const dow = dayNames[new Date(y, m - 1, d).getDay()];
+          const isToday = ev.date === todayStr;
+          const dateLabel = isToday ? `${m}/${d}(${dow}·오늘)` : `${m}/${d}(${dow})`;
+          return `
+            <div class="dday-row" style="${isToday ? 'background:#fef9c3;border-color:#eab308;' : ''}">
+              <span><span class="dot" style="display:inline-block;background:${PERSON_COLORS[ev.who] || '#8b5cf6'};margin-right:6px;"></span><strong>${dateLabel}</strong> · [${ev.who}] ${ev.title}</span>
+              ${(!ev.auto && unlocked) ? `<button type="button" class="mini-del-btn" data-month-ev-del="${ev.id}">삭제</button>` : ''}
+            </div>
+          `;
+        }).join('');
+        wrap.querySelectorAll('[data-month-ev-del]').forEach(btn => {
+          onTap(btn, () => {
+            if (!requireParentMode('일정 삭제')) return;
+            const listAll = getCalendarEvents().filter(x => x.id !== btn.dataset.monthEvDel);
+            lsSet('fd_cal_events', JSON.stringify(listAll));
+            renderCalendar();
+          });
+        });
+      }
+
+      onTap(document.getElementById('calPrev'), () => {
+        calMonth--;
+        if (calMonth < 0) { calMonth = 11; calYear--; }
+        renderCalendar();
+      });
+      onTap(document.getElementById('calNext'), () => {
+        calMonth++;
+        if (calMonth > 11) { calMonth = 0; calYear++; }
+        renderCalendar();
+      });
+      onTap(document.getElementById('calToday'), () => {
+        const n = new Date();
+        calYear = n.getFullYear();
+        calMonth = n.getMonth();
+        calSelectedDate = formatYMD(n);
+        renderCalendar();
+      });
+
+      // ===== 7. 다가오는 날 D-day (양력/음력 & 매년/한번만 지원) =====
+      const LUNAR_TABLE = {"2020":{"s":"2020-01-25","m":[30,29,30,30,29,30,29,29,30,29,30,29,30],"l":4},"2021":{"s":"2021-02-12","m":[29,30,30,29,30,29,30,29,30,29,30,29],"l":0},"2022":{"s":"2022-02-01","m":[30,29,30,29,30,30,29,30,29,30,29,30],"l":0},"2023":{"s":"2023-01-22","m":[29,30,29,30,29,30,29,30,30,29,30,29,30],"l":2},"2024":{"s":"2024-02-10","m":[29,30,29,29,30,29,30,30,29,30,30,29],"l":0},"2025":{"s":"2025-01-29","m":[30,29,30,29,29,30,29,30,29,30,30,30,29],"l":6},"2026":{"s":"2026-02-17","m":[30,29,30,29,29,30,29,30,29,30,30,30],"l":0},"2027":{"s":"2027-02-07","m":[29,30,29,30,29,29,30,29,29,30,30,30],"l":0},"2028":{"s":"2028-01-27","m":[29,30,30,29,30,29,29,30,29,29,30,30,29],"l":5},"2029":{"s":"2029-02-13","m":[30,30,29,30,30,29,29,30,29,29,30,30],"l":0},"2030":{"s":"2030-02-03","m":[29,30,29,30,30,29,30,29,30,29,30,29],"l":0},"2031":{"s":"2031-01-23","m":[30,29,30,29,30,29,30,30,29,30,29,30,29],"l":3},"2032":{"s":"2032-02-11","m":[30,29,29,30,29,30,30,29,30,30,29,30],"l":0},"2033":{"s":"2033-01-31","m":[29,30,29,29,30,29,30,29,30,30,30,29,30],"l":11},"2034":{"s":"2034-02-19","m":[29,30,29,29,30,29,30,29,30,30,30,29],"l":0},"2035":{"s":"2035-02-08","m":[30,29,30,29,29,30,29,29,30,30,29,30],"l":0},"2036":{"s":"2036-01-28","m":[30,30,29,30,29,29,30,29,29,30,30,29,30],"l":6},"2037":{"s":"2037-02-15","m":[30,30,29,30,29,29,30,29,29,30,29,30],"l":0},"2038":{"s":"2038-02-04","m":[30,30,29,30,29,30,29,30,29,29,30,29],"l":0},"2039":{"s":"2039-01-24","m":[30,30,29,30,30,29,30,29,30,29,30,29,29],"l":5},"2040":{"s":"2040-02-12","m":[30,29,30,30,29,30,30,29,30,29,30,29],"l":0},"2041":{"s":"2041-02-01","m":[30,29,29,30,29,30,30,29,30,30,29,30],"l":0},"2042":{"s":"2042-01-22","m":[29,30,29,29,30,29,30,29,30,30,29,30,30],"l":2},"2043":{"s":"2043-02-10","m":[29,30,29,29,30,29,29,30,30,29,30,30],"l":0},"2044":{"s":"2044-01-30","m":[30,29,30,29,29,30,29,29,30,29,30,30,30],"l":7},"2045":{"s":"2045-02-17","m":[30,29,30,29,29,30,29,29,30,29,30,30],"l":0},"2046":{"s":"2046-02-06","m":[30,29,30,30,29,29,30,29,29,30,29,30],"l":0},"2047":{"s":"2047-01-26","m":[30,29,30,30,29,30,29,30,29,29,30,29,30],"l":5},"2048":{"s":"2048-02-14","m":[29,30,30,29,30,30,29,30,29,30,29,29],"l":0},"2049":{"s":"2049-02-02","m":[30,29,30,29,30,30,29,30,30,29,30,29],"l":0},"2050":{"s":"2050-01-23","m":[30,29,29,30,29,30,29,30,30,29,30,29,29],"l":3}};
+
+      function lunarToSolarDate(ly, lm, ld) {
+        const info = LUNAR_TABLE[String(ly)];
+        if (!info) return null;
+        const [sy, sm, sd] = info.s.split('-').map(Number);
+        const base = new Date(sy, sm - 1, sd);
+        let offset = 0;
+        let idx = 0;
+        for (let curM = 1; curM <= 12; curM++) {
+          const mLen = info.m[idx++];
+          if (curM === lm) {
+            const day = Math.min(ld, mLen);
+            return new Date(base.getFullYear(), base.getMonth(), base.getDate() + offset + (day - 1));
+          }
+          offset += mLen;
+          if (info.l === curM) {
+            offset += info.m[idx++];
+          }
+        }
+        return null;
+      }
+
+      function calcNextBirthdayDday(month, day) {
+        const now = new Date();
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        let target = new Date(now.getFullYear(), month - 1, day);
+        if (target < todayStart) target = new Date(now.getFullYear() + 1, month - 1, day);
+        return Math.round((target - todayStart) / 86400000);
+      }
+
+      function renderDdays() {
+        const items = getItemsByPrefix('fd_dday_', DEFAULT_DDAYS);
+        const now = new Date();
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+        const computed = items.map(it => {
+          let diff = 0, dateLabel = '';
+          const isLunar = it.calType === 'lunar';
+          let m = it.month, d = it.day, y = now.getFullYear();
+
+          if (it.date && (!m || !d)) {
+            const parts = it.date.split('-').map(Number);
+            y = parts[0]; m = parts[1]; d = parts[2];
+          }
+
+          if (isLunar) {
+            if (it.yearly) {
+              let target = lunarToSolarDate(now.getFullYear(), m, d);
+              if (!target || target < todayStart) {
+                target = lunarToSolarDate(now.getFullYear() + 1, m, d);
+              }
+              if (target) {
+                diff = Math.round((target - todayStart) / 86400000);
+                dateLabel = `음력 ${m}.${d} (양 ${target.getMonth() + 1}.${target.getDate()})`;
+              } else {
+                dateLabel = `음력 ${m}월 ${d}일`;
+              }
+            } else {
+              const target = lunarToSolarDate(y, m, d);
+              if (target) {
+                diff = Math.round((target - todayStart) / 86400000);
+                dateLabel = `음력 ${y}.${m}.${d} (양 ${target.getMonth() + 1}.${target.getDate()})`;
+              } else {
+                dateLabel = `음력 ${y}.${m}.${d}`;
+              }
+            }
+          } else {
+            if (it.yearly) {
+              diff = calcNextBirthdayDday(m, d);
+              dateLabel = `${m}월 ${d}일`;
+            } else {
+              const t = new Date(y, m - 1, d);
+              diff = Math.round((t - todayStart) / 86400000);
+              dateLabel = `${y}.${m}.${d}`;
+            }
+          }
+          return { ...it, diff, dateLabel };
+        }).sort((a, b) => a.diff - b.diff);
+
+        document.getElementById('ddayCount').textContent = `${computed.length}건`;
+        const wrap = document.getElementById('ddayList');
+        wrap.innerHTML = computed.map(it => {
+          const badge = it.diff === 0 ? '오늘!' : it.diff > 0 ? `D-${it.diff}` : `D+${Math.abs(it.diff)}`;
+          const repLabel = it.yearly ? '매년' : '1회';
+          const isDefault = DEFAULT_DDAYS.some(d => d.id === it.id);
+          return `
+            <div class="dday-row">
+              <span>🎈 ${it.title} <small style="color:var(--muted);">(${it.dateLabel} · ${repLabel})</small></span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span class="dday-badge ${it.diff >= 0 && it.diff <= 7 ? 'soon' : ''}">${badge}</span>
+                ${(isParentMode() && !isDefault) ? `<button class="del-btn" data-del-dday="${it.id}">삭제</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        wrap.querySelectorAll('[data-del-dday]').forEach(btn => {
+          onTap(btn, () => {
+            deleteItemByKey('fd_dday_', btn.dataset.delDday);
+            renderDdays();
+          });
+        });
+      }
+
+      onTap(document.getElementById('ddayAddBtn'), () => {
+        const tInp = document.getElementById('ddayTitleInput');
+        const dInp = document.getElementById('ddayDateInput');
+        const calType = document.getElementById('ddayCalType').value;
+        const repType = document.getElementById('ddayRepeatType').value;
+        const title = (tInp.value || '').trim();
+        const date = dInp.value;
+        if (!title || !date) return;
+        const [y, m, d] = date.split('-').map(Number);
+        saveItemByKey('fd_dday_', {
+          id: 'dd' + Date.now(),
+          title,
+          date,
+          month: m,
+          day: d,
+          calType,
+          yearly: repType === 'yearly'
+        });
+        tInp.value = '';
+        dInp.value = '';
+        renderDdays();
+      });
+
+      // ===== 8. 포켓몬 키우기 & 2차/3차 진화 & 랜덤 전설 & 도감 놀이터 =====
+      const EXP_NEEDED = 8;
+
+      function getKidStickerTotal(kidKey) {
+        return Math.max(0, parseInt(lsGet('fd_stk_total_' + kidKey, '0'), 10) || 0);
+      }
+      function addKidSticker(kidKey, delta) {
+        const next = Math.max(0, getKidStickerTotal(kidKey) + delta);
+        lsSet('fd_stk_total_' + kidKey, String(next));
+      }
+      function getLevelInfo(total) {
+        const perLevel = 5;
+        const lv = Math.floor(total / perLevel) + 1;
+        const exp = total % perLevel;
+        const titles = ['새싹', '탐험가', '모험가', '영웅', '전설'];
+        const title = titles[Math.min(lv - 1, titles.length - 1)];
+        return { lv, exp, perLevel, pct: (exp / perLevel) * 100, title };
+      }
+
+      function pickRandomLine(kidKey) {
+        const caughtIds = new Set(getCaughtList(kidKey));
+        const legendaryLines = POKEMON_LINES.filter(l => l.legendary);
+        const normalLines = POKEMON_LINES.filter(l => !l.legendary);
+        const wantLegendary = Math.random() < 0.15;
+        let pool = wantLegendary
+          ? legendaryLines.filter(l => !caughtIds.has(l.stages[0]))
+          : normalLines.filter(l => l.stages.some(id => !caughtIds.has(id)));
+        if (!pool.length) {
+          pool = wantLegendary ? legendaryLines : normalLines;
+        }
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      function getActiveLineState(kidKey) {
+        const saved = lsGetJSON(`fd2_evo_state_${kidKey}`, null);
+        if (saved && saved.lineKey) {
+          const line = POKEMON_LINES.find(l => l.key === saved.lineKey);
+          if (line) {
+            return { line, stage: Math.min(saved.stage || 0, line.stages.length) };
+          }
+        }
+        const line = pickRandomLine(kidKey);
+        const state = { lineKey: line.key, stage: 0 };
+        lsSet(`fd2_evo_state_${kidKey}`, JSON.stringify(state));
+        return { line, stage: 0 };
+      }
+
+      function getCaughtList(kidKey) {
+        return lsGetJSON(`fd2_caught_${kidKey}`, []);
+      }
+
+      function checkHatch(kidKey, curExp) {
+        while (curExp >= EXP_NEEDED) {
+          const { line, stage } = getActiveLineState(kidKey);
+          if (stage >= line.stages.length) {
+            // 이미 최종 진화 상태면 새 알로 전환
+            const nextLine = pickRandomLine(kidKey);
+            lsSet(`fd2_evo_state_${kidKey}`, JSON.stringify({ lineKey: nextLine.key, stage: 0 }));
+            continue;
+          }
+          const nextStage = stage + 1;
+          const pkId = line.stages[nextStage - 1];
+          const pk = POKEMON_MAP[pkId];
+          const caught = getCaughtList(kidKey);
+          if (!caught.includes(pkId)) {
+            caught.push(pkId);
+            lsSet(`fd2_caught_${kidKey}`, JSON.stringify(caught));
+          }
+          addKidSticker(kidKey, 1);
+          curExp = curExp - EXP_NEEDED;
+          lsSet(`fd2_exp_${kidKey}`, String(curExp));
+          lsSet(`fd2_evo_state_${kidKey}`, JSON.stringify({ lineKey: line.key, stage: nextStage }));
+
+          const hist = lsGetJSON(`fd2_evo_history_${kidKey}`, []);
+          hist.push({ lineKey: line.key, prevStage: stage, hatchedId: pkId });
+          if (hist.length > 50) hist.shift();
+          lsSet(`fd2_evo_history_${kidKey}`, JSON.stringify(hist));
+
+          const kidKo = kidKey === 'hyunwoo' ? '현우' : '해리';
+          if (nextStage === 1) {
+            document.getElementById('hatchWho').textContent = line.legendary
+              ? `✨ 대박! ${kidKo}의 알에서 전설의 포켓몬이 태어났어요!`
+              : `${kidKo}의 알이 부화했어요!`;
+            speakPraise(line.legendary ? `우와! 전설의 포켓몬 ${pk.name}가 태어났어요!` : `축하해! 알이 부화해서 ${pk.name}가 태어났어요!`);
+          } else {
+            const prevPk = POKEMON_MAP[line.stages[nextStage - 2]];
+            document.getElementById('hatchWho').textContent = `✨ ${kidKo}의 ${prevPk.name}가 ${nextStage}차 진화했어요!`;
+            speakPraise(`우와! ${prevPk.name}가 ${pk.name}로 진화했어요!`);
+          }
+          document.getElementById('hatchEmoji').innerHTML = `<img src="pokemon/${pk.id}.png" alt="${pk.name}" style="width:128px;height:128px;object-fit:contain;" />`;
+          document.getElementById('hatchName').textContent = `${pk.name} (${pk.type})`;
+          document.getElementById('hatchModal').classList.add('show');
+        }
+      }
+
+      onTap(document.getElementById('closeHatchBtn'), () => {
+        document.getElementById('hatchModal').classList.remove('show');
+        renderPokemonUI();
+        renderKidsCards();
+      });
+
+      const parkTimers = {};
+      function renderPokemonPark(parkId, caughtIds) {
+        const parkEl = document.getElementById(parkId);
+        if (!parkEl) return;
+        if (parkTimers[parkId]) {
+          clearInterval(parkTimers[parkId]);
+          delete parkTimers[parkId];
+        }
+        if (!caughtIds.length) {
+          parkEl.innerHTML = `<div class="park-empty-hint">아직 부화한 포켓몬이 없어요. 할 일을 체크해서 알을 부화시켜 보세요!</div>`;
+          return;
+        }
+        parkEl.innerHTML = caughtIds.map(id => {
+          const pk = POKEMON_MAP[id];
+          if (!pk) return '';
+          const lx = 12 + Math.random() * 76;
+          const ty = 42 + Math.random() * 44;
+          return `
+            <div class="park-mon ${pk.legendary ? 'legendary' : ''}" data-park-mon="${pk.id}" style="left:${lx}%;top:${ty}%;">
+              <span class="park-mon-tag">${pk.legendary ? '👑 ' : ''}${pk.name}</span>
+              <img src="pokemon/${pk.id}.png" alt="${pk.name}" />
+            </div>
+          `;
+        }).join('');
+
+        parkEl.querySelectorAll('.park-mon').forEach(el => {
+          onTap(el, () => {
+            el.classList.add('show-name');
+            setTimeout(() => el.classList.remove('show-name'), 2000);
+          });
+        });
+
+        function roamOnce() {
+          parkEl.querySelectorAll('.park-mon').forEach(el => {
+            const curLeft = parseFloat(el.style.left) || 50;
+            const nextLeft = 10 + Math.random() * 80;
+            const nextTop = 38 + Math.random() * 48;
+            el.classList.toggle('flip', nextLeft < curLeft);
+            el.style.left = `${nextLeft}%`;
+            el.style.top = `${nextTop}%`;
+          });
+        }
+        setTimeout(roamOnce, 120);
+        parkTimers[parkId] = setInterval(roamOnce, 2800);
+      }
+
+      function renderPokemonUI() {
+        [
+          { key: 'hyunwoo', ko: '현우', pfx: 'hw' },
+          { key: 'haeri', ko: '해리', pfx: 'hr' }
+        ].forEach(({ key, ko, pfx }) => {
+          const rawExp = parseInt(lsGet(`fd2_exp_${key}`, '0'), 10) || 0;
+          if (rawExp >= EXP_NEEDED) {
+            checkHatch(key, rawExp);
+          }
+          const { line, stage } = getActiveLineState(key);
+          const curExp = Math.min(EXP_NEEDED, parseInt(lsGet(`fd2_exp_${key}`, '0'), 10) || 0);
+          const pct = Math.min(100, Math.round((curExp / EXP_NEEDED) * 100));
+
+          const eggIconEl = document.getElementById(pfx + 'EggIcon');
+          const eggNameEl = document.getElementById(pfx + 'EggName');
+          const eggSubEl = document.getElementById(pfx + 'EggSub');
+          const stageBadge = document.getElementById(pfx + 'EggStage');
+          const typeBadge = document.getElementById(pfx + 'EggType');
+
+          if (stage === 0) {
+            const pk = POKEMON_MAP[line.stages[0]];
+            stageBadge.textContent = line.legendary ? '✨ 전설 알' : (curExp >= 6 ? '부화 직전!' : curExp >= 3 ? '꿈틀꿈틀' : '알 단계');
+            typeBadge.textContent = `${line.type} 타입`;
+            if (curExp >= 6) {
+              eggIconEl.innerHTML = `<img src="pokemon/${pk.id}.png" alt="부화 직전" style="width:82px;height:82px;object-fit:contain;filter:brightness(0) drop-shadow(0 0 8px #facc15);" />`;
+            } else if (curExp >= 3) {
+              eggIconEl.innerHTML = `<img src="pokemon/${pk.id}.png" alt="꿈틀대는 알" style="width:74px;height:74px;object-fit:contain;filter:brightness(0) opacity(0.28);" />`;
+            } else {
+              eggIconEl.textContent = '🥚';
+            }
+            eggNameEl.textContent = `${ko}의 ${line.egg}`;
+            if (eggSubEl) eggSubEl.textContent = '할 일을 체크하면 알이 부화해요!';
+            document.getElementById(pfx + 'ExpText').textContent = `${curExp} / ${EXP_NEEDED} EXP`;
+            document.getElementById(pfx + 'ExpFill').style.width = `${pct}%`;
+          } else {
+            const curPk = POKEMON_MAP[line.stages[stage - 1]];
+            const isMax = stage >= line.stages.length;
+            stageBadge.textContent = isMax ? (line.legendary ? '👑 전설 부화!' : '🎉 최종 진화!') : `${stage}차 진화 (${stage}/${line.stages.length})`;
+            typeBadge.textContent = `${curPk.type} 타입`;
+            eggIconEl.innerHTML = `<img src="pokemon/${curPk.id}.png" alt="${curPk.name}" style="width:110px;height:110px;object-fit:contain;" />`;
+            eggNameEl.textContent = `${ko}의 ${curPk.name}`;
+            if (isMax) {
+              if (eggSubEl) eggSubEl.textContent = '최종 단계까지 멋지게 키웠어요! 다음 할 일을 체크하면 새 알이 시작돼요!';
+              document.getElementById(pfx + 'ExpText').textContent = '진화 완료!';
+              document.getElementById(pfx + 'ExpFill').style.width = '100%';
+            } else {
+              const nextPk = POKEMON_MAP[line.stages[stage]];
+              if (eggSubEl) eggSubEl.textContent = `${EXP_NEEDED} EXP를 채우면 ${nextPk.name}(으)로 진화해요!`;
+              document.getElementById(pfx + 'ExpText').textContent = `${curExp} / ${EXP_NEEDED} EXP`;
+              document.getElementById(pfx + 'ExpFill').style.width = `${pct}%`;
+            }
+          }
+        });
+
+        // 도감 탭 렌더링 (호수·풀밭·산 놀이터 + 전체 도감 슬롯)
+        ['hyunwoo', 'haeri'].forEach(k => {
+          const cap = k === 'hyunwoo' ? 'Hyunwoo' : 'Haeri';
+          const caughtArr = getCaughtList(k);
+          const caught = new Set(caughtArr);
+          document.getElementById('dexStat' + cap).textContent = `${caught.size}/${POKEMON_ROSTER.length}마리`;
+          renderPokemonPark('park' + cap, caughtArr);
+          document.getElementById('dexGrid' + cap).innerHTML = POKEMON_ROSTER.map(p => {
+            const has = caught.has(p.id);
+            return `
+              <div class="dex-slot ${has ? 'caught' : ''}">
+                <img src="pokemon/${p.id}.png" alt="${has ? p.name : '미등록 포켓몬'}" class="dex-img" />
+                <div style="font-size:12px;font-weight:800;">${has ? (p.legendary ? '👑 ' : '') + p.name : '???'}</div>
+                <div style="font-size:10px;color:var(--muted);">${p.type}</div>
+              </div>
+            `;
+          }).join('');
+        });
+      }
+
+      [
+        { key: 'hyunwoo', btnId: 'hwResetDexBtn' },
+        { key: 'haeri', btnId: 'hrResetDexBtn' }
+      ].forEach(({ key, btnId }) => {
+        let armed = false;
+        const btn = document.getElementById(btnId);
+        onTap(btn, () => {
+          if (!armed) {
+            armed = true;
+            btn.textContent = '정말 초기화? (탭)';
+            setTimeout(() => {
+              if (armed) {
+                armed = false;
+                btn.textContent = '🗑️ 도감 초기화';
+              }
+            }, 3000);
+            return;
+          }
+          armed = false;
+          btn.textContent = '🗑️ 도감 초기화';
+          lsRemove(`fd2_caught_${key}`);
+          lsRemove(`fd2_evo_history_${key}`);
+          renderPokemonUI();
+          renderKidsCards();
+        });
+      });
+
+      // ===== 9. 공부 할 일 목록 (사진 속 3열 그리드 + 추가/삭제 + 부모 날짜 확인) =====
+      const selectedStudyDate = { hyunwoo: null, haeri: null };
+
+      function getActiveStudyDate(kid) {
+        const todayStr = getLogicalDate(new Date());
+        if (isParentMode() && selectedStudyDate[kid]) {
+          return selectedStudyDate[kid];
+        }
+        return todayStr;
+      }
+
+      function getStudyList(kid) {
+        const prefix = kid === 'hyunwoo' ? 'fd2_hw_todo_' : 'fd2_hr_todo_';
+        const defs = kid === 'hyunwoo' ? DEFAULT_HYUNWOO_STUDY : DEFAULT_HAERI_STUDY;
+        return getItemsByPrefix(prefix, defs);
+      }
+
+      function isStudyDone(kid, id, dateStr) {
+        const lDate = dateStr || getActiveStudyDate(kid);
+        return lsGet(`fd2_done_${lDate}_${kid}_${id}`, '0') === '1';
+      }
+
+      function rollbackEvolution(kidKey) {
+        const expKey = `fd2_exp_${kidKey}`;
+        const hist = lsGetJSON(`fd2_evo_history_${kidKey}`, []);
+        if (hist.length > 0) {
+          const last = hist.pop();
+          lsSet(`fd2_evo_history_${kidKey}`, JSON.stringify(hist));
+          lsSet(`fd2_evo_state_${kidKey}`, JSON.stringify({ lineKey: last.lineKey, stage: last.prevStage }));
+          if (last.hatchedId) {
+            const caught = getCaughtList(kidKey).filter(id => id !== last.hatchedId);
+            lsSet(`fd2_caught_${kidKey}`, JSON.stringify(caught));
+          }
+          addKidSticker(kidKey, -1);
+          lsSet(expKey, String(EXP_NEEDED - 1));
+          return;
+        }
+        const { line, stage } = getActiveLineState(kidKey);
+        if (stage > 0) {
+          const rmId = line.stages[stage - 1];
+          const caught = getCaughtList(kidKey).filter(id => id !== rmId);
+          lsSet(`fd2_caught_${kidKey}`, JSON.stringify(caught));
+          lsSet(`fd2_evo_state_${kidKey}`, JSON.stringify({ lineKey: line.key, stage: stage - 1 }));
+          addKidSticker(kidKey, -1);
+          lsSet(expKey, String(EXP_NEEDED - 1));
+        }
+      }
+
+      function applyKidExpDelta(kid, isAdding) {
+        const expKey = `fd2_exp_${kid}`;
+        let exp = parseInt(lsGet(expKey, '0'), 10) || 0;
+        if (isAdding) {
+          const { line, stage } = getActiveLineState(kid);
+          if (stage >= line.stages.length) {
+            const nextLine = pickRandomLine(kid);
+            lsSet(`fd2_evo_state_${kid}`, JSON.stringify({ lineKey: nextLine.key, stage: 0 }));
+            exp = 0;
+          }
+          exp += 1;
+          lsSet(expKey, String(exp));
+          checkHatch(kid, exp);
+        } else {
+          if (exp > 0) {
+            exp = Math.max(0, exp - 1);
+            lsSet(expKey, String(exp));
+          } else {
+            rollbackEvolution(kid);
+          }
+        }
+      }
+
+      function toggleStudyItem(kid, item) {
+        const lDate = getActiveStudyDate(kid);
+        const todayStr = getLogicalDate(new Date());
+        const key = `fd2_done_${lDate}_${kid}_${item.id}`;
+        const prev = lsGet(key, '0') === '1';
+        const next = !prev;
+        lsSet(key, next ? '1' : '0');
+
+        if (next && lDate === todayStr) {
+          speakPraise(`${item.text} 완료! 참 잘했어!`);
+        }
+        applyKidExpDelta(kid, next);
+
+        renderStudyGrid();
+        renderPokemonUI();
+        renderKidsCards();
+      }
+
+      function formatDaysLabel(days) {
+        if (!Array.isArray(days) || !days.length || days.length === 7) return '매일';
+        const order = [1, 2, 3, 4, 5, 6, 0];
+        const names = { 1: '월', 2: '화', 3: '수', 4: '목', 5: '금', 6: '토', 0: '일' };
+        const sorted = order.filter(d => days.includes(d));
+        if (sorted.length === 5 && sorted.join(',') === '1,2,3,4,5') return '월~금';
+        if (sorted.length === 2 && sorted.join(',') === '6,0') return '토~일';
+        const idx = sorted.map(d => order.indexOf(d));
+        const isContig = idx.length >= 3 && idx.every((v, i) => i === 0 || v === idx[i - 1] + 1);
+        if (isContig) return `${names[sorted[0]]}~${names[sorted[sorted.length - 1]]}`;
+        return sorted.map(d => names[d]).join(',');
+      }
+
+      function renderStudyGrid() {
+        const todayStr = getLogicalDate(new Date());
+        [
+          { key: 'hyunwoo', pfx: 'hw' },
+          { key: 'haeri', pfx: 'hr' }
+        ].forEach(({ key, pfx }) => {
+          const activeDate = getActiveStudyDate(key);
+          const dateInp = document.getElementById(pfx + 'StudyDateInput');
+          if (dateInp && dateInp.value !== activeDate) {
+            dateInp.value = activeDate;
+          }
+
+          const dow = new Date(activeDate + 'T00:00:00').getDay();
+          const allList = getStudyList(key);
+          const list = allList.filter(it => !Array.isArray(it.days) || !it.days.length || it.days.includes(dow));
+          let doneCount = 0;
+          const html = list.map(it => {
+            const done = isStudyDone(key, it.id, activeDate);
+            if (done) doneCount++;
+            return `
+              <div class="study-btn-item ${done ? 'done' : ''}" data-study-id="${it.id}">
+                <div class="study-item-left">
+                  <span class="study-item-icon">${it.icon || '📝'}</span>
+                  <span class="study-item-text">${it.text}</span>
+                </div>
+                <div class="study-check-circle">${done ? '✓' : ''}</div>
+              </div>
+            `;
+          }).join('');
+
+          const wrap = document.getElementById(pfx + 'StudyGrid');
+          wrap.innerHTML = html;
+          wrap.querySelectorAll('[data-study-id]').forEach(btn => {
+            onTap(btn, () => {
+              const item = list.find(x => x.id === btn.dataset.studyId);
+              if (item) toggleStudyItem(key, item);
+            });
+          });
+
+          const countEl = document.getElementById(pfx + 'StudyCount');
+          if (activeDate !== todayStr) {
+            countEl.textContent = `${activeDate.slice(5)} · ${doneCount} / ${list.length} 완료`;
+            countEl.style.background = '#fef08a';
+          } else {
+            countEl.textContent = `${doneCount} / ${list.length} 완료`;
+            countEl.style.background = '';
+          }
+        });
+      }
+
+      [
+        { key: 'hyunwoo', pfx: 'hw' },
+        { key: 'haeri', pfx: 'hr' }
+      ].forEach(({ key, pfx }) => {
+        const inp = document.getElementById(pfx + 'StudyDateInput');
+        if (inp) {
+          inp.addEventListener('change', () => {
+            selectedStudyDate[key] = inp.value || null;
+            renderStudyGrid();
+          });
+        }
+        const todayBtn = document.getElementById(pfx + 'StudyTodayBtn');
+        onTap(todayBtn, () => {
+          selectedStudyDate[key] = null;
+          renderStudyGrid();
+        });
+      });
+
+      // 할 일 추가/수정/삭제 모달
+      const editModal = document.getElementById('editModal');
+      let newTodoDays = [1, 2, 3, 4, 5, 6, 0];
+      let editingTodoId = null;
+
+      function resetTodoForm() {
+        editingTodoId = null;
+        document.getElementById('newTodoEmoji').value = '';
+        document.getElementById('newTodoText').value = '';
+        document.getElementById('addTodoBtn').textContent = '추가';
+        document.getElementById('cancelEditTodoBtn').classList.add('hidden');
+        newTodoDays = [1, 2, 3, 4, 5, 6, 0];
+        syncDayChips();
+      }
+
+      function syncDayChips() {
+        document.querySelectorAll('#newTodoDaysWrap [data-dow]').forEach(btn => {
+          const d = parseInt(btn.dataset.dow, 10);
+          btn.classList.toggle('on', newTodoDays.includes(d));
+        });
+      }
+
+      document.querySelectorAll('#newTodoDaysWrap [data-dow]').forEach(btn => {
+        onTap(btn, () => {
+          const d = parseInt(btn.dataset.dow, 10);
+          if (newTodoDays.includes(d)) {
+            if (newTodoDays.length > 1) {
+              newTodoDays = newTodoDays.filter(x => x !== d);
+            }
+          } else {
+            newTodoDays = [...newTodoDays, d];
+          }
+          syncDayChips();
+        });
+      });
+
+      onTap(document.getElementById('dayPresetAll'), () => {
+        newTodoDays = [1, 2, 3, 4, 5, 6, 0];
+        syncDayChips();
+      });
+      onTap(document.getElementById('dayPresetWeek'), () => {
+        newTodoDays = [1, 2, 3, 4, 5];
+        syncDayChips();
+      });
+      onTap(document.getElementById('dayPresetWknd'), () => {
+        newTodoDays = [6, 0];
+        syncDayChips();
+      });
+
+      function renderEditList() {
+        const list = getStudyList(activeKid);
+        const kidKo = activeKid === 'hyunwoo' ? '현우' : '해리';
+        document.getElementById('editKidName').textContent = kidKo;
+        const wrap = document.getElementById('editListWrap');
+        wrap.innerHTML = list.map(t => `
+          <div class="check-row" style="padding:6px 10px;gap:6px;">
+            <span style="flex:1;min-width:0;">${t.icon || '📝'} ${t.text} <span style="font-size:11px;color:#64748b;font-weight:700;">(${formatDaysLabel(t.days)})</span></span>
+            <div style="display:flex;gap:4px;flex-shrink:0;">
+              <button type="button" data-edit-study="${t.id}" style="padding:4px 8px;font-size:11px;background:#e0f2fe;color:#0369a1;">수정</button>
+              <button type="button" class="del-btn" data-del-study="${t.id}">삭제</button>
+            </div>
+          </div>
+        `).join('');
+
+        wrap.querySelectorAll('[data-edit-study]').forEach(btn => {
+          onTap(btn, () => {
+            const target = list.find(x => x.id === btn.dataset.editStudy);
+            if (!target) return;
+            editingTodoId = target.id;
+            document.getElementById('newTodoEmoji').value = target.icon || '📝';
+            document.getElementById('newTodoText').value = target.text || '';
+            newTodoDays = (Array.isArray(target.days) && target.days.length) ? [...target.days] : [1, 2, 3, 4, 5, 6, 0];
+            syncDayChips();
+            document.getElementById('addTodoBtn').textContent = '수정 저장';
+            document.getElementById('cancelEditTodoBtn').classList.remove('hidden');
+          });
+        });
+
+        wrap.querySelectorAll('[data-del-study]').forEach(btn => {
+          onTap(btn, () => {
+            const prefix = activeKid === 'hyunwoo' ? 'fd2_hw_todo_' : 'fd2_hr_todo_';
+            deleteItemByKey(prefix, btn.dataset.delStudy);
+            if (editingTodoId === btn.dataset.delStudy) resetTodoForm();
+            renderEditList();
+            renderStudyGrid();
+          });
+        });
+      }
+
+      function openEditModal(kidKey) {
+        activeKid = kidKey || activeKid;
+        resetTodoForm();
+        renderEditList();
+        editModal.classList.add('show');
+      }
+
+      onTap(document.getElementById('hwEditTodoBtn'), () => openEditModal('hyunwoo'));
+      onTap(document.getElementById('hrEditTodoBtn'), () => openEditModal('haeri'));
+      onTap(document.getElementById('closeEditModal'), () => {
+        resetTodoForm();
+        editModal.classList.remove('show');
+      });
+      onTap(document.getElementById('cancelEditTodoBtn'), () => resetTodoForm());
+
+      onTap(document.getElementById('addTodoBtn'), () => {
+        const eInp = document.getElementById('newTodoEmoji');
+        const tInp = document.getElementById('newTodoText');
+        const icon = (eInp.value || '').trim() || '📝';
+        const text = (tInp.value || '').trim();
+        if (!text) return;
+        const prefix = activeKid === 'hyunwoo' ? 'fd2_hw_todo_' : 'fd2_hr_todo_';
+        const id = editingTodoId || ('td_' + Date.now());
+        saveItemByKey(prefix, { id, icon, text, days: [...newTodoDays] });
+        resetTodoForm();
+        renderEditList();
+        renderStudyGrid();
+      });
+
+      function getKidEvoSummary(kidKey) {
+        const { line, stage } = getActiveLineState(kidKey);
+        const curExp = Math.min(EXP_NEEDED, parseInt(lsGet(`fd2_exp_${kidKey}`, '0'), 10) || 0);
+        const pct = Math.min(100, Math.round((curExp / EXP_NEEDED) * 100));
+        if (stage === 0) {
+          const pk = POKEMON_MAP[line.stages[0]];
+          const stageText = line.legendary ? '✨ 전설 알' : (curExp >= 6 ? '부화 직전!' : curExp >= 3 ? '꿈틀꿈틀' : '알 단계');
+          const iconHtml = curExp >= 6
+            ? `<img src="pokemon/${pk.id}.png" style="width:42px;height:42px;object-fit:contain;filter:brightness(0) drop-shadow(0 0 4px #facc15);" />`
+            : curExp >= 3
+              ? `<img src="pokemon/${pk.id}.png" style="width:40px;height:40px;object-fit:contain;filter:brightness(0) opacity(0.3);" />`
+              : `<span style="font-size:28px;line-height:1;">🥚</span>`;
+          return { stageText, nameText: line.egg, iconHtml, curExp, pct, expText: `${curExp}/${EXP_NEEDED} EXP` };
+        }
+        const curPk = POKEMON_MAP[line.stages[stage - 1]];
+        const isMax = stage >= line.stages.length;
+        const stageText = isMax ? (line.legendary ? '👑 전설 부화!' : '🎉 최종 진화!') : `${stage}차 진화 (${stage}/${line.stages.length})`;
+        const iconHtml = `<img src="pokemon/${curPk.id}.png" alt="${curPk.name}" style="width:46px;height:46px;object-fit:contain;" />`;
+        return {
+          stageText,
+          nameText: curPk.name,
+          iconHtml,
+          curExp: isMax ? EXP_NEEDED : curExp,
+          pct: isMax ? 100 : pct,
+          expText: isMax ? '진화 완료!' : `${curExp}/${EXP_NEEDED} EXP`
+        };
+      }
+
+      // ===== 10. 아이 레벨 카드 (선택된 아이 미션과 한 묶음으로 표시) =====
+      let activeMorningKid = 'hyunwoo';
+      const kidResetArmed = { hyunwoo: false, haeri: false };
+      function renderKidsCards() {
+        const allKids = [
+          { key: 'hyunwoo', name: '현우', m: 11, d: 11, icon: '🦖', cls: 'hyunwoo' },
+          { key: 'haeri', name: '해리', m: 9, d: 7, icon: '🐰', cls: 'haeri' }
+        ];
+        const kids = allKids.filter(k => k.key === activeMorningKid);
+        const unlocked = isParentMode();
+        const stTitle = document.getElementById('morningStickerTitle');
+        if (stTitle) {
+          stTitle.textContent = `⭐ ${activeMorningKid === 'hyunwoo' ? '현우' : '해리'} 스티커 & 포켓몬`;
+        }
+
+        const cardsHtml = kids.map(k => {
+          const total = getKidStickerTotal(k.key);
+          const lvInfo = getLevelInfo(total);
+          const bDay = calcNextBirthdayDday(k.m, k.d);
+          const caught = getCaughtList(k.key).length;
+          const evo = getKidEvoSummary(k.key);
+          return `
+            <div class="kid-box ${k.cls}">
+              <div class="kid-top">
+                <span class="kid-name">${k.icon} ${k.name}</span>
+                <span class="lv-badge">레벨 ${lvInfo.lv} · ${lvInfo.title}</span>
+              </div>
+              <div class="xp-track"><div class="xp-fill" style="width:${lvInfo.pct}%"></div></div>
+              <div class="kid-meta">
+                <span>스티커 ${total}장</span>
+                <span>포켓몬 ${caught}/${POKEMON_ROSTER.length}</span>
+                <span>생일 ${bDay === 0 ? '오늘!' : 'D-' + bDay}</span>
+              </div>
+              <div style="margin-top:8px;background:#fff;border:2px solid var(--border);border-radius:12px;padding:8px 10px;display:flex;align-items:center;gap:10px;">
+                <div style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${evo.iconHtml}</div>
+                <div style="flex:1;min-width:0;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+                    <span style="font-size:13px;font-weight:800;">${evo.nameText}</span>
+                    <span class="pill-stat" style="font-size:11px;padding:1px 7px;">${evo.stageText}</span>
+                  </div>
+                  <div class="xp-track" style="height:10px;"><div class="xp-fill" style="width:${evo.pct}%"></div></div>
+                  <div style="font-size:11px;font-weight:800;color:var(--muted);text-align:right;margin-top:2px;">${evo.expText}</div>
+                </div>
+              </div>
+              ${unlocked ? `
+                <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+                  <button type="button" data-stk-minus="${k.key}" style="padding:4px 10px;font-size:12px;background:#fff;">➖ 스티커 -1</button>
+                  <button type="button" data-stk-reset="${k.key}" style="padding:4px 10px;font-size:12px;background:#fee2e2;color:#b91c1c;">${kidResetArmed[k.key] ? '정말 0점으로? (탭)' : '🗑️ 점수 초기화'}</button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        const wrap = document.getElementById('kidsCardsTab');
+        wrap.innerHTML = cardsHtml;
+        if (unlocked) {
+          wrap.querySelectorAll('[data-stk-minus]').forEach(btn => {
+            onTap(btn, () => {
+              addKidSticker(btn.dataset.stkMinus, -1);
+              renderKidsCards();
+            });
+          });
+          wrap.querySelectorAll('[data-stk-reset]').forEach(btn => {
+            onTap(btn, () => {
+              const kid = btn.dataset.stkReset;
+              if (!kidResetArmed[kid]) {
+                kidResetArmed[kid] = true;
+                renderKidsCards();
+                setTimeout(() => {
+                  if (kidResetArmed[kid]) {
+                    kidResetArmed[kid] = false;
+                    renderKidsCards();
+                  }
+                }, 3000);
+              } else {
+                kidResetArmed[kid] = false;
+                lsSet('fd_stk_total_' + kid, '0');
+                renderKidsCards();
+              }
+            });
+          });
+        }
+      }
+
+      // ===== 10-1. 대시보드 가족 메모장 (추가·삭제 가능) =====
+      const DEFAULT_MEMOS = [
+        { id: 'm1', who: '가족', text: '오늘도 사이좋게, 즐거운 하루 보내요!' }
+      ];
+
+      function renderMemos() {
+        const memos = getItemsByPrefix('fd_memo_', DEFAULT_MEMOS);
+        document.getElementById('memoCount').textContent = `${memos.length}건`;
+        const wrap = document.getElementById('memoList');
+        if (!memos.length) {
+          wrap.innerHTML = `<div style="font-size:13px;color:var(--muted);">남겨진 메모가 없어요.</div>`;
+          return;
+        }
+        wrap.innerHTML = memos.map(m => `
+          <div class="dday-row">
+            <span><span class="dot" style="display:inline-block;background:${PERSON_COLORS[m.who] || '#8b5cf6'};margin-right:6px;"></span>[${m.who}] ${m.text}</span>
+            ${isParentMode() ? `<button class="del-btn" data-del-memo="${m.id}">삭제</button>` : ''}
+          </div>
+        `).join('');
+
+        wrap.querySelectorAll('[data-del-memo]').forEach(btn => {
+          onTap(btn, () => {
+            deleteItemByKey('fd_memo_', btn.dataset.delMemo);
+            renderMemos();
+          });
+        });
+      }
+
+      onTap(document.getElementById('memoAddBtn'), () => {
+        const who = document.getElementById('memoWhoInput').value;
+        const inp = document.getElementById('memoTextInput');
+        const text = (inp.value || '').trim();
+        if (!text) return;
+        saveItemByKey('fd_memo_', { id: 'm_' + Date.now(), who, text });
+        inp.value = '';
+        renderMemos();
+      });
+
+      // ===== 11. 등원 도우미 (08:00~08:50 + 칭찬 음성 + 3초 어른 해제 + 현우/해리 구분 + 부모 날짜 확인) =====
+      let selectedMorningDate = null;
+
+      function getActiveMorningDate() {
+        const todayStr = getLogicalDate(new Date());
+        if (isParentMode() && selectedMorningDate) {
+          return selectedMorningDate;
+        }
+        return todayStr;
+      }
+
+      function isMorningDone(kid, id, dateStr) {
+        const lDate = dateStr || getActiveMorningDate();
+        return lsGet(`fd_morning_${lDate}_${kid}_${id}`, '0') === '1';
+      }
+
+      function toggleMorningMission(kid, m) {
+        const lDate = getActiveMorningDate();
+        const todayStr = getLogicalDate(new Date());
+        const key = `fd_morning_${lDate}_${kid}_${m.id}`;
+        const next = lsGet(key, '0') === '1' ? '0' : '1';
+        lsSet(key, next);
+        const rewardKey = `fd_morning_reward_${lDate}_${kid}`;
+        if (next === '1') {
+          if (lDate === todayStr) {
+            speakPraise(`${kid === 'hyunwoo' ? '현우' : '해리'}, ${m.praise}`);
+          }
+          const allDone = MORNING_MISSIONS.every(x => (x.id === m.id ? true : isMorningDone(kid, x.id, lDate)));
+          if (allDone && lsGet(rewardKey, '0') !== '1') {
+            lsSet(rewardKey, '1');
+            addKidSticker(kid, 1);
+          }
+        } else {
+          if (lsGet(rewardKey, '0') === '1') {
+            lsSet(rewardKey, '0');
+            addKidSticker(kid, -1);
+          }
+        }
+        applyKidExpDelta(kid, next === '1');
+        renderMorning();
+        renderPokemonUI();
+        renderKidsCards();
+      }
+
+      function buildMorningSingleHtml(kidKey, dateStr) {
+        const kidName = kidKey === 'hyunwoo' ? '👦 현우 아침 미션' : '👧 해리 아침 미션';
+        const doneCnt = MORNING_MISSIONS.filter(m => isMorningDone(kidKey, m.id, dateStr)).length;
+        const rows = MORNING_MISSIONS.map(m => {
+          const done = isMorningDone(kidKey, m.id, dateStr);
+          return `
+            <div class="check-row ${done ? 'done' : ''}" data-morning-kid="${kidKey}" data-morning-id="${m.id}">
+              <div class="check-left">
+                <div class="check-box">${done ? '✓' : ''}</div>
+                <span style="font-size:18px;">${m.icon}</span>
+                <span class="check-text">${m.label}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+        return `
+          <div class="morning-kid-box ${kidKey}">
+            <div class="morning-kid-head">
+              <span>${kidName}</span>
+              <span class="pill-stat">${doneCnt}/${MORNING_MISSIONS.length}</span>
+            </div>
+            <div class="check-list">${rows}</div>
+          </div>
+        `;
+      }
+
+      function buildMorningSplitHtml(dateStr) {
+        return ['hyunwoo', 'haeri'].map(k => buildMorningSingleHtml(k, dateStr)).join('');
+      }
+
+      onTap(document.getElementById('morningPickHyunwoo'), () => {
+        activeMorningKid = 'hyunwoo';
+        renderMorning();
+        renderKidsCards();
+      });
+      onTap(document.getElementById('morningPickHaeri'), () => {
+        activeMorningKid = 'haeri';
+        renderMorning();
+        renderKidsCards();
+      });
+
+      function renderMorning() {
+        const gentle = lsGet('fd_morning_gentle', '0') === '1';
+        document.getElementById('gentleModeBtn').textContent = `🐢 늦어도 괜찮아 모드: ${gentle ? '켜짐' : '꺼짐'}`;
+
+        const btnHw = document.getElementById('morningPickHyunwoo');
+        const btnHr = document.getElementById('morningPickHaeri');
+        if (btnHw && btnHr) {
+          btnHw.style.background = activeMorningKid === 'hyunwoo' ? '#2563eb' : '#fff';
+          btnHw.style.color = activeMorningKid === 'hyunwoo' ? '#fff' : '#1d4ed8';
+          btnHr.style.background = activeMorningKid === 'haeri' ? '#db2777' : '#fff';
+          btnHr.style.color = activeMorningKid === 'haeri' ? '#fff' : '#be185d';
+        }
+        const mTitle = document.getElementById('morningKidTitle');
+        if (mTitle) {
+          mTitle.textContent = activeMorningKid === 'hyunwoo'
+            ? '👦 현우 아침 미션 (08:00~08:50)'
+            : '👧 해리 아침 미션 (08:00~08:50)';
+        }
+
+        const todayStr = getLogicalDate(new Date());
+        const activeDate = getActiveMorningDate();
+        const mDateInp = document.getElementById('morningDateInput');
+        if (mDateInp && mDateInp.value !== activeDate) {
+          mDateInp.value = activeDate;
+        }
+
+        const hwDoneToday = MORNING_MISSIONS.filter(m => isMorningDone('hyunwoo', m.id, todayStr)).length;
+        const hrDoneToday = MORNING_MISSIONS.filter(m => isMorningDone('haeri', m.id, todayStr)).length;
+        const totalDoneToday = hwDoneToday + hrDoneToday;
+        const totalMax = MORNING_MISSIONS.length * 2;
+        const pct = Math.round((totalDoneToday / totalMax) * 100);
+        document.getElementById('morningWalkFill').style.width = `${pct}%`;
+        document.getElementById('morningChick').style.left = `${pct}%`;
+
+        const activeDoneView = MORNING_MISSIONS.filter(m => isMorningDone(activeMorningKid, m.id, activeDate)).length;
+        const tabStatEl = document.getElementById('morningTabStat');
+        if (activeDate !== todayStr) {
+          tabStatEl.textContent = `${activeDate.slice(5)} · ${activeDoneView}/${MORNING_MISSIONS.length}`;
+          tabStatEl.style.background = '#fef08a';
+        } else {
+          tabStatEl.textContent = `${activeDoneView}/${MORNING_MISSIONS.length}`;
+          tabStatEl.style.background = '';
+        }
+
+        const bounceEl = document.getElementById('morningBounce');
+        if (totalDoneToday === totalMax) {
+          bounceEl.textContent = '🎉 우와! 현우·해리 등원 준비 모두 완료! 출발!';
+        } else if (gentle) {
+          bounceEl.textContent = '🐢 괜찮아, 천천히 하나씩 같이 해 보자!';
+        } else {
+          bounceEl.textContent = '🐣 같이 하자! 오늘도 신나는 등원 준비!';
+        }
+
+        const now = new Date();
+        document.getElementById('morningClockText').textContent = `지금 ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+        const minsNow = now.getHours() * 60 + now.getMinutes();
+        const minsLeft = Math.max(0, 8 * 60 + 50 - minsNow);
+        document.getElementById('morningLeftText').textContent = gentle
+          ? '우리 페이스대로 차근차근!'
+          : (minsNow >= 480 && minsNow < 530 ? `출발까지 ${minsLeft}분` : '미리보기 중');
+
+        const tabEl = document.getElementById('morningTabList');
+        if (tabEl) {
+          tabEl.innerHTML = buildMorningSingleHtml(activeMorningKid, activeDate);
+          tabEl.querySelectorAll('[data-morning-id]').forEach(row => {
+            onTap(row, () => {
+              const kid = row.dataset.morningKid;
+              const target = MORNING_MISSIONS.find(x => x.id === row.dataset.morningId);
+              if (kid && target) toggleMorningMission(kid, target);
+            });
+          });
+        }
+
+        const overlayEl = document.getElementById('morningMissionList');
+        if (overlayEl) {
+          overlayEl.innerHTML = buildMorningSplitHtml(todayStr);
+          overlayEl.querySelectorAll('[data-morning-id]').forEach(row => {
+            onTap(row, () => {
+              const kid = row.dataset.morningKid;
+              const target = MORNING_MISSIONS.find(x => x.id === row.dataset.morningId);
+              if (kid && target) toggleMorningMission(kid, target);
+            });
+          });
+        }
+      }
+
+      const morningDateInp = document.getElementById('morningDateInput');
+      if (morningDateInp) {
+        morningDateInp.addEventListener('change', () => {
+          selectedMorningDate = morningDateInp.value || null;
+          renderMorning();
+        });
+      }
+      onTap(document.getElementById('morningTodayBtn'), () => {
+        selectedMorningDate = null;
+        renderMorning();
+      });
+
+      let morningResetArmed = false;
+      onTap(document.getElementById('morningResetDateBtn'), () => {
+        const btn = document.getElementById('morningResetDateBtn');
+        if (!morningResetArmed) {
+          morningResetArmed = true;
+          btn.textContent = '정말 초기화? (탭)';
+          setTimeout(() => {
+            if (morningResetArmed) {
+              morningResetArmed = false;
+              btn.textContent = '체크 초기화';
+            }
+          }, 3000);
+          return;
+        }
+        morningResetArmed = false;
+        btn.textContent = '체크 초기화';
+        const activeDate = getActiveMorningDate();
+        ['hyunwoo', 'haeri'].forEach(kid => {
+          MORNING_MISSIONS.forEach(m => {
+            lsSet(`fd_morning_${activeDate}_${kid}_${m.id}`, '0');
+          });
+          lsSet(`fd_morning_reward_${activeDate}_${kid}`, '0');
+        });
+        renderMorning();
+      });
+
+      onTap(document.getElementById('gentleModeBtn'), () => {
+        const next = lsGet('fd_morning_gentle', '0') === '1' ? '0' : '1';
+        lsSet('fd_morning_gentle', next);
+        renderMorning();
+      });
+
+      // 3초 길게 눌러 10분 어른 해제
+      (function setupAdultHold() {
+        const btn = document.getElementById('adultUnlockBtn');
+        const bar = document.getElementById('adultHoldProgress');
+        let timer = null;
+        let startTs = 0;
+
+        function cancelHold() {
+          if (timer) { clearInterval(timer); timer = null; }
+          bar.style.width = '0%';
+        }
+
+        btn.addEventListener('contextmenu', (e) => e.preventDefault());
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+          startTs = Date.now();
+          if (timer) clearInterval(timer);
+          timer = setInterval(() => {
+            const elapsed = Date.now() - startTs;
+            bar.style.width = Math.min(100, (elapsed / 3000) * 100) + '%';
+            if (elapsed >= 3000) {
+              cancelHold();
+              forceMorningPreview = false;
+              lsSet('fd_morning_unlock_until', String(Date.now() + 10 * 60 * 1000));
+              checkTimeOverlays();
+            }
+          }, 50);
+        });
+        btn.addEventListener('pointerup', cancelHold);
+        btn.addEventListener('pointercancel', cancelHold);
+      })();
+
+      // ===== 12. 정리 시간 타이머 (12초 팁 + 시간 내 완료 시 포켓몬 알 EXP 지급) =====
+      let tidyTipIndex = 0;
+      let lastTipSwitch = Date.now();
+
+      function getTidyRemainingMs() {
+        const running = lsGet('fd_tidy_running', '0') === '1';
+        if (running) {
+          const endTs = parseInt(lsGet('fd_tidy_end_ts', '0'), 10) || 0;
+          return Math.max(0, endTs - Date.now());
+        }
+        const durMin = parseInt(lsGet('fd_tidy_dur_min', '5'), 10) || 5;
+        const savedRem = lsGet('fd_tidy_rem_ms', null);
+        return savedRem !== null ? Math.max(0, parseInt(savedRem, 10) || 0) : durMin * 60000;
+      }
+
+      function renderTidyEvoPreview() {
+        const previewEl = document.getElementById('tidyEvoPreview');
+        if (!previewEl) return;
+        const whoEl = document.getElementById('tidyKidSelect');
+        const who = whoEl ? whoEl.value : 'both';
+        const targets = who === 'both' ? ['hyunwoo', 'haeri'] : [who];
+        previewEl.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;">` + targets.map(k => {
+          const evo = getKidEvoSummary(k);
+          const ko = k === 'hyunwoo' ? '👦 현우' : '👧 해리';
+          const bg = k === 'hyunwoo' ? '#eff6ff' : '#fdf2f8';
+          const bd = k === 'hyunwoo' ? '#2563eb' : '#db2777';
+          return `
+            <div style="background:${bg};border:2px solid ${bd};border-radius:12px;padding:8px 10px;display:flex;align-items:center;gap:10px;text-align:left;">
+              <div style="width:46px;height:46px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${evo.iconHtml}</div>
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:3px;">
+                  <span style="font-size:12px;font-weight:800;">${ko} · ${evo.nameText}</span>
+                  <span class="pill-stat" style="font-size:10px;padding:1px 6px;">${evo.stageText}</span>
+                </div>
+                <div class="xp-track" style="height:9px;"><div class="xp-fill" style="width:${evo.pct}%"></div></div>
+                <div style="font-size:10px;font-weight:800;color:var(--muted);text-align:right;margin-top:2px;">${evo.expText}</div>
+              </div>
+            </div>
+          `;
+        }).join('') + `</div>`;
+      }
+
+      const tidySelectEl = document.getElementById('tidyKidSelect');
+      if (tidySelectEl) {
+        tidySelectEl.addEventListener('change', renderTidyEvoPreview);
+      }
+
+      function renderTidy() {
+        const remMs = getTidyRemainingMs();
+        const totalSec = Math.ceil(remMs / 1000);
+        const mm = pad2(Math.floor(totalSec / 60));
+        const ss = pad2(totalSec % 60);
+        document.getElementById('tidyClock').textContent = `${mm}:${ss}`;
+
+        if (remMs === 0 && lsGet('fd_tidy_running', '0') === '1') {
+          lsSet('fd_tidy_running', '0');
+          lsSet('fd_tidy_rem_ms', '0');
+        }
+        renderTidyEvoPreview();
+      }
+
+      document.querySelectorAll('.tidy-preset').forEach(btn => {
+        onTap(btn, () => {
+          const min = parseInt(btn.dataset.min, 10);
+          lsSet('fd_tidy_dur_min', String(min));
+          lsSet('fd_tidy_running', '0');
+          lsSet('fd_tidy_rem_ms', String(min * 60000));
+          renderTidy();
+        });
+      });
+
+      onTap(document.getElementById('tidyStartBtn'), () => {
+        let rem = getTidyRemainingMs();
+        if (rem <= 0) {
+          const durMin = parseInt(lsGet('fd_tidy_dur_min', '5'), 10) || 5;
+          rem = durMin * 60000;
+        }
+        lsSet('fd_tidy_end_ts', String(Date.now() + rem));
+        lsSet('fd_tidy_running', '1');
+        renderTidy();
+      });
+
+      onTap(document.getElementById('tidyPauseBtn'), () => {
+        if (lsGet('fd_tidy_running', '0') === '1') {
+          const rem = getTidyRemainingMs();
+          lsSet('fd_tidy_rem_ms', String(rem));
+          lsSet('fd_tidy_running', '0');
+        }
+        renderTidy();
+      });
+
+      onTap(document.getElementById('tidyResetBtn'), () => {
+        const durMin = parseInt(lsGet('fd_tidy_dur_min', '5'), 10) || 5;
+        lsSet('fd_tidy_running', '0');
+        lsSet('fd_tidy_rem_ms', String(durMin * 60000));
+        renderTidy();
+      });
+
+      onTap(document.getElementById('tidyFinishBtn'), () => {
+        const rem = getTidyRemainingMs();
+        const lDate = getLogicalDate(new Date());
+        const who = document.getElementById('tidyKidSelect').value;
+        const targets = who === 'both' ? ['hyunwoo', 'haeri'] : [who];
+
+        if (rem <= 0) {
+          document.getElementById('tidyTip').textContent = '⏰ 시간이 다 지났어요! 다시 맞추고 도전해 볼까요?';
+          return;
+        }
+
+        let awarded = 0;
+        targets.forEach(k => {
+          const dailyKey = `fd_tidy_reward_${lDate}_${k}`;
+          if (lsGet(dailyKey, '0') !== '1') {
+            lsSet(dailyKey, '1');
+            applyKidExpDelta(k, true);
+            applyKidExpDelta(k, true);
+            awarded++;
+          }
+        });
+
+        lsSet('fd_tidy_running', '0');
+        const durMin = parseInt(lsGet('fd_tidy_dur_min', '5'), 10) || 5;
+        lsSet('fd_tidy_rem_ms', String(durMin * 60000));
+
+        if (awarded > 0) {
+          document.getElementById('tidyTip').textContent = '🎉 우와! 시간 안에 정리 성공! 포켓몬 경험치 +2 EXP를 얻었어요!';
+        } else {
+          document.getElementById('tidyTip').textContent = '🌟 오늘 정리 보상은 이미 받았어요! 그래도 정리 정말 잘했어요!';
+        }
+        renderTidy();
+        renderPokemonUI();
+        renderKidsCards();
+      });
+
+      onTap(document.getElementById('tidyCancelRewardBtn'), () => {
+        const lDate = getLogicalDate(new Date());
+        const who = document.getElementById('tidyKidSelect').value;
+        const targets = who === 'both' ? ['hyunwoo', 'haeri'] : [who];
+
+        let canceled = 0;
+        targets.forEach(k => {
+          const dailyKey = `fd_tidy_reward_${lDate}_${k}`;
+          if (lsGet(dailyKey, '0') === '1') {
+            lsSet(dailyKey, '0');
+            applyKidExpDelta(k, false);
+            applyKidExpDelta(k, false);
+            canceled++;
+          }
+        });
+
+        if (canceled > 0) {
+          document.getElementById('tidyTip').textContent = '↩️ 오늘 정리로 받은 점수(+2 EXP)를 취소했어요!';
+        } else {
+          document.getElementById('tidyTip').textContent = '아직 오늘 받은 정리 점수가 없어요.';
+        }
+        renderTidy();
+        renderPokemonUI();
+        renderKidsCards();
+      });
+
+      let tidyResetExpArmed = false;
+      onTap(document.getElementById('tidyResetExpBtn'), () => {
+        const btn = document.getElementById('tidyResetExpBtn');
+        if (!tidyResetExpArmed) {
+          tidyResetExpArmed = true;
+          btn.textContent = '정말 0 EXP로? (탭)';
+          setTimeout(() => {
+            if (tidyResetExpArmed) {
+              tidyResetExpArmed = false;
+              btn.textContent = '🗑️ 경험치 초기화';
+            }
+          }, 3000);
+          return;
+        }
+        tidyResetExpArmed = false;
+        btn.textContent = '🗑️ 경험치 초기화';
+        const lDate = getLogicalDate(new Date());
+        const who = document.getElementById('tidyKidSelect').value;
+        const targets = who === 'both' ? ['hyunwoo', 'haeri'] : [who];
+        targets.forEach(k => {
+          lsSet(`fd_tidy_reward_${lDate}_${k}`, '0');
+          lsSet(`fd2_exp_${k}`, '0');
+        });
+        document.getElementById('tidyTip').textContent = '🗑️ 선택한 아이의 현재 경험치를 0 EXP로 초기화했어요.';
+        renderTidy();
+        renderPokemonUI();
+        renderKidsCards();
+      });
+
+      // ===== 13. 밤 화면 (22:00~07:00, 터치 시 30초 흐린 시계) =====
+      let nightClockHideTimer = null;
+
+      function showNightClock30s() {
+        const wrap = document.getElementById('nightClockWrap');
+        wrap.classList.add('visible');
+        if (nightClockHideTimer) clearTimeout(nightClockHideTimer);
+        nightClockHideTimer = setTimeout(() => { wrap.classList.remove('visible'); }, 30000);
+      }
+
+      onTap(document.getElementById('nightOverlay'), (e) => {
+        if (e.target && e.target.closest && e.target.closest('#nightSnoozeBtn')) return;
+        showNightClock30s();
+      });
+
+      onTap(document.getElementById('nightPreviewBtn'), () => {
+        forceNightPreview = true;
+        checkTimeOverlays();
+        showNightClock30s();
+      });
+
+      (function setupNightSnooze() {
+        const btn = document.getElementById('nightSnoozeBtn');
+        const bar = document.getElementById('nightHoldProgress');
+        let timer = null;
+        let startTs = 0;
+
+        function stop() {
+          if (timer) { clearInterval(timer); timer = null; }
+          if (bar) bar.style.width = '0%';
+        }
+
+        btn.addEventListener('contextmenu', (e) => e.preventDefault());
+        btn.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+          startTs = Date.now();
+          if (timer) clearInterval(timer);
+          timer = setInterval(() => {
+            const elapsed = Date.now() - startTs;
+            if (bar) bar.style.width = Math.min(100, (elapsed / 3000) * 100) + '%';
+            if (elapsed >= 3000) {
+              stop();
+              forceNightPreview = false;
+              lsSet('fd_night_snooze_until', String(Date.now() + 30 * 60 * 1000));
+              checkTimeOverlays();
+            }
+          }, 50);
+        });
+        btn.addEventListener('pointerup', stop);
+        btn.addEventListener('pointercancel', stop);
+      })();
+
+      // ===== 14. 한 줄 소식 & 배경음악 =====
+      function renderNews() {
+        document.getElementById('newsText').textContent = lsGet('fd_news', '오늘도 사이좋게, 즐거운 하루 보내요!');
+      }
+
+      onTap(document.getElementById('newsEditBtn'), () => {
+        document.getElementById('newsInput').value = lsGet('fd_news', '');
+        document.getElementById('newsForm').classList.toggle('hidden');
+      });
+
+      onTap(document.getElementById('newsSaveBtn'), () => {
+        const val = (document.getElementById('newsInput').value || '').trim();
+        if (val) lsSet('fd_news', val);
+        document.getElementById('newsForm').classList.add('hidden');
+        renderNews();
+      });
+
+      let bgmPlaying = false;
+      let bgmCtx = null;
+      let bgmInterval = null;
+      const MELODY = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 698.46];
+      let noteIdx = 0;
+
+      function stopBgm() {
+        bgmPlaying = false;
+        if (bgmInterval) { clearInterval(bgmInterval); bgmInterval = null; }
+        document.getElementById('bgmBtn').textContent = '🎵 배경음악 켜기';
+      }
+
+      onTap(document.getElementById('bgmBtn'), () => {
+        if (bgmPlaying) { stopBgm(); return; }
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) { document.getElementById('bgmBtn').textContent = '🎵 이 기기 미지원'; return; }
+        try {
+          if (!bgmCtx) bgmCtx = new AC();
+          if (bgmCtx.state === 'suspended') bgmCtx.resume();
+          bgmPlaying = true;
+          document.getElementById('bgmBtn').textContent = '🔇 배경음악 끄기';
+          bgmInterval = setInterval(() => {
+            if (!bgmPlaying || !bgmCtx) return;
+            const osc = bgmCtx.createOscillator();
+            const gain = bgmCtx.createGain();
+            osc.type = 'square';
+            osc.frequency.value = MELODY[noteIdx % MELODY.length];
+            noteIdx++;
+            gain.gain.setValueAtTime(0.03, bgmCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, bgmCtx.currentTime + 0.35);
+            osc.connect(gain);
+            gain.connect(bgmCtx.destination);
+            osc.start();
+            osc.stop(bgmCtx.currentTime + 0.38);
+          }, 420);
+        } catch (e) {
+          stopBgm();
+        }
+      });
+
+      // ===== 15. 시계 & 오버레이 루프 =====
+      let lastLogicalDate = getLogicalDate(new Date());
+
+      function checkTimeOverlays() {
+        const now = new Date();
+        const dow = now.getDay();
+        const mins = now.getHours() * 60 + now.getMinutes();
+
+        const unlockUntil = parseInt(lsGet('fd_morning_unlock_until', '0'), 10) || 0;
+        const isWeekdayMorning = (dow >= 1 && dow <= 5) && (mins >= 480 && mins < 530) && Date.now() > unlockUntil;
+        document.getElementById('morningOverlay').classList.toggle('show', forceMorningPreview || isWeekdayMorning);
+
+        const nightSnoozeUntil = parseInt(lsGet('fd_night_snooze_until', '0'), 10) || 0;
+        const isNightHours = (now.getHours() >= 22 || now.getHours() < 7) && Date.now() > nightSnoozeUntil;
+        document.getElementById('nightOverlay').classList.toggle('show', forceNightPreview || isNightHours);
+      }
+
+      function tick() {
+        const now = new Date();
+        const hhmmss = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+        const hhmm = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+
+        document.getElementById('headerClock').textContent = hhmmss;
+        document.getElementById('headerDate').textContent = formatKoreanDate(now);
+        document.getElementById('nightClock').textContent = hhmm;
+        document.getElementById('nightDate').textContent = `${formatKoreanDate(now)} · 잘 자요`;
+
+        const curLogical = getLogicalDate(now);
+        if (curLogical !== lastLogicalDate) {
+          lastLogicalDate = curLogical;
+          renderStudyGrid();
+          renderPokemonUI();
+          renderKidsCards();
+          renderMorning();
+        }
+
+        if (Date.now() - lastTipSwitch >= 12000) {
+          lastTipSwitch = Date.now();
+          tidyTipIndex = (tidyTipIndex + 1) % TIDY_TIPS.length;
+          if (lsGet('fd_tidy_running', '0') === '1') {
+            document.getElementById('tidyTip').textContent = TIDY_TIPS[tidyTipIndex];
+          }
+        }
+
+        renderTidy();
+        checkTimeOverlays();
+      }
+
+      // ===== 14-1. 부모 모드 (비밀번호 잠금/해제) =====
+      function isParentMode() {
+        return sessionStorage.getItem('fd_parent_unlocked') === '1';
+      }
+
+      function updateParentModeUI() {
+        const unlocked = isParentMode();
+        const btn = document.getElementById('parentModeBtn');
+        if (btn) {
+          btn.textContent = unlocked ? '🔓 부모 모드 켜짐 (잠그기)' : '🔒 부모 모드';
+          btn.style.background = unlocked ? '#bbf7d0' : '#ffedd5';
+          btn.style.color = unlocked ? '#166534' : '#9a3412';
+        }
+        document.querySelectorAll('.parent-only').forEach(el => {
+          el.classList.toggle('hidden', !unlocked);
+        });
+        if (!unlocked) {
+          selectedStudyDate.hyunwoo = null;
+          selectedStudyDate.haeri = null;
+          selectedMorningDate = null;
+        }
+        renderStudyGrid();
+        renderMorning();
+        renderKidsCards();
+        renderCalendar();
+        renderDdays();
+        renderMemos();
+      }
+
+      const pinModal = document.getElementById('parentPinModal');
+      const pinErr = document.getElementById('pinErrMsg');
+
+      onTap(document.getElementById('parentModeBtn'), () => {
+        if (isParentMode()) {
+          sessionStorage.removeItem('fd_parent_unlocked');
+          updateParentModeUI();
+        } else {
+          pinErr.style.display = 'none';
+          document.getElementById('parentPinInput').value = '';
+          document.getElementById('newPinInput').value = '';
+          pinModal.classList.add('show');
+        }
+      });
+
+      onTap(document.getElementById('closePinModal'), () => pinModal.classList.remove('show'));
+
+      onTap(document.getElementById('parentPinConfirmBtn'), () => {
+        const savedPin = lsGet('fd_parent_pin', '0000');
+        const entered = (document.getElementById('parentPinInput').value || '').trim();
+        if (entered === savedPin) {
+          sessionStorage.setItem('fd_parent_unlocked', '1');
+          pinModal.classList.remove('show');
+          updateParentModeUI();
+        } else {
+          pinErr.textContent = '비밀번호가 맞지 않아요.';
+          pinErr.style.display = 'block';
+        }
+      });
+
+      onTap(document.getElementById('changePinBtn'), () => {
+        const savedPin = lsGet('fd_parent_pin', '0000');
+        const cur = (document.getElementById('parentPinInput').value || '').trim();
+        const next = (document.getElementById('newPinInput').value || '').trim();
+        if (cur !== savedPin) {
+          pinErr.textContent = '현재 비밀번호를 먼저 정확히 입력해 주세요.';
+          pinErr.style.display = 'block';
+          return;
+        }
+        if (!next) {
+          pinErr.textContent = '새 비밀번호를 입력해 주세요.';
+          pinErr.style.display = 'block';
+          return;
+        }
+        lsSet('fd_parent_pin', next);
+        sessionStorage.setItem('fd_parent_unlocked', '1');
+        pinModal.classList.remove('show');
+        updateParentModeUI();
+      });
+
+      // 초기화
+      renderCalendar();
+      renderDdays();
+      renderMemos();
+      renderPokemonUI();
+      renderStudyGrid();
+      renderKidsCards();
+      renderMorning();
+      renderNews();
+      updateParentModeUI();
+      tick();
+      setInterval(tick, 1000);
+    })();
+  </script>
+
+
+</body>
+</html>
