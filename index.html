@@ -1289,7 +1289,10 @@
           <button type="button" id="morningPickHaeri" style="flex:1;padding:10px 12px;font-size:15px;background:#fff;color:#be185d;">👧 해리 미션 · 스티커</button>
         </div>
         <div class="card-head">
-          <h2 class="card-title" id="morningKidTitle">👦 현우 아침 미션 (08:00~08:50)</h2>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h2 class="card-title" id="morningKidTitle">👦 현우 아침 미션 (08:00~08:50)</h2>
+            <button type="button" id="hwLunchBtn" style="background:#fef08a;color:#92400e;font-weight:800;white-space:nowrap;">🔊 오늘 점심</button>
+          </div>
           <span class="pill-stat" id="morningTabStat">0/5</span>
         </div>
         <div class="study-date-bar parent-only hidden" id="morningDateBar">
@@ -1576,6 +1579,23 @@
       <div style="font-size:22px;font-weight:900;" id="hatchName">피카츄</div>
       <div style="font-size:13px;color:var(--muted);font-weight:700;">도감에 새로운 포켓몬이 등록되었어요!</div>
       <button id="closeHatchBtn" style="background:var(--yellow);width:100%;padding:10px;font-size:16px;">신난다! 확인</button>
+    </div>
+  </div>
+
+  <!-- 현우 오늘 점심 식단 모달 -->
+  <div class="hatch-modal" id="lunchModal" style="z-index:994;">
+    <div class="hatch-card" style="max-width:400px;text-align:left;align-items:stretch;">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px dashed #cbd5e1;padding-bottom:8px;">
+        <h3 style="margin:0;font-size:17px;font-weight:800;" id="lunchModalTitle">🍱 오늘 점심 메뉴</h3>
+        <button type="button" id="closeLunchModal" style="padding:4px 8px;font-size:12px;">✕</button>
+      </div>
+      <div id="lunchModalDate" style="font-size:13px;color:var(--muted);font-weight:700;"></div>
+      <div id="lunchModalBody" style="display:flex;flex-wrap:wrap;gap:6px;padding:6px 0;"></div>
+      <div id="lunchModalStatus" style="font-size:12px;color:#0369a1;font-weight:700;"></div>
+      <div style="display:flex;gap:8px;margin-top:4px;">
+        <button type="button" id="replayLunchBtn" style="flex:1;background:#fef08a;color:#92400e;font-weight:800;">🔊 다시 듣기</button>
+        <button type="button" id="lunchOkBtn" style="flex:1;background:#e2e8f0;font-weight:800;">닫기</button>
+      </div>
     </div>
   </div>
 
@@ -3478,6 +3498,117 @@
         renderKidsCards();
       });
 
+      // ===== 삼성초등학교 현우 점심 식단표 + 음성 읽기 =====
+      const DEFAULT_HW_LUNCH_MENUS = {
+        '2026-12-01': ['팥밥', '쇠고기미역국', '가자미순살구이', '떡볶이(김말이)', '숙주미나리나물', '초코머핀', '김부각', '배추김치', '우유'],
+        '2026-12-02': ['우동', '전복필라프', '새우튀김', '양파소스', '브로콜리초무침', '단무지', '오렌지', '도토리묵', '배추김치', '우유'],
+        '2026-12-03': ['보리밥', '순두부찌개', '한우불고기', '상추쌈', '알감자조림', '오이부추무침', '고르곤졸라피자', '배추김치', '우유'],
+        '2026-12-04': ['차수수밥', '마라탕', '맛살달걀말이', '버섯잡채', '양배추 케일쌈', '토마토바질페스토', '망고푸딩', '황태미역국', '배추김치', '우유'],
+        '2026-12-07': ['찹쌀밥', '한우낙지전골', '삼치 데리야끼 구이', '쫄면채소무침', '애호박새우살볶음', '플레인요거트', '배추김치', '우유'],
+        '2026-12-08': ['완두콩밥', '통배추국', '토마토스파게티', '두부구이', '돈육대패김치볶음', '애느타리미나리나물', '배추김치', '우유'],
+        '2026-12-09': ['물국수', '김가루주먹밥', '치즈볼', '수제돼지감자구이', '딸기', '쿠키마카롱', '양상추샐러드', '깍두기', '우유'],
+        '2026-12-10': ['귀리밥', '아욱국', '돼지수육', '로메인쌈', '올방개묵김가루무침', '새송이마늘구이', '바나나', '배추김치', '우유'],
+        '2026-12-11': ['잡곡밥', '청국장찌개', '아귀살강정', '새우칩', '연두부계란찜', '시금치나물', '그리스식딸기요거트', '배추김치', '우유'],
+        '2026-12-14': ['밤밥', '감자들깨국', '등갈비바베큐폭립', '비빔만두', '숙주애호박나물', '초코구슬아이스크림', '배추김치', '우유'],
+        '2026-12-15': ['통밀밥', '콩나물국', '수제함박스테이크', '모듬샐러드', '멸치파프리카볶음', '두바이 쫀득쿠키', '깻잎김치', '배추김치', '우유'],
+        '2026-12-16': ['찹쌀밥', '양송이 크림스프', '치즈등심돈까스', '수제갈릭마늘빵', '양배추샐러드', '오렌지', '물미역무침', '참치김치볶음', '우유'],
+        '2026-12-17': ['율무밥', '미역수제비국', '오리불고기', '미트볼조림', '도라지오이무침', '무쌈', '딸기', '배추김치', '우유'],
+        '2026-12-18': ['찰쌀밥', '한우설렁탕', '코다리순살조림', '새우살연근전', '사과', '오이고추무침', '묵은지볶음', '총각김치', '우유'],
+        '2026-12-21': ['잡곡밥', '쇠고기국', '치킨스테이크', '파인애플구이', '단배추미나리무침', '리코타치즈샐러드', '곤드레나물', '배', '배추김치', '우유'],
+        '2026-12-22': ['차조밥', '인절미팥죽', '햄부대찌개', '고등어카레구이', '단배추미나리나물', '해물우동볶음', '귤', '배추김치', '우유'],
+        '2026-12-23': ['오리훈제김치볶음밥', '계란후라이', '팽이미소된장국', '감자찐만두', '토마토오이무침', '발효유', '연근부각', '배추김치', '우유'],
+        '2026-12-24': ['찹쌀밥', '한우갈비탕', '두부조림', '도토리묵무침', '느타리애호박볶음', '진미채볶음', '망고시루케익', '총각김치', '우유'],
+        '2026-12-28': ['찹쌀밥', '녹두삼계탕', '생선까스', '타르타르소스', '갑오징어브로콜리초무침', '구슬치즈샐러드', '골드파인애플', '배추김치', '우유'],
+        '2026-12-29': ['잡곡밥', '단배추들깨국', '닭봉데리야끼조림', '콩나물부추무침', '멸치호두볶음', '스위트콘피자', '배추김치', '우유'],
+        '2026-12-30': ['오므라이스', '곤약어묵국', '오이부추무침', '김치메밀전병', '귤', '유자마들렌', '배추김치', '우유'],
+        '2026-12-31': ['옛날도시락비빔밥', '달걀후라이', '한우떡국', '새송이시금치초무침', '딸기', '치즈스틱', '배추김치', '우유'],
+        '2027-01-04': ['현미밥', '닭개장', '오향장육', '바나나&블루베리잼요거트', '부추겉절이', '탕평채', '알감자버터구이', '배추김치', '우유'],
+        '2027-01-05': ['찹쌀밥', '들깨시락국', '한우갈비떡찜', '도라지오이무침', '김치전', '초코칩트위스트꽈배기', '다시마쌈', '총각김치', '우유'],
+        '2027-01-06': ['산채비빔밥', '계란후라이', '두부탕국', '연근무화과조림', '가자미까스', '방울토마토', '요구르트', '배추김치', '우유'],
+        '2027-01-07': ['충무김밥', '해물칼국수', '통영식오징어무침', '치즈핫도그', '귤', '석박지', '우유'],
+        '2027-01-08': ['유니자장면', '쌀밥', '단무지', '딸기', '블루베리요거트', '새우청경채만두', '배추김치', '우유']
+      };
+
+      function getHwLunchMenuMap() {
+        const extra = lsJsonGet('fd_hw_lunch_menus', {});
+        return { ...DEFAULT_HW_LUNCH_MENUS, ...(extra && typeof extra === 'object' ? extra : {}) };
+      }
+
+      function stopLunchSpeech() {
+        try {
+          if (window.speechSynthesis) window.speechSynthesis.cancel();
+        } catch {}
+      }
+
+      function speakLunchText(text) {
+        const statusEl = document.getElementById('lunchModalStatus');
+        if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+          if (statusEl) statusEl.textContent = '이 기기에서는 음성 읽기가 지원되지 않아 화면으로 보여드릴게요.';
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'ko-KR';
+          u.rate = 0.95;
+          u.pitch = 1.05;
+          const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+          const koVoice = voices.find(v => (v.lang || '').toLowerCase().startsWith('ko'));
+          if (koVoice) u.voice = koVoice;
+          u.onstart = () => { if (statusEl) statusEl.textContent = '🔊 점심 메뉴를 읽어주는 중이에요...'; };
+          u.onend = () => { if (statusEl) statusEl.textContent = '✅ 모두 읽어드렸어요! 맛있게 먹어요!'; };
+          u.onerror = () => { if (statusEl) statusEl.textContent = '음성 재생을 시작할 수 없어 화면으로 보여드릴게요.'; };
+          window.speechSynthesis.speak(u);
+          if (statusEl) statusEl.textContent = '🔊 점심 메뉴를 읽어드려요!';
+        } catch {
+          if (statusEl) statusEl.textContent = '음성 재생을 시작할 수 없어 화면으로 보여드릴게요.';
+        }
+      }
+
+      let lastLunchSpeech = '';
+      function openAndSpeakLunch() {
+        const targetDate = getActiveMorningDate();
+        const menuMap = getHwLunchMenuMap();
+        const items = menuMap[targetDate];
+        const [yy, mm, dd] = targetDate.split('-').map(Number);
+        const dowNames = ['일', '월', '화', '수', '목', '금', '토'];
+        const dow = dowNames[new Date(yy, mm - 1, dd).getDay()];
+
+        const titleEl = document.getElementById('lunchModalTitle');
+        const dateEl = document.getElementById('lunchModalDate');
+        const bodyEl = document.getElementById('lunchModalBody');
+        const replayBtn = document.getElementById('replayLunchBtn');
+        if (titleEl) titleEl.textContent = '🍱 삼성초 현우 오늘 점심';
+        if (dateEl) dateEl.textContent = `${yy}년 ${mm}월 ${dd}일 (${dow})`;
+
+        if (Array.isArray(items) && items.length > 0) {
+          if (bodyEl) {
+            bodyEl.innerHTML = items.map(item =>
+              `<span style="background:#fef9c3;border:1.5px solid #ca8a04;border-radius:10px;padding:5px 10px;font-size:14px;font-weight:800;color:#713f12;">${item}</span>`
+            ).join('');
+          }
+          if (replayBtn) replayBtn.classList.remove('hidden');
+          lastLunchSpeech = `${mm}월 ${dd}일 ${dow}요일 현우 학교 점심 메뉴는 ${items.join(', ')} 입니다. 맛있게 먹어요!`;
+        } else {
+          if (bodyEl) {
+            bodyEl.innerHTML = '<div style="font-size:15px;font-weight:700;color:var(--muted);padding:8px 0;">오늘은 학교 급식이 없는 날이에요! (주말·공휴일 또는 방학)</div>';
+          }
+          if (replayBtn) replayBtn.classList.add('hidden');
+          lastLunchSpeech = `${mm}월 ${dd}일 ${dow}요일은 학교 급식이 없는 날이에요.`;
+        }
+        document.getElementById('lunchModal').classList.add('show');
+        speakLunchText(lastLunchSpeech);
+      }
+
+      onTap(document.getElementById('hwLunchBtn'), openAndSpeakLunch);
+      onTap(document.getElementById('replayLunchBtn'), () => { if (lastLunchSpeech) speakLunchText(lastLunchSpeech); });
+      const closeLunchFn = () => {
+        stopLunchSpeech();
+        document.getElementById('lunchModal').classList.remove('show');
+      };
+      onTap(document.getElementById('closeLunchModal'), closeLunchFn);
+      onTap(document.getElementById('lunchOkBtn'), closeLunchFn);
+
       function renderMorning() {
         const gentle = lsGet('fd_morning_gentle', '0') === '1';
         document.getElementById('gentleModeBtn').textContent = `🐢 늦어도 괜찮아 모드: ${gentle ? '켜짐' : '꺼짐'}`;
@@ -3495,6 +3626,10 @@
           mTitle.textContent = activeMorningKid === 'hyunwoo'
             ? '👦 현우 아침 미션 (08:00~08:50)'
             : '👧 해리 아침 미션 (08:00~08:50)';
+        }
+        const hwLunchBtn = document.getElementById('hwLunchBtn');
+        if (hwLunchBtn) {
+          hwLunchBtn.classList.toggle('hidden', activeMorningKid !== 'hyunwoo');
         }
 
         const todayStr = getLogicalDate(new Date());
