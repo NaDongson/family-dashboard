@@ -2141,7 +2141,7 @@
       }
 
       function fetchPublicSacheonWeather() {
-        const wUrl = 'https://api.open-meteo.com/v1/forecast?latitude=35.07&longitude=128.08&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul';
+        const wUrl = 'https://api.open-meteo.com/v1/forecast?latitude=35.07&longitude=128.08&current=temperature_2m,weather_code&hourly=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=2&timezone=Asia%2FSeoul';
         const aqUrl = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=35.07&longitude=128.08&current=pm10,pm2_5';
         Promise.all([
           fetch(wUrl).then(r => r.json()).catch(() => null),
@@ -2155,22 +2155,46 @@
             71:'눈',73:'눈',75:'강한 눈',80:'소나기',81:'소나기',95:'뇌우'
           };
           const iconMap = { 0:'☀️',1:'🌤️',2:'⛅',3:'☁️',45:'🌫️',48:'🌫️',51:'🌦️',53:'🌦️',55:'🌧️',61:'🌧️',63:'🌧️',65:'⛈️',71:'❄️',73:'❄️',75:'❄️',80:'🌦️',81:'🌧️',95:'⛈️' };
-          const pm10 = aqData && aqData.current ? Math.round(aqData.current.pm10 || 0) : '-';
-          const pm25 = aqData && aqData.current ? Math.round(aqData.current.pm2_5 || 0) : '-';
-          const grade = pm10 === '-' ? '보통' : (pm10 <= 30 && pm25 <= 15 ? '좋음' : (pm10 <= 80 && pm25 <= 35 ? '보통' : '나쁨'));
-          const hi = wData.daily && wData.daily.temperature_2m_max ? Math.round(wData.daily.temperature_2m_max[0]) : '-';
-          const lo = wData.daily && wData.daily.temperature_2m_min ? Math.round(wData.daily.temperature_2m_min[0]) : '-';
+          const pm10Val = aqData && aqData.current && aqData.current.pm10 !== undefined ? Math.round(aqData.current.pm10) : null;
+          const pm25Val = aqData && aqData.current && aqData.current.pm2_5 !== undefined ? Math.round(aqData.current.pm2_5) : null;
+          const grade10 = pm10Val === null ? '-' : (pm10Val <= 30 ? '좋음' : pm10Val <= 80 ? '보통' : pm10Val <= 150 ? '나쁨' : '매우나쁨');
+          const grade25 = pm25Val === null ? '-' : (pm25Val <= 15 ? '좋음' : pm25Val <= 35 ? '보통' : pm25Val <= 75 ? '나쁨' : '매우나쁨');
+          const hi = wData.daily && wData.daily.temperature_2m_max ? Math.round(wData.daily.temperature_2m_max[0]) : undefined;
+          const lo = wData.daily && wData.daily.temperature_2m_min ? Math.round(wData.daily.temperature_2m_min[0]) : undefined;
           const rain = wData.daily && wData.daily.precipitation_probability_max ? wData.daily.precipitation_probability_max[0] : 0;
+
+          const slots = [];
+          if (wData.hourly && wData.hourly.time && wData.hourly.temperature_2m) {
+            const now = new Date();
+            const curIsoPrefix = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}T${String(now.getHours()).padStart(2,'0')}`;
+            let startIdx = wData.hourly.time.findIndex(t => t >= curIsoPrefix);
+            if (startIdx < 0) startIdx = 0;
+            for (let i = 0; i < 6 && (startIdx + i * 2) < wData.hourly.time.length; i++) {
+              const idx = startIdx + i * 2;
+              const hh = wData.hourly.time[idx].slice(11, 13);
+              const hCode = wData.hourly.weather_code ? wData.hourly.weather_code[idx] : code;
+              slots.push({
+                hour: `${parseInt(hh, 10)}시`,
+                emoji: iconMap[hCode] || '🌤️',
+                temp_c: Math.round(wData.hourly.temperature_2m[idx])
+              });
+            }
+          }
+
           renderWeather({
-            area: '경남 사천시 사남면',
+            place_ko: '사천시 사남면',
             temp_c: Math.round(wData.current.temperature_2m),
-            condition: condMap[code] || '맑음',
-            icon: iconMap[code] || '🌤️',
-            hi_c: hi,
-            lo_c: lo,
-            rain_pct: rain,
-            tip: rain >= 40 ? '우산을 챙겨 주세요!' : '오늘도 좋은 하루 보내세요!',
-            air_quality: { station: '사남면', grade, pm10, pm25, attribution: 'Open-Meteo' },
+            condition_ko: condMap[code] || '맑음',
+            emoji: iconMap[code] || '🌤️',
+            high_c: hi,
+            low_c: lo,
+            slots,
+            tip: rain >= 40 ? '비 소식이 있어요. 우산을 챙겨 주세요!' : '오늘도 좋은 하루 보내세요!',
+            air_quality: {
+              pm10: { grade_1h: grade10, value: pm10Val ?? '-' },
+              pm25: { grade_1h: grade25, value: pm25Val ?? '-' },
+              attribution: 'Open-Meteo'
+            },
             weather_attribution: 'Open-Meteo'
           });
         }).catch(() => {});
