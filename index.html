@@ -1110,6 +1110,48 @@
       color: #db2777;
     }
     .hidden { display: none !important; }
+
+    /* ===== 태블릿(768px+) 전용 전체 글씨 크기 확대 ===== */
+    @media (min-width: 768px) {
+      body { font-size: 16px; }
+      .tab-pill { font-size: 15px; padding: 9px 17px; }
+      .retro-btn, button, input, select, textarea { font-size: 15px; }
+      .town-badge { font-size: 14px; padding: 3px 12px; }
+      .dot-clock { font-size: 36px; }
+      .date-line { font-size: 16px; }
+      .weather-emoji { font-size: 36px; }
+      .weather-temp { font-size: 30px; }
+      .weather-desc { font-size: 15px; }
+      .aq-badge { font-size: 14px; padding: 4px 10px; }
+      .slot-item { font-size: 14px; padding: 7px 6px; }
+      .weather-tip { font-size: 14px; padding: 7px 11px; }
+      .weather-attr { font-size: 12px; }
+      .card-title { font-size: 19px; }
+      .pill-stat { font-size: 14px; padding: 3px 11px; }
+      .cal-nav button { font-size: 14px; padding: 6px 12px; }
+      .cal-dow { font-size: 14px; }
+      .cal-cell { min-height: 54px; padding: 5px; }
+      .cal-num { font-size: 15px; }
+      .cal-legend { font-size: 13px; }
+      .check-row { padding: 11px 14px; }
+      .check-box { width: 26px; height: 26px; font-size: 16px; }
+      .check-text { font-size: 17px; }
+      .dday-row, .event-row, .memo-item { font-size: 16px; }
+      .dday-badge { font-size: 14px; padding: 3px 10px; }
+      .dday-meta, .event-meta, .memo-meta { font-size: 13.5px; }
+      #ddayList, #todayTomorrowList { max-height: 345px !important; }
+      .study-btn-item { padding: 12px 14px; min-height: 54px; }
+      .study-item-text { font-size: 16px; }
+      .study-check-circle { width: 24px; height: 24px; font-size: 14px; }
+      .inc-label-pill { font-size: 16px; padding: 5px 18px; }
+      .kid-name { font-size: 18px; }
+      .news-ticker { font-size: 16px; }
+      .timer-display { font-size: 36px; }
+      #parentPinModal .hatch-card { max-width: 440px !important; }
+      #parentPinModal h3 { font-size: 20px !important; }
+      #parentPinModal div { font-size: 15px !important; }
+      #parentPinModal input, #parentPinModal button { font-size: 16px !important; padding: 8px 12px !important; }
+    }
   </style>
 </head>
 <body>
@@ -1801,7 +1843,7 @@
       const FD_STATE = '/family_state';
       const FD_SYNC_RE = /^fd2?_/;
       // 부모 모드 비밀번호는 기기마다 따로 쓰도록 동기화에서 뺀다
-      const FD_SYNC_SKIP = { 'fd_parent_pin': 1 };
+      const FD_SYNC_SKIP = { 'fd_probe': 1 };
       const FD_POLL_MS = 3000;
       const FD_PUSH_DELAY = 400;
 
