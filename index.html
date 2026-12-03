@@ -3556,14 +3556,7 @@
         return { ...DEFAULT_HR_LUNCH_MENUS, ...(extra && typeof extra === 'object' ? extra : {}) };
       }
 
-      let lunchAudioEl = null;
       function stopLunchSpeech() {
-        try {
-          if (lunchAudioEl) {
-            lunchAudioEl.pause();
-            lunchAudioEl.currentTime = 0;
-          }
-        } catch {}
         try {
           if (window.speechSynthesis) window.speechSynthesis.cancel();
         } catch {}
@@ -3580,7 +3573,7 @@
         return ko[0];
       }
 
-      function speakLunchTextFallback(text) {
+      function speakLunchText(text) {
         const statusEl = document.getElementById('lunchModalStatus');
         if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
           if (statusEl) statusEl.textContent = '이 기기에서는 음성 읽기가 지원되지 않아 화면으로 보여드릴게요.';
@@ -3605,31 +3598,7 @@
         }
       }
 
-      function playLunchAudioOrSpeech(audioSrc, fallbackText) {
-        const statusEl = document.getElementById('lunchModalStatus');
-        stopLunchSpeech();
-        if (!audioSrc) {
-          speakLunchTextFallback(fallbackText);
-          return;
-        }
-        try {
-          lunchAudioEl = new Audio(audioSrc);
-          lunchAudioEl.playbackRate = 1.15;
-          lunchAudioEl.onplay = () => { if (statusEl) statusEl.textContent = '🔊 메뉴를 읽어주는 중이에요...'; };
-          lunchAudioEl.onended = () => { if (statusEl) statusEl.textContent = '✅ 모두 읽어드렸어요! 맛있게 먹어요!'; };
-          lunchAudioEl.onerror = () => { speakLunchTextFallback(fallbackText); };
-          const p = lunchAudioEl.play();
-          if (p && typeof p.catch === 'function') {
-            p.catch(() => speakLunchTextFallback(fallbackText));
-          }
-          if (statusEl) statusEl.textContent = '🔊 메뉴를 읽어드려요!';
-        } catch {
-          speakLunchTextFallback(fallbackText);
-        }
-      }
-
       let lastLunchSpeech = '';
-      let lastLunchAudioSrc = '';
       function openAndSpeakLunch() {
         const targetDate = getActiveMorningDate();
         const isHw = activeMorningKid === 'hyunwoo';
@@ -3654,14 +3623,12 @@
             }
             if (replayBtn) replayBtn.classList.remove('hidden');
             lastLunchSpeech = `${mm}월 ${dd}일 ${dow}요일 현우 학교 점심 메뉴는 ${items.join(', ')} 입니다. 맛있게 먹어요!`;
-            lastLunchAudioSrc = DEFAULT_HW_LUNCH_MENUS[targetDate] ? `lunch-audio/hw-${targetDate}.mp3` : '';
           } else {
             if (bodyEl) {
               bodyEl.innerHTML = '<div style="font-size:15px;font-weight:700;color:var(--muted);padding:8px 0;">오늘은 학교 급식이 없는 날이에요! (주말·공휴일 또는 방학)</div>';
             }
             if (replayBtn) replayBtn.classList.add('hidden');
             lastLunchSpeech = `${mm}월 ${dd}일 ${dow}요일은 학교 급식이 없는 날이에요.`;
-            lastLunchAudioSrc = 'lunch-audio/hw-none.mp3';
           }
         } else {
           const entry = getHrLunchMenuMap()[targetDate];
@@ -3682,22 +3649,20 @@
             if (replayBtn) replayBtn.classList.remove('hidden');
             const snackSpeech = entry.snack && entry.snack.length ? ` 오후 간식은 ${entry.snack.join(', ')} 입니다.` : '';
             lastLunchSpeech = `${mm}월 ${dd}일 ${dow}요일 해리 유치원 점심은 ${entry.lunch.join(', ')} 이고,${snackSpeech} 맛있게 먹어요!`;
-            lastLunchAudioSrc = DEFAULT_HR_LUNCH_MENUS[targetDate] ? `lunch-audio/hr-${targetDate}.mp3` : '';
           } else {
             if (bodyEl) {
               bodyEl.innerHTML = '<div style="font-size:15px;font-weight:700;color:var(--muted);padding:8px 0;">오늘은 유치원 급식이 없는 날이에요! (주말·체험학습·방학)</div>';
             }
             if (replayBtn) replayBtn.classList.add('hidden');
             lastLunchSpeech = `${mm}월 ${dd}일 ${dow}요일은 유치원 급식이 없는 날이에요.`;
-            lastLunchAudioSrc = 'lunch-audio/hr-none.mp3';
           }
         }
         document.getElementById('lunchModal').classList.add('show');
-        playLunchAudioOrSpeech(lastLunchAudioSrc, lastLunchSpeech);
+        speakLunchText(lastLunchSpeech);
       }
 
       onTap(document.getElementById('hwLunchBtn'), openAndSpeakLunch);
-      onTap(document.getElementById('replayLunchBtn'), () => { if (lastLunchSpeech || lastLunchAudioSrc) playLunchAudioOrSpeech(lastLunchAudioSrc, lastLunchSpeech); });
+      onTap(document.getElementById('replayLunchBtn'), () => { if (lastLunchSpeech) speakLunchText(lastLunchSpeech); });
       const closeLunchFn = () => {
         stopLunchSpeech();
         document.getElementById('lunchModal').classList.remove('show');
