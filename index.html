@@ -491,22 +491,56 @@
     }
 
     .inc-center {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 10px;
-      background: #f8fafc;
-      border: 2px dashed #cbd5e1;
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 185px;
+      background: url('pokemon-park-bg.jpg') center center / cover no-repeat;
+      border: 2.5px solid var(--border);
       border-radius: 14px;
-      gap: 6px;
-      text-align: center;
+      overflow: hidden;
+    }
+
+    .inc-bg-mons {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .inc-bg-mons .park-mon {
+      width: clamp(34px, 7.5vw, 46px);
+      height: clamp(34px, 7.5vw, 46px);
+      opacity: 0.96;
+      pointer-events: auto;
     }
 
     .inc-egg-icon {
-      font-size: 54px;
+      position: absolute;
+      left: 50%;
+      bottom: 8px;
+      transform: translateX(-50%);
+      z-index: 2;
+      width: clamp(34px, 7.5vw, 46px);
+      height: clamp(34px, 7.5vw, 46px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(28px, 6.2vw, 38px);
       line-height: 1;
-      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.28));
+    }
+
+    .inc-label-pill {
+      display: block;
+      width: fit-content;
+      margin: 8px auto 2px;
+      background: #fff;
+      padding: 4px 14px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      box-shadow: 0 2px 0 var(--border);
+      text-align: center;
     }
 
     /* ===== 공부 할 일 3열 그리드 (사진 속 버튼 스타일) ===== */
@@ -1237,9 +1271,11 @@
             <span class="pill-stat" id="hwEggType">⚡ 전기</span>
           </div>
           <div class="inc-center">
+            <div class="inc-bg-mons" id="hwIncBgMons"></div>
             <div class="inc-egg-icon" id="hwEggIcon">🥚</div>
-            <div style="font-size:16px;font-weight:800;" id="hwEggName">현우의 노란 번개 알</div>
-            <div style="font-size:12px;color:var(--muted);font-weight:700;" id="hwEggSub">할 일을 체크하면 경험치가 쌓여요!</div>
+          </div>
+          <div class="inc-label-pill">
+            <div style="font-size:13px;font-weight:800;" id="hwEggName">???</div>
           </div>
           <div>
             <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:4px;">
@@ -1283,9 +1319,11 @@
             <span class="pill-stat" id="hrEggType">🌸 물</span>
           </div>
           <div class="inc-center">
+            <div class="inc-bg-mons" id="hrIncBgMons"></div>
             <div class="inc-egg-icon" id="hrEggIcon">🥚</div>
-            <div style="font-size:16px;font-weight:800;" id="hrEggName">해리의 느긋느긋 핑크 알</div>
-            <div style="font-size:12px;color:var(--muted);font-weight:700;" id="hrEggSub">할 일을 체크하면 경험치가 쌓여요!</div>
+          </div>
+          <div class="inc-label-pill">
+            <div style="font-size:13px;font-weight:800;" id="hrEggName">???</div>
           </div>
           <div>
             <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:4px;">
@@ -2599,7 +2637,18 @@
         renderKidsCards();
       });
 
+      const AIR_POKEMON = new Set(['charizard', 'gastly', 'haunter', 'gengar', 'dragonite', 'mew', 'lugia', 'rayquaza']);
       const parkTimers = {};
+      function getParkPos(pkId, avoidCenterBottom) {
+        const isAir = AIR_POKEMON.has(pkId);
+        let lx = 10 + Math.random() * 80;
+        let ty = isAir ? (16 + Math.random() * 68) : (58 + Math.random() * 28);
+        if (avoidCenterBottom && ty > 70 && lx > 38 && lx < 62) {
+          lx = lx < 50 ? (10 + Math.random() * 26) : (64 + Math.random() * 26);
+        }
+        return { lx, ty };
+      }
+
       function renderPokemonPark(parkId, caughtIds) {
         const parkEl = document.getElementById(parkId);
         if (!parkEl) return;
@@ -2614,8 +2663,7 @@
         parkEl.innerHTML = caughtIds.map(id => {
           const pk = POKEMON_MAP[id];
           if (!pk) return '';
-          const lx = 12 + Math.random() * 76;
-          const ty = 42 + Math.random() * 44;
+          const { lx, ty } = getParkPos(pk.id, false);
           return `
             <div class="park-mon ${pk.legendary ? 'legendary' : ''}" data-park-mon="${pk.id}" style="left:${lx}%;top:${ty}%;">
               <span class="park-mon-tag">${pk.legendary ? '👑 ' : ''}${pk.name}</span>
@@ -2634,8 +2682,7 @@
         function roamOnce() {
           parkEl.querySelectorAll('.park-mon').forEach(el => {
             const curLeft = parseFloat(el.style.left) || 50;
-            const nextLeft = 10 + Math.random() * 80;
-            const nextTop = 38 + Math.random() * 48;
+            const { lx: nextLeft, ty: nextTop } = getParkPos(el.dataset.parkMon, false);
             el.classList.toggle('flip', nextLeft < curLeft);
             el.style.left = `${nextLeft}%`;
             el.style.top = `${nextTop}%`;
@@ -2643,6 +2690,47 @@
         }
         setTimeout(roamOnce, 120);
         parkTimers[parkId] = setInterval(roamOnce, 2800);
+      }
+
+      function renderIncubatorPark(bgId, caughtIds) {
+        const bgEl = document.getElementById(bgId);
+        if (!bgEl) return;
+        if (parkTimers[bgId]) {
+          clearInterval(parkTimers[bgId]);
+          delete parkTimers[bgId];
+        }
+        if (!caughtIds.length) {
+          bgEl.innerHTML = '';
+          return;
+        }
+        bgEl.innerHTML = caughtIds.map(id => {
+          const pk = POKEMON_MAP[id];
+          if (!pk) return '';
+          const { lx, ty } = getParkPos(pk.id, true);
+          return `
+            <div class="park-mon ${pk.legendary ? 'legendary' : ''}" data-park-mon="${pk.id}" style="left:${lx}%;top:${ty}%;">
+              <span class="park-mon-tag">${pk.legendary ? '👑 ' : ''}${pk.name}</span>
+              <img src="pokemon/${pk.id}.png" alt="${pk.name}" />
+            </div>
+          `;
+        }).join('');
+        bgEl.querySelectorAll('.park-mon').forEach(el => {
+          onTap(el, () => {
+            el.classList.add('show-name');
+            setTimeout(() => el.classList.remove('show-name'), 2000);
+          });
+        });
+        function roamBg() {
+          bgEl.querySelectorAll('.park-mon').forEach(el => {
+            const curLeft = parseFloat(el.style.left) || 20;
+            const { lx: nextLeft, ty: nextTop } = getParkPos(el.dataset.parkMon, true);
+            el.classList.toggle('flip', nextLeft < curLeft);
+            el.style.left = `${nextLeft}%`;
+            el.style.top = `${nextTop}%`;
+          });
+        }
+        setTimeout(roamBg, 150);
+        parkTimers[bgId] = setInterval(roamBg, 3000);
       }
 
       function renderPokemonUI() {
@@ -2654,6 +2742,7 @@
           if (rawExp >= EXP_NEEDED) {
             checkHatch(key, rawExp);
           }
+          renderIncubatorPark(pfx + 'IncBgMons', getCaughtList(key));
           const { line, stage } = getActiveLineState(key);
           const curExp = Math.min(EXP_NEEDED, parseInt(lsGet(`fd2_exp_${key}`, '0'), 10) || 0);
           const pct = Math.min(100, Math.round((curExp / EXP_NEEDED) * 100));
@@ -2669,14 +2758,14 @@
             stageBadge.textContent = line.legendary ? '✨ 전설 알' : (curExp >= 6 ? '부화 직전!' : curExp >= 3 ? '꿈틀꿈틀' : '알 단계');
             typeBadge.textContent = `${line.type} 타입`;
             if (curExp >= 6) {
-              eggIconEl.innerHTML = `<img src="pokemon/${pk.id}.png" alt="부화 직전" style="width:82px;height:82px;object-fit:contain;filter:brightness(0) drop-shadow(0 0 8px #facc15);" />`;
+              eggIconEl.innerHTML = `<img src="pokemon/${pk.id}.png" alt="부화 직전" style="width:100%;height:100%;object-fit:contain;filter:brightness(0) drop-shadow(0 0 8px #facc15);" />`;
             } else if (curExp >= 3) {
-              eggIconEl.innerHTML = `<img src="pokemon/${pk.id}.png" alt="꿈틀대는 알" style="width:74px;height:74px;object-fit:contain;filter:brightness(0) opacity(0.28);" />`;
+              eggIconEl.innerHTML = `<img src="pokemon/${pk.id}.png" alt="꿈틀대는 알" style="width:100%;height:100%;object-fit:contain;filter:brightness(0) opacity(0.32);" />`;
             } else {
               eggIconEl.textContent = '🥚';
             }
-            eggNameEl.textContent = `${ko}의 ${line.egg}`;
-            if (eggSubEl) eggSubEl.textContent = '할 일을 체크하면 알이 부화해요!';
+            eggNameEl.textContent = '???';
+            if (eggSubEl) eggSubEl.textContent = '';
             document.getElementById(pfx + 'ExpText').textContent = `${curExp} / ${EXP_NEEDED} EXP`;
             document.getElementById(pfx + 'ExpFill').style.width = `${pct}%`;
           } else {
@@ -2684,10 +2773,10 @@
             const isMax = stage >= line.stages.length;
             stageBadge.textContent = isMax ? (line.legendary ? '👑 전설 부화!' : '🎉 최종 진화!') : `${stage}차 진화 (${stage}/${line.stages.length})`;
             typeBadge.textContent = `${curPk.type} 타입`;
-            eggIconEl.innerHTML = `<img src="pokemon/${curPk.id}.png" alt="${curPk.name}" style="width:110px;height:110px;object-fit:contain;" />`;
-            eggNameEl.textContent = `${ko}의 ${curPk.name}`;
+            eggIconEl.innerHTML = `<img src="pokemon/${curPk.id}.png" alt="${curPk.name}" style="width:100%;height:100%;object-fit:contain;" />`;
+            eggNameEl.textContent = curPk.name;
             if (isMax) {
-              if (eggSubEl) eggSubEl.textContent = '최종 단계까지 멋지게 키웠어요! 다음 할 일을 체크하면 새 알이 시작돼요!';
+              if (eggSubEl) eggSubEl.textContent = '';
               document.getElementById(pfx + 'ExpText').textContent = '진화 완료!';
               document.getElementById(pfx + 'ExpFill').style.width = '100%';
             } else {
