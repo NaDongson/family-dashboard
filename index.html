@@ -1733,15 +1733,238 @@
       }
       function lsSet(k, v) {
         try { localStorage.setItem(k, String(v)); } catch (e) {}
+        try { fdQueueSet(k, v); } catch (e) {}
       }
       function lsRemove(k) {
         try { localStorage.removeItem(k); } catch (e) {}
+        try { fdQueueDelete(k); } catch (e) {}
       }
       function lsGetJSON(k, fb) {
         const raw = lsGet(k, null);
         if (raw === null) return fb;
         try { return JSON.parse(raw); } catch (e) { return fb; }
       }
+
+      // ===== 3-2. Firebase Realtime Database 실시간 동기화 (태블릿 ⇄ 휴대폰) =====
+      const FD_DB_URL = 'https://family-dashboard-6f0cb-default-rtdb.asia-southeast1.firebasedatabase.app';
+      const FD_STATE = '/family_state';
+      const FD_SYNC_RE = /^fd2?_/;
+      // 부모 모드 비밀번호는 기기마다 따로 쓰도록 동기화에서 뺀다
+      const FD_SYNC_SKIP = { 'fd_parent_pin': 1 };
+      const FD_POLL_MS = 3000;
+      const FD_PUSH_DELAY = 400;
+
+      let fdSyncReady = false;
+      let fdApplying = false;
+      let fdQueue = new Map();      // k -> 저장할 값(문자열) 또는 null(삭제)
+      let fdPushTimer = null;
+      let fdFlushing = null;        // 전송 중인 키 집합 (그 사이 들어온 옛 값을 덮어쓰지 않도록)
+      let fdPulling = false;
+      let fdEtag = null;
+      let fdRenderPending = false;
+      let fdPollTimer = null;
+      let fdStats = { ready: false, pulls: 0, applied: 0, pushed: 0, errors: 0 };
+
+      function fdSyncable(k) {
+        return !!k && FD_SYNC_RE.test(k) && !FD_SYNC_SKIP[k];
+      }
+      // Firebase 키에 쓸 수 없는 문자(. # $ / [ ])를 안전한 형태로 바꾼다
+      function fdFbKey(k) {
+        return String(k).replace(/[%.#$/\[\]]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+      }
+      function fdLocalKey(fbKey) {
+        return String(fbKey).replace(/%([0-9A-Fa-f]{2})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+      }
+      function fdLocalKeys() {
+        const out = [];
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (fdSyncable(k)) out.push(k);
+          }
+        } catch (e) {}
+        return out;
+      }
+      function fdBusyKey(k) {
+        return fdQueue.has(k) || (fdFlushing !== null && fdFlushing.has(k));
+      }
+
+      function fdQueueSet(k, v) {
+        if (!fdSyncReady || fdApplying || !fdSyncable(k)) return;
+        fdQueue.set(k, String(v));
+        fdSchedulePush(FD_PUSH_DELAY);
+      }
+      function fdQueueDelete(k) {
+        if (!fdSyncReady || fdApplying || !fdSyncable(k)) return;
+        fdQueue.set(k, null);
+        fdSchedulePush(FD_PUSH_DELAY);
+      }
+      function fdSchedulePush(delay) {
+        if (fdPushTimer) return;
+        fdPushTimer = setTimeout(fdPush, delay || FD_PUSH_DELAY);
+      }
+
+      // 큐에 쌓인 변경을 한 번에 서버로 보낸다 (400ms 모아서)
+      function fdPush() {
+        fdPushTimer = null;
+        if (!fdSyncReady || fdQueue.size === 0) return;
+        const entries = Array.from(fdQueue.entries());
+        fdQueue = new Map();
+        const patch = {};
+        const dels = [];
+        entries.forEach(([k, v]) => {
+          if (v === null) dels.push(k); else patch[fdFbKey(k)] = v;
+        });
+        fdFlushing = new Set(entries.map(e => e[0]));
+        const jobs = [];
+        if (Object.keys(patch).length) {
+          jobs.push(fetch(`${FD_DB_URL}${FD_STATE}.json`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(patch)
+          }).then(r => r.ok));
+        }
+        dels.forEach(k => {
+          jobs.push(fetch(`${FD_DB_URL}${FD_STATE}/${fdFbKey(k)}.json`, { method: 'DELETE' }).then(r => r.ok));
+        });
+        const retry = () => {
+          fdFlushing = null;
+          fdStats.errors++;
+          entries.forEach(([k, v]) => { if (!fdQueue.has(k)) fdQueue.set(k, v); });
+          fdSchedulePush(5000);
+        };
+        Promise.all(jobs).then(oks => {
+          fdFlushing = null;
+          if (oks.every(Boolean)) { fdStats.pushed += entries.length; return; }
+          retry();
+        }).catch(retry);
+      }
+
+      // 서버 값들을 로컬에 반영한다. 바뀐 게 있으면 true
+      function fdApplyServer(server) {
+        if (!server || typeof server !== 'object') return false;
+        let changed = false;
+        Object.keys(server).forEach(fbKey => {
+          const k = fdLocalKey(fbKey);
+          if (!fdSyncable(k) || fdBusyKey(k)) return;
+          const val = server[fbKey];
+          if (val === null || val === undefined) return;
+          const s = (typeof val === 'string') ? val : JSON.stringify(val);
+          if (lsGet(k, null) !== s) {
+            fdApplying = true;
+            try { localStorage.setItem(k, s); } catch (e) {}
+            fdApplying = false;
+            changed = true;
+          }
+        });
+        return changed;
+      }
+
+      function fdCanRenderNow() {
+        const ae = document.activeElement;
+        if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable)) return false;
+        if (document.querySelector('.hatch-modal.show')) return false;
+        return true;
+      }
+      function fdAfterRemoteChange() {
+        if (fdCanRenderNow()) {
+          fdRenderPending = false;
+          try { renderAll(); } catch (e) {}
+          try { if (typeof renderEditList === 'function') renderEditList(); } catch (e) {}
+        } else {
+          fdRenderPending = true;
+        }
+      }
+
+      function fdPull() {
+        if (!fdSyncReady || fdPulling || document.hidden) return;
+        fdPulling = true;
+        const finish = (changed) => {
+          fdPulling = false;
+          fdStats.pulls++;
+          if (changed) { fdStats.applied++; fdAfterRemoteChange(); }
+          else if (fdRenderPending && fdCanRenderNow()) { fdRenderPending = false; try { renderAll(); } catch (e) {} }
+        };
+        const headers = { 'X-Firebase-ETag': 'true' };
+        if (fdEtag) headers['If-None-Match'] = fdEtag;
+        fetch(`${FD_DB_URL}${FD_STATE}.json`, { headers, cache: 'no-store' })
+          .then(res => {
+            const tag = res.headers.get('ETag');
+            if (tag) fdEtag = tag;
+            if (res.status === 304) return null;
+            if (!res.ok) throw new Error('fd pull ' + res.status);
+            return res.text();
+          })
+          .then(text => {
+            if (text === null) return finish(false);
+            let server = null;
+            try { server = JSON.parse(text); } catch (e) { server = null; }
+            finish(fdApplyServer(server));
+          })
+          .catch(() => {
+            // ETag 헤더가 막히는 환경이면 일반 요청으로 한 번 더 시도한다
+            fdEtag = null;
+            fetch(`${FD_DB_URL}${FD_STATE}.json`, { cache: 'no-store' })
+              .then(res => (res.ok ? res.text() : null))
+              .then(text => {
+                let server = null;
+                try { server = text ? JSON.parse(text) : null; } catch (e) { server = null; }
+                finish(fdApplyServer(server));
+              })
+              .catch(() => { fdPulling = false; fdStats.errors++; });
+          });
+      }
+
+      function fdStartPolling() {
+        if (fdPollTimer) return;
+        fdPollTimer = setInterval(() => { if (!document.hidden) fdPull(); }, FD_POLL_MS);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) fdPull(); });
+        window.addEventListener('online', () => { fdPull(); });
+      }
+
+      // 첫 로드: 서버 값을 내려받아 반영하고, 서버에 없는 이 기기의 값은 올려서 합친다
+      function fdSyncInit() {
+        if (location.protocol === 'file:') { fdSyncReady = true; fdStats.ready = true; return; }
+        const start = () => { fdSyncReady = true; fdStats.ready = true; fdStartPolling(); };
+        fetch(`${FD_DB_URL}${FD_STATE}.json`, { headers: { 'X-Firebase-ETag': 'true' }, cache: 'no-store' })
+          .then(res => {
+            const tag = res.headers.get('ETag');
+            if (tag) fdEtag = tag;
+            if (!res.ok) throw new Error('fd init ' + res.status);
+            return res.text();
+          })
+          .then(text => {
+            let server = null;
+            try { server = text ? JSON.parse(text) : null; } catch (e) { server = null; }
+            const remote = (server && typeof server === 'object') ? server : {};
+            const changed = fdApplyServer(remote);
+            fdSyncReady = true;
+            fdStats.ready = true;
+            const have = new Set(Object.keys(remote).map(fdLocalKey).filter(fdSyncable));
+            let seed = 0;
+            fdLocalKeys().forEach(k => {
+              if (have.has(k)) return;
+              const v = lsGet(k, null);
+              if (v === null) return;
+              fdQueue.set(k, v);
+              seed++;
+            });
+            if (seed) fdPush();
+            if (changed) fdAfterRemoteChange();
+            fdStartPolling();
+          })
+          .catch(() => {
+            // 오프라인이거나 요청이 막혀도 이 기기에서는 그대로 동작하게 둔다
+            fdStats.errors++;
+            start();
+          });
+      }
+
+      window.fdSync = {
+        db: FD_DB_URL,
+        status: () => Object.assign({}, fdStats, { queue: fdQueue.size, etag: !!fdEtag, pending: fdRenderPending }),
+        pull: fdPull
+      };
 
       function getItemsByPrefix(prefix, defaults) {
         const items = [];
@@ -3638,17 +3861,16 @@
       });
 
       // 초기화
-      renderCalendar();
-      renderDdays();
-      renderMemos();
-      renderPokemonUI();
-      renderStudyGrid();
-      renderKidsCards();
-      renderMorning();
-      renderNews();
-      updateParentModeUI();
+      function renderAll() {
+        [renderCalendar, renderDdays, renderMemos, renderPokemonUI, renderStudyGrid,
+         renderKidsCards, renderMorning, renderNews, renderTidy, updateParentModeUI].forEach(fn => {
+          try { fn(); } catch (e) {}
+        });
+      }
+      renderAll();
       tick();
       setInterval(tick, 1000);
+      fdSyncInit();
     })();
   </script>
 
