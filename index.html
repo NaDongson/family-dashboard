@@ -1080,6 +1080,7 @@
         <button class="tab-pill" data-tab="haeri">👧 해리 할 일</button>
         <button class="tab-pill" data-tab="tidy">정리</button>
         <button type="button" id="parentModeBtn" style="border-radius:999px;padding:7px 14px;font-size:13px;background:#ffedd5;color:#9a3412;border:2.5px solid var(--border);box-shadow:0 2px 0 var(--border);font-weight:800;margin-left:auto;">🔒 부모 모드</button>
+        <button type="button" id="fullscreenBtn" style="border-radius:999px;padding:7px 12px;font-size:13px;background:#e0f2fe;color:#0369a1;border:2.5px solid var(--border);box-shadow:0 2px 0 var(--border);font-weight:800;">⛶ 전체화면</button>
       </nav>
 
       <div class="header-main">
@@ -3826,6 +3827,34 @@
       });
 
       onTap(document.getElementById('closePinModal'), () => pinModal.classList.remove('show'));
+
+      // ===== 전체화면 토글 (Android Chrome user gesture를 위해 click 사용) =====
+      const fsBtn = document.getElementById('fullscreenBtn');
+      function updateFullscreenBtn() {
+        if (!fsBtn) return;
+        const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        fsBtn.textContent = isFs ? '⛶ 나가기' : '⛶ 전체화면';
+        fsBtn.style.background = isFs ? '#fef08a' : '#e0f2fe';
+      }
+      if (fsBtn) {
+        fsBtn.addEventListener('click', () => {
+          const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+          if (!isFs) {
+            const el = document.documentElement;
+            const req = el.requestFullscreen || el.webkitRequestFullscreen;
+            if (req) {
+              Promise.resolve(req.call(el)).catch(() => {});
+            }
+          } else {
+            const ex = document.exitFullscreen || document.webkitExitFullscreen;
+            if (ex) {
+              Promise.resolve(ex.call(document)).catch(() => {});
+            }
+          }
+        });
+        document.addEventListener('fullscreenchange', updateFullscreenBtn);
+        document.addEventListener('webkitfullscreenchange', updateFullscreenBtn);
+      }
 
       onTap(document.getElementById('parentPinConfirmBtn'), () => {
         const savedPin = lsGet('fd_parent_pin', '0000');
