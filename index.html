@@ -1152,6 +1152,82 @@
       #parentPinModal div { font-size: 15px !important; }
       #parentPinModal input, #parentPinModal button { font-size: 16px !important; padding: 8px 12px !important; }
     }
+
+    /* ===== 휴대폰(767px 이하) 줄넘김 방지 & 한 줄 컴팩트 ===== */
+    @media (max-width: 767px) {
+      button { white-space: nowrap; }
+      .tab-bar {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .tab-pill, #parentModeBtn, #fsToggleBtn {
+        white-space: nowrap;
+        flex-shrink: 0;
+        font-size: 12px !important;
+        padding: 6px 10px !important;
+      }
+      .card-head { flex-wrap: nowrap; gap: 6px; }
+      .card-title {
+        font-size: 13.5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+      }
+      .card-head button {
+        font-size: 11.5px !important;
+        padding: 5px 8px !important;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .pill-stat, .lv-badge {
+        font-size: 11px;
+        padding: 2px 7px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .weather-desc {
+        font-size: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 190px;
+      }
+      .aq-badge { font-size: 11px; padding: 2px 7px; white-space: nowrap; }
+      .slot-item { font-size: 11px; white-space: nowrap; }
+      .check-row { flex-wrap: nowrap; padding: 8px 10px; }
+      .check-left { min-width: 0; flex: 1; }
+      .check-text {
+        font-size: 13.5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: block;
+      }
+      .study-btn-item { padding: 9px 10px; }
+      .study-item-text {
+        font-size: 13px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .dday-row > div:first-child > div,
+      .event-row > div:first-child > div,
+      .memo-item > div:first-child {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .dday-badge { font-size: 11px; padding: 2px 7px; white-space: nowrap; flex-shrink: 0; }
+      .kid-name { font-size: 14.5px; white-space: nowrap; }
+      .news-ticker {
+        font-size: 13px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .cal-nav button { font-size: 11.5px; padding: 4px 8px; white-space: nowrap; }
+    }
   </style>
 </head>
 <body>
@@ -1290,7 +1366,7 @@
         </div>
         <div class="card-head">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <h2 class="card-title" id="morningKidTitle">👦 현우 아침 미션 (08:00~08:50)</h2>
+            <h2 class="card-title" id="morningKidTitle">👦 현우 아침 미션 (07:00~08:00)</h2>
             <button type="button" id="hwLunchBtn" style="background:#fef08a;color:#92400e;font-weight:800;white-space:nowrap;">🔊 오늘 점심</button>
           </div>
           <span class="pill-stat" id="morningTabStat">0/5</span>
@@ -1525,14 +1601,14 @@
     </div>
   </div>
 
-  <!-- 등원 도우미 잠금 화면 (평일 08:00~08:50) -->
+  <!-- 등원 도우미 잠금 화면 (평일 07:00~08:00) -->
   <div class="morning-overlay" id="morningOverlay">
     <div class="morning-inner">
       <div class="bounce-card" id="morningBounce">🐣 같이 하자! 오늘도 신나는 등원 준비!</div>
       <div class="walk-track">
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:800;">
-          <span id="morningClockText">지금 08:00</span>
-          <span id="morningLeftText">출발까지 50분</span>
+          <span id="morningClockText">지금 07:00</span>
+          <span id="morningLeftText">출발까지 60분</span>
         </div>
         <div class="walk-bar">
           <div class="walk-fill" id="morningWalkFill" style="width:0%;"></div>
@@ -2726,6 +2802,20 @@
         return lsGetJSON(`fd2_caught_${kidKey}`, []);
       }
 
+      function getHighestCaughtPerLine(caughtIds) {
+        const caughtSet = new Set(caughtIds);
+        const result = [];
+        POKEMON_LINES.forEach(line => {
+          for (let i = line.stages.length - 1; i >= 0; i--) {
+            if (caughtSet.has(line.stages[i])) {
+              result.push(line.stages[i]);
+              break;
+            }
+          }
+        });
+        return result;
+      }
+
       function checkHatch(kidKey, curExp) {
         while (curExp >= EXP_NEEDED) {
           const { line, stage } = getActiveLineState(kidKey);
@@ -2831,7 +2921,7 @@
         parkTimers[parkId] = setInterval(roamOnce, 2800);
       }
 
-      function renderIncubatorPark(bgId, caughtIds) {
+      function renderIncubatorPark(bgId, caughtIds, avoidCenterBottom = true) {
         const bgEl = document.getElementById(bgId);
         if (!bgEl) return;
         if (parkTimers[bgId]) {
@@ -2845,7 +2935,7 @@
         bgEl.innerHTML = caughtIds.map(id => {
           const pk = POKEMON_MAP[id];
           if (!pk) return '';
-          const { lx, ty } = getParkPos(pk.id, true);
+          const { lx, ty } = getParkPos(pk.id, avoidCenterBottom);
           return `
             <div class="park-mon ${pk.legendary ? 'legendary' : ''}" data-park-mon="${pk.id}" style="left:${lx}%;top:${ty}%;">
               <span class="park-mon-tag">${pk.legendary ? '👑 ' : ''}${pk.name}</span>
@@ -2862,7 +2952,7 @@
         function roamBg() {
           bgEl.querySelectorAll('.park-mon').forEach(el => {
             const curLeft = parseFloat(el.style.left) || 20;
-            const { lx: nextLeft, ty: nextTop } = getParkPos(el.dataset.parkMon, true);
+            const { lx: nextLeft, ty: nextTop } = getParkPos(el.dataset.parkMon, avoidCenterBottom);
             el.classList.toggle('flip', nextLeft < curLeft);
             el.style.left = `${nextLeft}%`;
             el.style.top = `${nextTop}%`;
@@ -2881,8 +2971,8 @@
           if (rawExp >= EXP_NEEDED) {
             checkHatch(key, rawExp);
           }
-          renderIncubatorPark(pfx + 'IncBgMons', getCaughtList(key));
           const { line, stage } = getActiveLineState(key);
+          renderIncubatorPark(pfx + 'IncBgMons', getHighestCaughtPerLine(getCaughtList(key)), stage === 0);
           const curExp = Math.min(EXP_NEEDED, parseInt(lsGet(`fd2_exp_${key}`, '0'), 10) || 0);
           const pct = Math.min(100, Math.round((curExp / EXP_NEEDED) * 100));
 
@@ -2893,6 +2983,7 @@
           const typeBadge = document.getElementById(pfx + 'EggType');
 
           if (stage === 0) {
+            eggIconEl.style.display = '';
             const pk = POKEMON_MAP[line.stages[0]];
             stageBadge.textContent = line.legendary ? '✨ 전설 알' : (curExp >= 6 ? '부화 직전!' : curExp >= 3 ? '꿈틀꿈틀' : '알 단계');
             typeBadge.textContent = `${line.type} 타입`;
@@ -2912,7 +3003,8 @@
             const isMax = stage >= line.stages.length;
             stageBadge.textContent = isMax ? (line.legendary ? '👑 전설 부화!' : '🎉 최종 진화!') : `${stage}차 진화 (${stage}/${line.stages.length})`;
             typeBadge.textContent = `${curPk.type} 타입`;
-            eggIconEl.innerHTML = `<img src="pokemon/${curPk.id}.png" alt="${curPk.name}" style="width:100%;height:100%;object-fit:contain;" />`;
+            eggIconEl.style.display = 'none';
+            eggIconEl.innerHTML = '';
             eggNameEl.textContent = curPk.name;
             if (isMax) {
               if (eggSubEl) eggSubEl.textContent = '';
@@ -2933,7 +3025,7 @@
           const caughtArr = getCaughtList(k);
           const caught = new Set(caughtArr);
           document.getElementById('dexStat' + cap).textContent = `${caught.size}/${POKEMON_ROSTER.length}마리`;
-          renderPokemonPark('park' + cap, caughtArr);
+          renderPokemonPark('park' + cap, getHighestCaughtPerLine(caughtArr));
           document.getElementById('dexGrid' + cap).innerHTML = POKEMON_ROSTER.map(p => {
             const has = caught.has(p.id);
             return `
@@ -3413,7 +3505,7 @@
         renderMemos();
       });
 
-      // ===== 11. 등원 도우미 (08:00~08:50 + 칭찬 음성 + 3초 어른 해제 + 현우/해리 구분 + 부모 날짜 확인) =====
+      // ===== 11. 등원 도우미 (07:00~08:00 + 칭찬 음성 + 3초 어른 해제 + 현우/해리 구분 + 부모 날짜 확인) =====
       let selectedMorningDate = null;
 
       function getActiveMorningDate() {
@@ -3685,8 +3777,8 @@
         const mTitle = document.getElementById('morningKidTitle');
         if (mTitle) {
           mTitle.textContent = activeMorningKid === 'hyunwoo'
-            ? '👦 현우 아침 미션 (08:00~08:50)'
-            : '👧 해리 아침 미션 (08:00~08:50)';
+            ? '👦 현우 아침 미션 (07:00~08:00)'
+            : '👧 해리 아침 미션 (07:00~08:00)';
         }
         const hwLunchBtn = document.getElementById('hwLunchBtn');
         if (hwLunchBtn) {
@@ -3731,10 +3823,10 @@
         const now = new Date();
         document.getElementById('morningClockText').textContent = `지금 ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
         const minsNow = now.getHours() * 60 + now.getMinutes();
-        const minsLeft = Math.max(0, 8 * 60 + 50 - minsNow);
+        const minsLeft = Math.max(0, 8 * 60 - minsNow);
         document.getElementById('morningLeftText').textContent = gentle
           ? '우리 페이스대로 차근차근!'
-          : (minsNow >= 480 && minsNow < 530 ? `출발까지 ${minsLeft}분` : '미리보기 중');
+          : (minsNow >= 420 && minsNow < 480 ? `출발까지 ${minsLeft}분` : '미리보기 중');
 
         const tabEl = document.getElementById('morningTabList');
         if (tabEl) {
@@ -4148,7 +4240,7 @@
         const mins = now.getHours() * 60 + now.getMinutes();
 
         const unlockUntil = parseInt(lsGet('fd_morning_unlock_until', '0'), 10) || 0;
-        const isWeekdayMorning = (dow >= 1 && dow <= 5) && (mins >= 480 && mins < 530) && Date.now() > unlockUntil;
+        const isWeekdayMorning = (dow >= 1 && dow <= 5) && (mins >= 420 && mins < 480) && Date.now() > unlockUntil;
         document.getElementById('morningOverlay').classList.toggle('show', forceMorningPreview || isWeekdayMorning);
 
         const nightSnoozeUntil = parseInt(lsGet('fd_night_snooze_until', '0'), 10) || 0;
