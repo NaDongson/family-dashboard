@@ -1394,6 +1394,8 @@
         <div class="card-head">
           <h2 class="card-title">👦 현우의 포켓몬 키우기 & 할 일</h2>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <span class="pill-stat" id="hwCardPts" style="background:#fef3c7;color:#b45309;font-size:12px;">🎁 0점</span>
+            <button type="button" id="hwCardRewardBtn" style="background:#fde68a;color:#92400e;white-space:nowrap;">🎁 보상</button>
             <button type="button" id="hwOpenDexBtn" style="background:#e0f2fe;color:#0369a1;white-space:nowrap;">📖 도감 보기</button>
             <button id="hwEditTodoBtn" class="parent-only hidden" style="background:var(--yellow);white-space:nowrap;">✏️ 할 일 고치기</button>
           </div>
@@ -1411,9 +1413,13 @@
             <div style="font-size:13px;font-weight:800;" id="hwEggName">???</div>
           </div>
           <div>
-            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:4px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;margin-bottom:4px;gap:6px;">
               <span>🐣 부화까지 경험치</span>
-              <span id="hwExpText">0 / 8 EXP</span>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <button type="button" id="hwAddExpBtn" class="parent-only hidden" style="padding:2px 8px;font-size:11px;background:#dcfce7;color:#166534;">➕ EXP +1</button>
+                <button type="button" id="hwSubExpBtn" class="parent-only hidden" style="padding:2px 8px;font-size:11px;background:#fee2e2;color:#b91c1c;">➖ EXP -1</button>
+                <span id="hwExpText">0 / 8 EXP</span>
+              </div>
             </div>
             <div class="xp-track">
               <div class="xp-fill" id="hwExpFill" style="width:0%;"></div>
@@ -1442,6 +1448,8 @@
         <div class="card-head">
           <h2 class="card-title">👧 해리의 포켓몬 키우기 & 할 일</h2>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <span class="pill-stat" id="hrCardPts" style="background:#fef3c7;color:#b45309;font-size:12px;">🎁 0점</span>
+            <button type="button" id="hrCardRewardBtn" style="background:#fde68a;color:#92400e;white-space:nowrap;">🎁 보상</button>
             <button type="button" id="hrOpenDexBtn" style="background:#fce7f3;color:#be185d;white-space:nowrap;">📖 도감 보기</button>
             <button id="hrEditTodoBtn" class="parent-only hidden" style="background:var(--yellow);white-space:nowrap;">✏️ 할 일 고치기</button>
           </div>
@@ -1459,9 +1467,13 @@
             <div style="font-size:13px;font-weight:800;" id="hrEggName">???</div>
           </div>
           <div>
-            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:4px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;margin-bottom:4px;gap:6px;">
               <span>🐣 부화까지 경험치</span>
-              <span id="hrExpText">0 / 8 EXP</span>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <button type="button" id="hrAddExpBtn" class="parent-only hidden" style="padding:2px 8px;font-size:11px;background:#dcfce7;color:#166534;">➕ EXP +1</button>
+                <button type="button" id="hrSubExpBtn" class="parent-only hidden" style="padding:2px 8px;font-size:11px;background:#fee2e2;color:#b91c1c;">➖ EXP -1</button>
+                <span id="hrExpText">0 / 8 EXP</span>
+              </div>
             </div>
             <div class="xp-track">
               <div class="xp-fill" id="hrExpFill" style="width:0%;"></div>
@@ -1491,6 +1503,8 @@
           <h2 class="card-title">⚡ 현우의 포켓몬 도감</h2>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
             <span class="pill-stat" id="dexStatHyunwoo">0/42마리</span>
+            <span class="pill-stat" id="dexPtsHyunwoo" style="background:#fef3c7;color:#b45309;">🎁 0점</span>
+            <button type="button" id="hwRewardBtn" style="padding:5px 10px;font-size:12px;background:#fde68a;color:#92400e;">🎁 보상</button>
             <button type="button" id="hwBackFromDexBtn" style="padding:5px 10px;font-size:12px;background:#e0f2fe;color:#0369a1;">← 현우 할 일</button>
             <button type="button" id="hwResetDexBtn" class="parent-only hidden" style="padding:4px 8px;font-size:12px;background:#fee2e2;color:#b91c1c;">🗑️ 도감 초기화</button>
           </div>
@@ -1503,6 +1517,8 @@
           <h2 class="card-title">🌸 해리의 포켓몬 도감</h2>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
             <span class="pill-stat" id="dexStatHaeri">0/42마리</span>
+            <span class="pill-stat" id="dexPtsHaeri" style="background:#fef3c7;color:#b45309;">🎁 0점</span>
+            <button type="button" id="hrRewardBtn" style="padding:5px 10px;font-size:12px;background:#fde68a;color:#92400e;">🎁 보상</button>
             <button type="button" id="hrBackFromDexBtn" style="padding:5px 10px;font-size:12px;background:#fce7f3;color:#be185d;">← 해리 할 일</button>
             <button type="button" id="hrResetDexBtn" class="parent-only hidden" style="padding:4px 8px;font-size:12px;background:#fee2e2;color:#b91c1c;">🗑️ 도감 초기화</button>
           </div>
@@ -1531,6 +1547,7 @@
             <button id="tidyStartBtn" style="background:#bae6fd;">시작</button>
             <button id="tidyPauseBtn">잠깐 멈춤</button>
             <button id="tidyResetBtn">다시 맞추기</button>
+            <button id="tidySongBtn" style="background:#fef3c7;">🎵 동요 켜짐</button>
           </div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;margin-top:6px;">
             <select id="tidyKidSelect" style="border:2.5px solid var(--border);border-radius:10px;padding:8px;font-family:inherit;font-weight:700;">
@@ -1658,6 +1675,32 @@
     </div>
   </div>
 
+  <!-- 포켓몬 보상 쿠폰샵 팝업 -->
+  <div class="hatch-modal" id="rewardModal" style="z-index:995;">
+    <div class="hatch-card" style="max-width:420px;text-align:left;align-items:stretch;max-height:85vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px dashed #cbd5e1;padding-bottom:8px;">
+        <h3 style="margin:0;font-size:17px;font-weight:800;" id="rewardModalTitle">🎁 보상 쿠폰샵</h3>
+        <button type="button" id="closeRewardModal" style="padding:4px 8px;font-size:12px;">✕</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;background:#fef3c7;border:2px solid #f59e0b;border-radius:10px;padding:8px 12px;">
+        <span style="font-size:13px;font-weight:800;color:#92400e;">사용 가능 포인트</span>
+        <span id="rewardModalPts" style="font-size:18px;font-weight:900;color:#b45309;">🎁 0점</span>
+      </div>
+      <div style="font-size:11.5px;color:var(--muted);font-weight:700;">최종진화 일반 +1점 · 전설 +2점 · 쿠폰 사용 시 도감은 유지되고 포인트만 차감돼요.</div>
+      <div id="rewardCouponList" style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;"></div>
+      <div id="rewardAddBox" class="parent-only hidden" style="border-top:2px dashed #cbd5e1;padding-top:10px;display:flex;flex-direction:column;gap:6px;">
+        <div style="font-size:12.5px;font-weight:800;color:#1e293b;">🔒 부모 모드 · 보상 쿠폰 추가</div>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="rewardNewName" placeholder="선물 이름 (예: 아이스크림 1개)" style="flex:1;min-width:0;border:2px solid var(--border);border-radius:8px;padding:6px 8px;font-family:inherit;font-size:13px;" />
+          <input type="number" id="rewardNewCost" min="1" max="99" value="2" placeholder="점수" style="width:64px;border:2px solid var(--border);border-radius:8px;padding:6px 8px;font-family:inherit;font-size:13px;text-align:center;" />
+        </div>
+        <button type="button" id="rewardAddBtn" style="background:var(--yellow);font-weight:800;padding:8px;">+ 보상 추가</button>
+      </div>
+      <div id="rewardHistoryBox" style="font-size:11.5px;color:var(--muted);background:#f8fafc;border-radius:8px;padding:6px 8px;"></div>
+      <button type="button" id="rewardOkBtn" style="background:#e2e8f0;font-weight:800;padding:9px;">닫기</button>
+    </div>
+  </div>
+
   <!-- 현우 오늘 점심 식단 모달 -->
   <div class="hatch-modal" id="lunchModal" style="z-index:994;">
     <div class="hatch-card" style="max-width:400px;text-align:left;align-items:stretch;">
@@ -1700,11 +1743,9 @@
 
   <script>
     (function () {
-      // ===== 1. 날짜 및 새벽 4시 기준 논리 날짜 =====
+      // ===== 1. 날짜 (자정 0시 기준) =====
       function getLogicalDate(d) {
-        const dt = new Date(d.getTime());
-        if (dt.getHours() < 4) dt.setDate(dt.getDate() - 1);
-        return formatYMD(dt);
+        return formatYMD(d);
       }
 
       function formatYMD(d) {
@@ -2834,6 +2875,9 @@
             lsSet(`fd2_caught_${kidKey}`, JSON.stringify(caught));
           }
           addKidSticker(kidKey, 1);
+          if (nextStage === line.stages.length) {
+            addKidPkmnPoints(kidKey, line.legendary ? 2 : 1);
+          }
           curExp = curExp - EXP_NEEDED;
           lsSet(`fd2_exp_${kidKey}`, String(curExp));
           lsSet(`fd2_evo_state_${kidKey}`, JSON.stringify({ lineKey: line.key, stage: nextStage }));
@@ -3019,12 +3063,17 @@
           }
         });
 
-        // 도감 탭 렌더링 (호수·풀밭·산 놀이터 + 전체 도감 슬롯)
+        // 도감 탭 렌더링 (호수·풀밭·산 놀이터 + 전체 도감 슬롯 + 보상 포인트)
         ['hyunwoo', 'haeri'].forEach(k => {
           const cap = k === 'hyunwoo' ? 'Hyunwoo' : 'Haeri';
           const caughtArr = getCaughtList(k);
           const caught = new Set(caughtArr);
+          const pkPts = getKidPkmnPoints(k);
           document.getElementById('dexStat' + cap).textContent = `${caught.size}/${POKEMON_ROSTER.length}마리`;
+          const ptsEl = document.getElementById('dexPts' + cap);
+          if (ptsEl) ptsEl.textContent = `🎁 ${pkPts}점`;
+          const cardPtsEl = document.getElementById((k === 'hyunwoo' ? 'hw' : 'hr') + 'CardPts');
+          if (cardPtsEl) cardPtsEl.textContent = `🎁 ${pkPts}점`;
           renderPokemonPark('park' + cap, getHighestCaughtPerLine(caughtArr));
           document.getElementById('dexGrid' + cap).innerHTML = POKEMON_ROSTER.map(p => {
             const has = caught.has(p.id);
@@ -3061,9 +3110,241 @@
           btn.textContent = '🗑️ 도감 초기화';
           lsRemove(`fd2_caught_${key}`);
           lsRemove(`fd2_evo_history_${key}`);
+          lsRemove(`fd_pkmn_pts_${key}`);
+          lsRemove(`fd_pkmn_pts_init_${key}`);
           renderPokemonUI();
           renderKidsCards();
         });
+      });
+
+      // ===== 8-2. 포켓몬 도감 보상 포인트 & 쿠폰샵 팝업 =====
+      const DEFAULT_REWARD_COUPONS = [
+        { id: 'rw_ice', name: '🍦 아이스크림 1개', cost: 2 },
+        { id: 'rw_game', name: '🎮 게임 30분', cost: 3 },
+        { id: 'rw_toy', name: '🧸 작은 장난감 선물', cost: 5 }
+      ];
+
+      function ensureKidPkmnPointsInit(kidKey) {
+        if (lsGet(`fd_pkmn_pts_init_${kidKey}`, '') === '1') return;
+        const caughtSet = new Set(getCaughtList(kidKey));
+        let initPts = 0;
+        POKEMON_LINES.forEach(line => {
+          const finalId = line.stages[line.stages.length - 1];
+          if (caughtSet.has(finalId)) {
+            initPts += line.legendary ? 2 : 1;
+          }
+        });
+        lsSet(`fd_pkmn_pts_${kidKey}`, String(initPts));
+        lsSet(`fd_pkmn_pts_init_${kidKey}`, '1');
+      }
+
+      function getKidPkmnPoints(kidKey) {
+        ensureKidPkmnPointsInit(kidKey);
+        return Math.max(0, parseInt(lsGet(`fd_pkmn_pts_${kidKey}`, '0'), 10) || 0);
+      }
+
+      function addKidPkmnPoints(kidKey, delta) {
+        const cur = getKidPkmnPoints(kidKey);
+        const next = Math.max(0, cur + delta);
+        lsSet(`fd_pkmn_pts_${kidKey}`, String(next));
+        return next;
+      }
+
+      function getRewardCoupons() {
+        const saved = lsGetJSON('fd_reward_coupons', null);
+        if (Array.isArray(saved)) return saved;
+        return DEFAULT_REWARD_COUPONS.slice();
+      }
+
+      function saveRewardCoupons(list) {
+        lsSet('fd_reward_coupons', JSON.stringify(list));
+      }
+
+      let activeRewardKid = 'hyunwoo';
+      let armedCouponId = null;
+      let editingCouponId = null;
+
+      function renderRewardModal() {
+        const kidKo = activeRewardKid === 'hyunwoo' ? '현우' : '해리';
+        const pts = getKidPkmnPoints(activeRewardKid);
+        document.getElementById('rewardModalTitle').textContent = `🎁 ${kidKo}의 보상 쿠폰샵`;
+        document.getElementById('rewardModalPts').textContent = `🎁 ${pts}점`;
+        const parentOn = isParentMode();
+        if (!parentOn) editingCouponId = null;
+        const addBox = document.getElementById('rewardAddBox');
+        if (addBox) addBox.classList.toggle('hidden', !parentOn);
+
+        const coupons = getRewardCoupons();
+        const listEl = document.getElementById('rewardCouponList');
+        if (!coupons.length) {
+          listEl.innerHTML = `<div style="font-size:13px;color:var(--muted);padding:12px;text-align:center;">등록된 보상 쿠폰이 없어요. 부모 모드에서 추가해 보세요!</div>`;
+        } else {
+          listEl.innerHTML = coupons.map(c => {
+            if (parentOn && editingCouponId === c.id) {
+              const safeName = String(c.name || '').replace(/"/g, '&quot;');
+              return `
+                <div style="display:flex;flex-direction:column;gap:6px;border:2px solid #f59e0b;border-radius:10px;padding:8px 10px;background:#fffbeb;">
+                  <div style="display:flex;gap:6px;">
+                    <input type="text" data-edit-name="${c.id}" value="${safeName}" style="flex:1;min-width:0;border:2px solid var(--border);border-radius:8px;padding:5px 8px;font-family:inherit;font-size:13px;" />
+                    <input type="number" data-edit-cost="${c.id}" min="1" max="99" value="${c.cost}" style="width:60px;border:2px solid var(--border);border-radius:8px;padding:5px 6px;font-family:inherit;font-size:13px;text-align:center;" />
+                  </div>
+                  <div style="display:flex;gap:6px;justify-content:flex-end;">
+                    <button type="button" data-cancel-edit="${c.id}" style="padding:5px 10px;font-size:12px;background:#e2e8f0;">취소</button>
+                    <button type="button" data-save-edit="${c.id}" style="padding:5px 10px;font-size:12px;background:var(--yellow);font-weight:800;">저장</button>
+                  </div>
+                </div>
+              `;
+            }
+            const canUse = pts >= c.cost;
+            const isArmed = armedCouponId === c.id;
+            return `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;border:2px solid var(--border);border-radius:10px;padding:8px 10px;background:${canUse ? '#ffffff' : '#f8fafc'};">
+                <div style="min-width:0;flex:1;">
+                  <div style="font-size:13.5px;font-weight:800;word-break:keep-all;">${c.name}</div>
+                  <div style="font-size:12px;font-weight:800;color:#b45309;">필요: ${c.cost}점</div>
+                </div>
+                <div style="display:flex;gap:4px;align-items:center;flex-shrink:0;">
+                  <button type="button" data-use-coupon="${c.id}" ${canUse ? '' : 'disabled'} style="padding:6px 10px;font-size:12px;font-weight:800;background:${canUse ? (isArmed ? '#fca5a5' : '#fef08a') : '#e2e8f0'};color:${canUse ? '#1e293b' : '#94a3b8'};">${canUse ? (isArmed ? '확인(탭)' : '사용하기') : '부족'}</button>
+                  ${parentOn ? `<button type="button" data-edit-coupon="${c.id}" style="padding:6px 8px;font-size:12px;background:#e0f2fe;color:#0369a1;">수정</button><button type="button" data-del-coupon="${c.id}" style="padding:6px 8px;font-size:12px;background:#fee2e2;color:#b91c1c;">삭제</button>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const hist = lsGetJSON(`fd_reward_hist_${activeRewardKid}`, []);
+        const histEl = document.getElementById('rewardHistoryBox');
+        if (histEl) {
+          histEl.textContent = hist.length
+            ? `최근 사용: ${hist.slice(0, 3).join(' · ')}`
+            : '아직 사용한 보상 쿠폰이 없어요.';
+        }
+
+        listEl.querySelectorAll('[data-use-coupon]').forEach(btn => {
+          onTap(btn, () => {
+            const cid = btn.dataset.useCoupon;
+            const coupon = getRewardCoupons().find(x => x.id === cid);
+            if (!coupon) return;
+            const curPts = getKidPkmnPoints(activeRewardKid);
+            if (curPts < coupon.cost) return;
+            if (armedCouponId !== cid) {
+              armedCouponId = cid;
+              renderRewardModal();
+              return;
+            }
+            armedCouponId = null;
+            addKidPkmnPoints(activeRewardKid, -coupon.cost);
+            const now = new Date();
+            const label = `${now.getMonth() + 1}/${now.getDate()} ${coupon.name}(-${coupon.cost}점)`;
+            const h = lsGetJSON(`fd_reward_hist_${activeRewardKid}`, []);
+            h.unshift(label);
+            if (h.length > 10) h.length = 10;
+            lsSet(`fd_reward_hist_${activeRewardKid}`, JSON.stringify(h));
+            speakPraise(`${coupon.name} 보상 쿠폰을 사용했어요!`);
+            renderRewardModal();
+            renderPokemonUI();
+          });
+        });
+
+        listEl.querySelectorAll('[data-edit-coupon]').forEach(btn => {
+          onTap(btn, () => {
+            editingCouponId = btn.dataset.editCoupon;
+            armedCouponId = null;
+            renderRewardModal();
+          });
+        });
+
+        listEl.querySelectorAll('[data-cancel-edit]').forEach(btn => {
+          onTap(btn, () => {
+            editingCouponId = null;
+            renderRewardModal();
+          });
+        });
+
+        listEl.querySelectorAll('[data-save-edit]').forEach(btn => {
+          onTap(btn, () => {
+            const cid = btn.dataset.saveEdit;
+            const nameInput = listEl.querySelector(`[data-edit-name="${cid}"]`);
+            const costInput = listEl.querySelector(`[data-edit-cost="${cid}"]`);
+            const newName = (nameInput && nameInput.value || '').trim();
+            const newCost = Math.max(1, parseInt((costInput && costInput.value) || '1', 10) || 1);
+            if (!newName) return;
+            const next = getRewardCoupons().map(x => x.id === cid ? { ...x, name: newName, cost: newCost } : x);
+            saveRewardCoupons(next);
+            editingCouponId = null;
+            renderRewardModal();
+          });
+        });
+
+        listEl.querySelectorAll('[data-del-coupon]').forEach(btn => {
+          onTap(btn, () => {
+            const cid = btn.dataset.delCoupon;
+            const next = getRewardCoupons().filter(x => x.id !== cid);
+            saveRewardCoupons(next);
+            renderRewardModal();
+          });
+        });
+      }
+
+      function openRewardModal(kidKey) {
+        activeRewardKid = kidKey;
+        armedCouponId = null;
+        editingCouponId = null;
+        renderRewardModal();
+        document.getElementById('rewardModal').classList.add('show');
+      }
+
+      onTap(document.getElementById('hwRewardBtn'), () => openRewardModal('hyunwoo'));
+      onTap(document.getElementById('hrRewardBtn'), () => openRewardModal('haeri'));
+      onTap(document.getElementById('hwCardRewardBtn'), () => openRewardModal('hyunwoo'));
+      onTap(document.getElementById('hrCardRewardBtn'), () => openRewardModal('haeri'));
+      onTap(document.getElementById('hwAddExpBtn'), () => {
+        if (!isParentMode()) return;
+        applyKidExpDelta('hyunwoo', true);
+        renderPokemonUI();
+        renderKidsCards();
+        renderTidyEvoPreview();
+      });
+      onTap(document.getElementById('hwSubExpBtn'), () => {
+        if (!isParentMode()) return;
+        applyKidExpDelta('hyunwoo', false);
+        renderPokemonUI();
+        renderKidsCards();
+        renderTidyEvoPreview();
+      });
+      onTap(document.getElementById('hrAddExpBtn'), () => {
+        if (!isParentMode()) return;
+        applyKidExpDelta('haeri', true);
+        renderPokemonUI();
+        renderKidsCards();
+        renderTidyEvoPreview();
+      });
+      onTap(document.getElementById('hrSubExpBtn'), () => {
+        if (!isParentMode()) return;
+        applyKidExpDelta('haeri', false);
+        renderPokemonUI();
+        renderKidsCards();
+        renderTidyEvoPreview();
+      });
+      onTap(document.getElementById('closeRewardModal'), () => {
+        document.getElementById('rewardModal').classList.remove('show');
+      });
+      onTap(document.getElementById('rewardOkBtn'), () => {
+        document.getElementById('rewardModal').classList.remove('show');
+      });
+      onTap(document.getElementById('rewardAddBtn'), () => {
+        if (!isParentMode()) return;
+        const nameEl = document.getElementById('rewardNewName');
+        const costEl = document.getElementById('rewardNewCost');
+        const name = (nameEl.value || '').trim();
+        const cost = Math.max(1, parseInt(costEl.value || '1', 10) || 1);
+        if (!name) return;
+        const list = getRewardCoupons();
+        list.push({ id: 'rw_' + Date.now(), name, cost });
+        saveRewardCoupons(list);
+        nameEl.value = '';
+        costEl.value = '2';
+        renderRewardModal();
       });
 
       // ===== 9. 공부 할 일 목록 (사진 속 3열 그리드 + 추가/삭제 + 부모 날짜 확인) =====
@@ -3098,6 +3379,10 @@
           if (last.hatchedId) {
             const caught = getCaughtList(kidKey).filter(id => id !== last.hatchedId);
             lsSet(`fd2_caught_${kidKey}`, JSON.stringify(caught));
+            const lineObj = POKEMON_LINES.find(l => l.key === last.lineKey);
+            if (lineObj && last.hatchedId === lineObj.stages[lineObj.stages.length - 1]) {
+              addKidPkmnPoints(kidKey, -(lineObj.legendary ? 2 : 1));
+            }
           }
           addKidSticker(kidKey, -1);
           lsSet(expKey, String(EXP_NEEDED - 1));
@@ -3108,6 +3393,9 @@
           const rmId = line.stages[stage - 1];
           const caught = getCaughtList(kidKey).filter(id => id !== rmId);
           lsSet(`fd2_caught_${kidKey}`, JSON.stringify(caught));
+          if (stage === line.stages.length) {
+            addKidPkmnPoints(kidKey, -(line.legendary ? 2 : 1));
+          }
           lsSet(`fd2_evo_state_${kidKey}`, JSON.stringify({ lineKey: line.key, stage: stage - 1 }));
           addKidSticker(kidKey, -1);
           lsSet(expKey, String(EXP_NEEDED - 1));
@@ -3394,12 +3682,10 @@
         const unlocked = isParentMode();
         const stTitle = document.getElementById('morningStickerTitle');
         if (stTitle) {
-          stTitle.textContent = `⭐ ${activeMorningKid === 'hyunwoo' ? '현우' : '해리'} 스티커 & 포켓몬`;
+          stTitle.textContent = `⭐ ${activeMorningKid === 'hyunwoo' ? '현우' : '해리'} 포켓몬 & EXP`;
         }
 
         const cardsHtml = kids.map(k => {
-          const total = getKidStickerTotal(k.key);
-          const lvInfo = getLevelInfo(total);
           const bDay = calcNextBirthdayDday(k.m, k.d);
           const caught = getCaughtList(k.key).length;
           const evo = getKidEvoSummary(k.key);
@@ -3407,13 +3693,7 @@
             <div class="kid-box ${k.cls}">
               <div class="kid-top">
                 <span class="kid-name">${k.icon} ${k.name}</span>
-                <span class="lv-badge">레벨 ${lvInfo.lv} · ${lvInfo.title}</span>
-              </div>
-              <div class="xp-track"><div class="xp-fill" style="width:${lvInfo.pct}%"></div></div>
-              <div class="kid-meta">
-                <span>스티커 ${total}장</span>
-                <span>포켓몬 ${caught}/${POKEMON_ROSTER.length}</span>
-                <span>생일 ${bDay === 0 ? '오늘!' : 'D-' + bDay}</span>
+                <span class="pill-stat" style="font-size:11px;padding:2px 8px;">포켓몬 ${caught}/${POKEMON_ROSTER.length} · 생일 ${bDay === 0 ? '오늘!' : 'D-' + bDay}</span>
               </div>
               <div style="margin-top:8px;background:#fff;border:2px solid var(--border);border-radius:12px;padding:8px 10px;display:flex;align-items:center;gap:10px;">
                 <div style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${evo.iconHtml}</div>
@@ -3428,8 +3708,9 @@
               </div>
               ${unlocked ? `
                 <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
-                  <button type="button" data-stk-minus="${k.key}" style="padding:4px 10px;font-size:12px;background:#fff;">➖ 스티커 -1</button>
-                  <button type="button" data-stk-reset="${k.key}" style="padding:4px 10px;font-size:12px;background:#fee2e2;color:#b91c1c;">${kidResetArmed[k.key] ? '정말 0점으로? (탭)' : '🗑️ 점수 초기화'}</button>
+                  <button type="button" data-exp-plus="${k.key}" style="padding:4px 10px;font-size:12px;background:#dcfce7;color:#166534;">➕ EXP +1</button>
+                  <button type="button" data-exp-minus="${k.key}" style="padding:4px 10px;font-size:12px;background:#fff;">➖ EXP -1</button>
+                  <button type="button" data-exp-reset="${k.key}" style="padding:4px 10px;font-size:12px;background:#fee2e2;color:#b91c1c;">${kidResetArmed[k.key] ? '정말 초기화? (탭)' : '🗑️ EXP 초기화'}</button>
                 </div>
               ` : ''}
             </div>
@@ -3439,15 +3720,27 @@
         const wrap = document.getElementById('kidsCardsTab');
         wrap.innerHTML = cardsHtml;
         if (unlocked) {
-          wrap.querySelectorAll('[data-stk-minus]').forEach(btn => {
+          wrap.querySelectorAll('[data-exp-plus]').forEach(btn => {
             onTap(btn, () => {
-              addKidSticker(btn.dataset.stkMinus, -1);
+              if (!isParentMode()) return;
+              applyKidExpDelta(btn.dataset.expPlus, true);
+              renderPokemonUI();
               renderKidsCards();
+              renderTidyEvoPreview();
             });
           });
-          wrap.querySelectorAll('[data-stk-reset]').forEach(btn => {
+          wrap.querySelectorAll('[data-exp-minus]').forEach(btn => {
             onTap(btn, () => {
-              const kid = btn.dataset.stkReset;
+              if (!isParentMode()) return;
+              applyKidExpDelta(btn.dataset.expMinus, false);
+              renderPokemonUI();
+              renderKidsCards();
+              renderTidyEvoPreview();
+            });
+          });
+          wrap.querySelectorAll('[data-exp-reset]').forEach(btn => {
+            onTap(btn, () => {
+              const kid = btn.dataset.expReset;
               if (!kidResetArmed[kid]) {
                 kidResetArmed[kid] = true;
                 renderKidsCards();
@@ -3460,7 +3753,10 @@
               } else {
                 kidResetArmed[kid] = false;
                 lsSet('fd_stk_total_' + kid, '0');
+                lsSet('fd2_exp_' + kid, '0');
+                renderPokemonUI();
                 renderKidsCards();
+                renderTidyEvoPreview();
               }
             });
           });
@@ -3931,9 +4227,73 @@
         btn.addEventListener('pointercancel', cancelHold);
       })();
 
-      // ===== 12. 정리 시간 타이머 (12초 팁 + 시간 내 완료 시 포켓몬 알 EXP 지급) =====
+      // ===== 12. 정리 시간 타이머 (12초 팁 + 시간 내 완료 시 포켓몬 알 EXP 지급 + 동요 '모두 제자리') =====
       let tidyTipIndex = 0;
       let lastTipSwitch = Date.now();
+      let tidySongEnabled = true;
+      let tidySongPlaying = false;
+      let tidyAudio = null;
+
+      function getTidyAudio() {
+        if (!tidyAudio) {
+          tidyAudio = new Audio('modu-jejari.mp3');
+          tidyAudio.loop = true;
+          tidyAudio.volume = 0.85;
+          tidyAudio.addEventListener('ended', () => {
+            if (tidySongPlaying && tidyAudio) {
+              tidyAudio.currentTime = 0;
+              tidyAudio.play().catch(() => {});
+            }
+          });
+        }
+        return tidyAudio;
+      }
+
+      function updateTidySongBtn() {
+        const btn = document.getElementById('tidySongBtn');
+        if (!btn) return;
+        if (tidySongPlaying) {
+          btn.textContent = '🔊 동요 재생 중 (끄기)';
+          btn.style.background = '#fde68a';
+        } else if (tidySongEnabled) {
+          btn.textContent = '🎵 동요 켜짐';
+          btn.style.background = '#fef3c7';
+        } else {
+          btn.textContent = '🔇 동요 꺼짐';
+          btn.style.background = '#f1f5f9';
+        }
+      }
+
+      function stopTidySong() {
+        tidySongPlaying = false;
+        if (tidyAudio) {
+          try {
+            tidyAudio.pause();
+            tidyAudio.currentTime = 0;
+          } catch (e) {}
+        }
+        updateTidySongBtn();
+      }
+
+      function startTidySong() {
+        if (!tidySongEnabled) return;
+        try {
+          if (typeof stopBgm === 'function') stopBgm();
+          const audio = getTidyAudio();
+          audio.pause();
+          audio.currentTime = 0;
+          const p = audio.play();
+          tidySongPlaying = true;
+          updateTidySongBtn();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => {
+              stopTidySong();
+            });
+          }
+        } catch (e) {
+          stopTidySong();
+        }
+      }
 
       function getTidyRemainingMs() {
         const running = lsGet('fd_tidy_running', '0') === '1';
@@ -3952,6 +4312,7 @@
         const whoEl = document.getElementById('tidyKidSelect');
         const who = whoEl ? whoEl.value : 'both';
         const targets = who === 'both' ? ['hyunwoo', 'haeri'] : [who];
+        const parentOn = isParentMode();
         previewEl.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;">` + targets.map(k => {
           const evo = getKidEvoSummary(k);
           const ko = k === 'hyunwoo' ? '👦 현우' : '👧 해리';
@@ -3966,11 +4327,34 @@
                   <span class="pill-stat" style="font-size:10px;padding:1px 6px;">${evo.stageText}</span>
                 </div>
                 <div class="xp-track" style="height:9px;"><div class="xp-fill" style="width:${evo.pct}%"></div></div>
-                <div style="font-size:10px;font-weight:800;color:var(--muted);text-align:right;margin-top:2px;">${evo.expText}</div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:3px;gap:4px;flex-wrap:wrap;">
+                  ${parentOn ? `<div style="display:flex;gap:4px;"><button type="button" data-tidy-exp-plus="${k}" style="padding:2px 7px;font-size:11px;background:#dcfce7;color:#166534;">➕ EXP +1</button><button type="button" data-tidy-exp-minus="${k}" style="padding:2px 7px;font-size:11px;background:#fee2e2;color:#b91c1c;">➖ EXP -1</button></div>` : '<span></span>'}
+                  <span style="font-size:10px;font-weight:800;color:var(--muted);">${evo.expText}</span>
+                </div>
               </div>
             </div>
           `;
         }).join('') + `</div>`;
+        if (parentOn) {
+          previewEl.querySelectorAll('[data-tidy-exp-plus]').forEach(btn => {
+            onTap(btn, () => {
+              if (!isParentMode()) return;
+              applyKidExpDelta(btn.dataset.tidyExpPlus, true);
+              renderPokemonUI();
+              renderKidsCards();
+              renderTidyEvoPreview();
+            });
+          });
+          previewEl.querySelectorAll('[data-tidy-exp-minus]').forEach(btn => {
+            onTap(btn, () => {
+              if (!isParentMode()) return;
+              applyKidExpDelta(btn.dataset.tidyExpMinus, false);
+              renderPokemonUI();
+              renderKidsCards();
+              renderTidyEvoPreview();
+            });
+          });
+        }
       }
 
       const tidySelectEl = document.getElementById('tidyKidSelect');
@@ -3988,6 +4372,7 @@
         if (remMs === 0 && lsGet('fd_tidy_running', '0') === '1') {
           lsSet('fd_tidy_running', '0');
           lsSet('fd_tidy_rem_ms', '0');
+          stopTidySong();
         }
         renderTidyEvoPreview();
       }
@@ -3998,6 +4383,7 @@
           lsSet('fd_tidy_dur_min', String(min));
           lsSet('fd_tidy_running', '0');
           lsSet('fd_tidy_rem_ms', String(min * 60000));
+          stopTidySong();
           renderTidy();
         });
       });
@@ -4010,6 +4396,7 @@
         }
         lsSet('fd_tidy_end_ts', String(Date.now() + rem));
         lsSet('fd_tidy_running', '1');
+        startTidySong();
         renderTidy();
       });
 
@@ -4019,6 +4406,7 @@
           lsSet('fd_tidy_rem_ms', String(rem));
           lsSet('fd_tidy_running', '0');
         }
+        stopTidySong();
         renderTidy();
       });
 
@@ -4026,10 +4414,29 @@
         const durMin = parseInt(lsGet('fd_tidy_dur_min', '5'), 10) || 5;
         lsSet('fd_tidy_running', '0');
         lsSet('fd_tidy_rem_ms', String(durMin * 60000));
+        stopTidySong();
         renderTidy();
       });
 
+      const tidySongBtnEl = document.getElementById('tidySongBtn');
+      if (tidySongBtnEl) {
+        onTap(tidySongBtnEl, () => {
+          if (tidySongPlaying) {
+            tidySongEnabled = false;
+            stopTidySong();
+          } else {
+            tidySongEnabled = true;
+            if (lsGet('fd_tidy_running', '0') === '1') {
+              startTidySong();
+            } else {
+              updateTidySongBtn();
+            }
+          }
+        });
+      }
+
       onTap(document.getElementById('tidyFinishBtn'), () => {
+        stopTidySong();
         const rem = getTidyRemainingMs();
         const lDate = getLogicalDate(new Date());
         const who = document.getElementById('tidyKidSelect').value;
