@@ -1018,9 +1018,11 @@
       z-index: 980;
       background: rgba(15, 23, 42, 0.72);
       display: none;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
-      padding: 20px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
     }
     .hatch-modal.show { display: flex; }
     .hatch-card {
@@ -1028,7 +1030,8 @@
       border: 4px solid var(--border);
       border-radius: 22px;
       box-shadow: var(--shadow);
-      padding: 22px 20px;
+      padding: 20px 18px;
+      margin: auto 0;
       max-width: 360px;
       width: 100%;
       text-align: center;
@@ -1589,7 +1592,7 @@
         <h3 style="margin:0;font-size:16px;font-weight:800;">✏️ <span id="editKidName">현우</span> 공부 할 일 고치기</h3>
         <button id="closeEditModal" style="padding:4px 8px;font-size:12px;">✕</button>
       </div>
-      <div id="editListWrap" style="max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin:8px 0;"></div>
+      <div id="editListWrap" style="max-height:160px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin:8px 0;"></div>
       <div style="display:flex;flex-direction:column;gap:6px;background:#f8fafc;border:2px solid var(--border);border-radius:12px;padding:8px;margin-bottom:8px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
           <span style="font-size:12px;font-weight:800;">📅 해야 하는 요일</span>
@@ -3369,6 +3372,18 @@
         return lsGet(`fd2_done_${lDate}_${kid}_${id}`, '0') === '1';
       }
 
+      function getStudyDoneCount(kid, id) {
+        let cnt = 0;
+        const suffix = `_${kid}_${id}`;
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('fd2_done_') && k.endsWith(suffix) && lsGet(k, '0') === '1') {
+            cnt++;
+          }
+        }
+        return cnt;
+      }
+
       function rollbackEvolution(kidKey) {
         const expKey = `fd2_exp_${kidKey}`;
         const hist = lsGetJSON(`fd2_evo_history_${kidKey}`, []);
@@ -3470,7 +3485,13 @@
 
           const dow = new Date(activeDate + 'T00:00:00').getDay();
           const allList = getStudyList(key);
-          const list = allList.filter(it => !Array.isArray(it.days) || !it.days.length || it.days.includes(dow));
+          const list = allList
+            .filter(it => !Array.isArray(it.days) || !it.days.length || it.days.includes(dow))
+            .sort((a, b) => {
+              const diff = getStudyDoneCount(key, a.id) - getStudyDoneCount(key, b.id);
+              if (diff !== 0) return diff;
+              return String(a.text || '').localeCompare(String(b.text || ''), 'ko');
+            });
           let doneCount = 0;
           const html = list.map(it => {
             const done = isStudyDone(key, it.id, activeDate);
@@ -3628,9 +3649,12 @@
       });
       onTap(document.getElementById('cancelEditTodoBtn'), () => resetTodoForm());
 
-      onTap(document.getElementById('addTodoBtn'), () => {
+      onTap(document.getElementById('addTodoBtn'), () => submitNewTodo());
+
+      function submitNewTodo() {
         const eInp = document.getElementById('newTodoEmoji');
         const tInp = document.getElementById('newTodoText');
+        if (!eInp || !tInp) return;
         const icon = (eInp.value || '').trim() || '📝';
         const text = (tInp.value || '').trim();
         if (!text) return;
@@ -3640,6 +3664,20 @@
         resetTodoForm();
         renderEditList();
         renderStudyGrid();
+      }
+
+      ['newTodoEmoji', 'newTodoText'].forEach(fid => {
+        const inp = document.getElementById(fid);
+        if (!inp) return;
+        inp.addEventListener('focus', () => {
+          setTimeout(() => inp.scrollIntoView({ behavior: 'smooth', block: 'center' }), 260);
+        });
+        inp.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter') return;
+          if (e.isComposing || e.keyCode === 229) return;
+          e.preventDefault();
+          submitNewTodo();
+        });
       });
 
       function getKidEvoSummary(kidKey) {
