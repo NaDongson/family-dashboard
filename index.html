@@ -1380,13 +1380,13 @@
           <button type="button" id="morningTodayBtn">오늘</button>
           <button type="button" id="morningResetDateBtn" style="background:#fee2e2;color:#b91c1c;">체크 초기화</button>
         </div>
-        <div id="morningTabList" style="margin-bottom:14px;"></div>
+        <div id="morningTabList" class="morning-split" style="margin-bottom:14px;"></div>
         <div style="border-top:2px dashed #cbd5e1;padding-top:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <span style="font-size:14px;font-weight:800;" id="morningStickerTitle">⭐ 현우 스티커 & 포켓몬 연동</span>
+            <span style="font-size:14px;font-weight:800;" id="morningStickerTitle">⭐ 현우·해리 포켓몬 & EXP</span>
             <span class="pill-stat parent-only hidden" style="background:#fef08a;">🔓 점수 수정 가능</span>
           </div>
-          <div id="kidsCardsTab"></div>
+          <div id="kidsCardsTab" class="morning-split"></div>
         </div>
       </div>
     </section>
@@ -1553,16 +1553,14 @@
             <button id="tidySongBtn" style="background:#fef3c7;">🎵 동요 켜짐</button>
           </div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;margin-top:6px;">
-            <select id="tidyKidSelect" style="border:2.5px solid var(--border);border-radius:10px;padding:8px;font-family:inherit;font-weight:700;">
+            <select id="tidyKidSelect" style="border:2.5px solid var(--border);border-radius:10px;padding:8px 12px;font-family:inherit;font-weight:800;background:#fff;">
               <option value="both">현우·해리 함께</option>
               <option value="hyunwoo">현우</option>
               <option value="haeri">해리</option>
             </select>
-            <button id="tidyFinishBtn" style="background:var(--yellow);padding:10px 18px;font-size:16px;">🎉 정리 끝! 포켓몬 잡기</button>
-            <button id="tidyCancelRewardBtn" style="background:#fee2e2;color:#b91c1c;padding:10px 14px;font-size:14px;">↩️ 점수 취소</button>
-            <button id="tidyResetExpBtn" class="parent-only hidden" style="background:#fecaca;color:#991b1b;padding:10px 14px;font-size:14px;">🗑️ 경험치 초기화</button>
+            <button id="tidyResetExpBtn" class="parent-only hidden" style="background:#fecaca;color:#991b1b;padding:8px 14px;font-size:13px;">🗑️ 현우·해리 경험치 초기화</button>
           </div>
-          <div id="tidyEvoPreview" style="width:100%;margin-top:8px;"></div>
+          <div id="tidyEvoPreview" class="morning-split" style="width:100%;margin-top:10px;text-align:left;"></div>
         </div>
       </div>
     </section>
@@ -3716,11 +3714,11 @@
           { key: 'hyunwoo', name: '현우', m: 11, d: 11, icon: '🦖', cls: 'hyunwoo' },
           { key: 'haeri', name: '해리', m: 9, d: 7, icon: '🐰', cls: 'haeri' }
         ];
-        const kids = allKids.filter(k => k.key === activeMorningKid);
+        const kids = allKids;
         const unlocked = isParentMode();
         const stTitle = document.getElementById('morningStickerTitle');
         if (stTitle) {
-          stTitle.textContent = `⭐ ${activeMorningKid === 'hyunwoo' ? '현우' : '해리'} 포켓몬 & EXP`;
+          stTitle.textContent = '⭐ 현우·해리 포켓몬 & EXP';
         }
 
         const cardsHtml = kids.map(k => {
@@ -4110,9 +4108,7 @@
         }
         const mTitle = document.getElementById('morningKidTitle');
         if (mTitle) {
-          mTitle.textContent = activeMorningKid === 'hyunwoo'
-            ? '👦 현우 아침 미션 (07:00~08:00)'
-            : '👧 해리 아침 미션 (07:00~08:00)';
+          mTitle.textContent = '🌅 현우·해리 아침 미션 (07:00~08:00)';
         }
         const hwLunchBtn = document.getElementById('hwLunchBtn');
         if (hwLunchBtn) {
@@ -4135,13 +4131,15 @@
         document.getElementById('morningWalkFill').style.width = `${pct}%`;
         document.getElementById('morningChick').style.left = `${pct}%`;
 
-        const activeDoneView = MORNING_MISSIONS.filter(m => isMorningDone(activeMorningKid, m.id, activeDate)).length;
+        const hwDoneView = MORNING_MISSIONS.filter(m => isMorningDone('hyunwoo', m.id, activeDate)).length;
+        const hrDoneView = MORNING_MISSIONS.filter(m => isMorningDone('haeri', m.id, activeDate)).length;
+        const activeDoneView = hwDoneView + hrDoneView;
         const tabStatEl = document.getElementById('morningTabStat');
         if (activeDate !== todayStr) {
-          tabStatEl.textContent = `${activeDate.slice(5)} · ${activeDoneView}/${MORNING_MISSIONS.length}`;
+          tabStatEl.textContent = `${activeDate.slice(5)} · ${activeDoneView}/${totalMax}`;
           tabStatEl.style.background = '#fef08a';
         } else {
-          tabStatEl.textContent = `${activeDoneView}/${MORNING_MISSIONS.length}`;
+          tabStatEl.textContent = `${activeDoneView}/${totalMax}`;
           tabStatEl.style.background = '';
         }
 
@@ -4164,7 +4162,7 @@
 
         const tabEl = document.getElementById('morningTabList');
         if (tabEl) {
-          tabEl.innerHTML = buildMorningSingleHtml(activeMorningKid, activeDate);
+          tabEl.innerHTML = buildMorningSplitHtml(activeDate);
           tabEl.querySelectorAll('[data-morning-id]').forEach(row => {
             onTap(row, () => {
               const kid = row.dataset.morningKid;
@@ -4349,30 +4347,100 @@
         if (!previewEl) return;
         const whoEl = document.getElementById('tidyKidSelect');
         const who = whoEl ? whoEl.value : 'both';
-        const targets = who === 'both' ? ['hyunwoo', 'haeri'] : [who];
+        const targets = ['hyunwoo', 'haeri'];
         const parentOn = isParentMode();
-        previewEl.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;">` + targets.map(k => {
+        const lDate = getLogicalDate(new Date());
+        previewEl.innerHTML = targets.map(k => {
           const evo = getKidEvoSummary(k);
           const ko = k === 'hyunwoo' ? '👦 현우' : '👧 해리';
-          const bg = k === 'hyunwoo' ? '#eff6ff' : '#fdf2f8';
-          const bd = k === 'hyunwoo' ? '#2563eb' : '#db2777';
+          const doneToday = lsGet(`fd_tidy_reward_${lDate}_${k}`, '0') === '1';
+          const isAllowed = (who === 'both' || who === k);
+          const badgeBg = doneToday ? '#dcfce7' : (isAllowed ? '#fff' : '#e2e8f0');
+          const badgeColor = doneToday ? '#166534' : (isAllowed ? 'var(--muted)' : '#64748b');
+          const badgeText = doneToday ? '✅ 오늘 정리 완료' : (isAllowed ? '⏳ 정리 전' : '⏸️ 미선택');
+          const finishBg = !isAllowed ? '#e2e8f0' : (doneToday ? '#bbf7d0' : 'var(--yellow)');
+          const finishColor = !isAllowed ? '#64748b' : '#111827';
+          const finishExtra = !isAllowed ? 'opacity:0.55;cursor:not-allowed;box-shadow:none;' : '';
+          const finishText = !isAllowed ? '🎉 정리 끝! (비활성)' : (doneToday ? '🌟 오늘 정리 완료!' : '🎉 정리 끝! (+2 EXP)');
           return `
-            <div style="background:${bg};border:2px solid ${bd};border-radius:12px;padding:8px 10px;display:flex;align-items:center;gap:10px;text-align:left;">
-              <div style="width:46px;height:46px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${evo.iconHtml}</div>
-              <div style="flex:1;min-width:0;">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:3px;">
-                  <span style="font-size:12px;font-weight:800;">${ko} · ${evo.nameText}</span>
-                  <span class="pill-stat" style="font-size:10px;padding:1px 6px;">${evo.stageText}</span>
+            <div class="morning-kid-box ${k}" style="${!isAllowed && !doneToday ? 'opacity:0.7;' : ''}">
+              <div class="morning-kid-head">
+                <span>${ko}</span>
+                <span class="pill-stat" style="background:${badgeBg};color:${badgeColor};">${badgeText}</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+                <div style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${evo.iconHtml}</div>
+                <div style="flex:1;min-width:0;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:4px;">
+                    <span style="font-size:13px;font-weight:800;">${evo.nameText}</span>
+                    <span class="pill-stat" style="font-size:11px;padding:1px 7px;">${evo.stageText}</span>
+                  </div>
+                  <div class="xp-track" style="height:10px;"><div class="xp-fill" style="width:${evo.pct}%"></div></div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;gap:4px;flex-wrap:wrap;">
+                    ${parentOn ? `<div style="display:flex;gap:4px;"><button type="button" data-tidy-exp-plus="${k}" style="padding:2px 7px;font-size:11px;background:#dcfce7;color:#166534;">➕ EXP +1</button><button type="button" data-tidy-exp-minus="${k}" style="padding:2px 7px;font-size:11px;background:#fee2e2;color:#b91c1c;">➖ EXP -1</button></div>` : '<span></span>'}
+                    <span style="font-size:11px;font-weight:800;color:var(--muted);">${evo.expText}</span>
+                  </div>
                 </div>
-                <div class="xp-track" style="height:9px;"><div class="xp-fill" style="width:${evo.pct}%"></div></div>
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:3px;gap:4px;flex-wrap:wrap;">
-                  ${parentOn ? `<div style="display:flex;gap:4px;"><button type="button" data-tidy-exp-plus="${k}" style="padding:2px 7px;font-size:11px;background:#dcfce7;color:#166534;">➕ EXP +1</button><button type="button" data-tidy-exp-minus="${k}" style="padding:2px 7px;font-size:11px;background:#fee2e2;color:#b91c1c;">➖ EXP -1</button></div>` : '<span></span>'}
-                  <span style="font-size:10px;font-weight:800;color:var(--muted);">${evo.expText}</span>
-                </div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" data-tidy-finish="${k}" ${!isAllowed ? 'disabled' : ''} style="flex:1;background:${finishBg};color:${finishColor};padding:9px 10px;font-size:14px;font-weight:800;${finishExtra}">${finishText}</button>
+                ${doneToday ? `<button type="button" data-tidy-cancel="${k}" style="background:#fee2e2;color:#b91c1c;padding:9px 10px;font-size:13px;">↩️ 취소</button>` : ''}
               </div>
             </div>
           `;
-        }).join('') + `</div>`;
+        }).join('');
+        previewEl.querySelectorAll('[data-tidy-finish]').forEach(btn => {
+          onTap(btn, () => {
+            const k = btn.dataset.tidyFinish;
+            const curWhoEl = document.getElementById('tidyKidSelect');
+            const curWho = curWhoEl ? curWhoEl.value : 'both';
+            if (curWho !== 'both' && curWho !== k) return;
+            const rem = getTidyRemainingMs();
+            if (rem <= 0) {
+              document.getElementById('tidyTip').textContent = '⏰ 시간이 다 지났어요! 다시 맞추고 도전해 볼까요?';
+              return;
+            }
+            const curDate = getLogicalDate(new Date());
+            const dailyKey = `fd_tidy_reward_${curDate}_${k}`;
+            const ko = k === 'hyunwoo' ? '현우' : '해리';
+            if (lsGet(dailyKey, '0') !== '1') {
+              lsSet(dailyKey, '1');
+              applyKidExpDelta(k, true);
+              applyKidExpDelta(k, true);
+              document.getElementById('tidyTip').textContent = `🎉 우와! ${ko} 시간 안에 정리 성공! 포켓몬 경험치 +2 EXP를 얻었어요!`;
+            } else {
+              document.getElementById('tidyTip').textContent = `🌟 ${ko}는 오늘 정리 보상을 이미 받았어요! 그래도 정말 잘했어요!`;
+            }
+            const activeIds = curWho === 'both' ? ['hyunwoo', 'haeri'] : [curWho];
+            const allDone = activeIds.every(id => lsGet(`fd_tidy_reward_${curDate}_${id}`, '0') === '1');
+            if (allDone) {
+              stopTidySong();
+              lsSet('fd_tidy_running', '0');
+              const durMin = parseInt(lsGet('fd_tidy_dur_min', '5'), 10) || 5;
+              lsSet('fd_tidy_rem_ms', String(durMin * 60000));
+            }
+            renderTidy();
+            renderPokemonUI();
+            renderKidsCards();
+          });
+        });
+        previewEl.querySelectorAll('[data-tidy-cancel]').forEach(btn => {
+          onTap(btn, () => {
+            const k = btn.dataset.tidyCancel;
+            const curDate = getLogicalDate(new Date());
+            const dailyKey = `fd_tidy_reward_${curDate}_${k}`;
+            const ko = k === 'hyunwoo' ? '현우' : '해리';
+            if (lsGet(dailyKey, '0') === '1') {
+              lsSet(dailyKey, '0');
+              applyKidExpDelta(k, false);
+              applyKidExpDelta(k, false);
+              document.getElementById('tidyTip').textContent = `↩️ ${ko}의 오늘 정리 점수(+2 EXP)를 취소했어요!`;
+            }
+            renderTidy();
+            renderPokemonUI();
+            renderKidsCards();
+          });
+        });
         if (parentOn) {
           previewEl.querySelectorAll('[data-tidy-exp-plus]').forEach(btn => {
             onTap(btn, () => {
@@ -4473,97 +4541,35 @@
         });
       }
 
-      onTap(document.getElementById('tidyFinishBtn'), () => {
-        stopTidySong();
-        const rem = getTidyRemainingMs();
-        const lDate = getLogicalDate(new Date());
-        const who = document.getElementById('tidyKidSelect').value;
-        const targets = who === 'both' ? ['hyunwoo', 'haeri'] : [who];
-
-        if (rem <= 0) {
-          document.getElementById('tidyTip').textContent = '⏰ 시간이 다 지났어요! 다시 맞추고 도전해 볼까요?';
-          return;
-        }
-
-        let awarded = 0;
-        targets.forEach(k => {
-          const dailyKey = `fd_tidy_reward_${lDate}_${k}`;
-          if (lsGet(dailyKey, '0') !== '1') {
-            lsSet(dailyKey, '1');
-            applyKidExpDelta(k, true);
-            applyKidExpDelta(k, true);
-            awarded++;
-          }
-        });
-
-        lsSet('fd_tidy_running', '0');
-        const durMin = parseInt(lsGet('fd_tidy_dur_min', '5'), 10) || 5;
-        lsSet('fd_tidy_rem_ms', String(durMin * 60000));
-
-        if (awarded > 0) {
-          document.getElementById('tidyTip').textContent = '🎉 우와! 시간 안에 정리 성공! 포켓몬 경험치 +2 EXP를 얻었어요!';
-        } else {
-          document.getElementById('tidyTip').textContent = '🌟 오늘 정리 보상은 이미 받았어요! 그래도 정리 정말 잘했어요!';
-        }
-        renderTidy();
-        renderPokemonUI();
-        renderKidsCards();
-      });
-
-      onTap(document.getElementById('tidyCancelRewardBtn'), () => {
-        const lDate = getLogicalDate(new Date());
-        const who = document.getElementById('tidyKidSelect').value;
-        const targets = who === 'both' ? ['hyunwoo', 'haeri'] : [who];
-
-        let canceled = 0;
-        targets.forEach(k => {
-          const dailyKey = `fd_tidy_reward_${lDate}_${k}`;
-          if (lsGet(dailyKey, '0') === '1') {
-            lsSet(dailyKey, '0');
-            applyKidExpDelta(k, false);
-            applyKidExpDelta(k, false);
-            canceled++;
-          }
-        });
-
-        if (canceled > 0) {
-          document.getElementById('tidyTip').textContent = '↩️ 오늘 정리로 받은 점수(+2 EXP)를 취소했어요!';
-        } else {
-          document.getElementById('tidyTip').textContent = '아직 오늘 받은 정리 점수가 없어요.';
-        }
-        renderTidy();
-        renderPokemonUI();
-        renderKidsCards();
-      });
-
+      const tidyResetBtnEl = document.getElementById('tidyResetExpBtn');
       let tidyResetExpArmed = false;
-      onTap(document.getElementById('tidyResetExpBtn'), () => {
-        const btn = document.getElementById('tidyResetExpBtn');
-        if (!tidyResetExpArmed) {
-          tidyResetExpArmed = true;
-          btn.textContent = '정말 0 EXP로? (탭)';
-          setTimeout(() => {
-            if (tidyResetExpArmed) {
-              tidyResetExpArmed = false;
-              btn.textContent = '🗑️ 경험치 초기화';
-            }
-          }, 3000);
-          return;
-        }
-        tidyResetExpArmed = false;
-        btn.textContent = '🗑️ 경험치 초기화';
-        const lDate = getLogicalDate(new Date());
-        const who = document.getElementById('tidyKidSelect').value;
-        const targets = who === 'both' ? ['hyunwoo', 'haeri'] : [who];
-        targets.forEach(k => {
-          lsSet(`fd_tidy_reward_${lDate}_${k}`, '0');
-          lsSet(`fd2_exp_${k}`, '0');
+      if (tidyResetBtnEl) {
+        onTap(tidyResetBtnEl, () => {
+          const btn = tidyResetBtnEl;
+          if (!tidyResetExpArmed) {
+            tidyResetExpArmed = true;
+            btn.textContent = '정말 0 EXP로? (탭)';
+            setTimeout(() => {
+              if (tidyResetExpArmed) {
+                tidyResetExpArmed = false;
+                btn.textContent = '🗑️ 현우·해리 경험치 초기화';
+              }
+            }, 3000);
+            return;
+          }
+          tidyResetExpArmed = false;
+          btn.textContent = '🗑️ 현우·해리 경험치 초기화';
+          const lDate = getLogicalDate(new Date());
+          ['hyunwoo', 'haeri'].forEach(k => {
+            lsSet(`fd_tidy_reward_${lDate}_${k}`, '0');
+            lsSet(`fd2_exp_${k}`, '0');
+          });
+          document.getElementById('tidyTip').textContent = '🗑️ 현우·해리의 현재 경험치를 0 EXP로 초기화했어요.';
+          renderTidy();
+          renderPokemonUI();
+          renderKidsCards();
         });
-        document.getElementById('tidyTip').textContent = '🗑️ 선택한 아이의 현재 경험치를 0 EXP로 초기화했어요.';
-        renderTidy();
-        renderPokemonUI();
-        renderKidsCards();
-      });
+      }
 
       // ===== 13. 밤 화면 (22:00~07:00, 터치 시 30초 흐린 시계) =====
       let nightClockHideTimer = null;
