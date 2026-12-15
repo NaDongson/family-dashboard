@@ -1878,6 +1878,15 @@
         { key: 'totodile_line', type: '물', egg: '장난꾸러기 악어 알', stages: ['totodile', 'croconaw', 'feraligatr'] },
         { key: 'piplup_line', type: '물', egg: '총총 펭귄 알', stages: ['piplup', 'prinplup', 'empoleon'] },
         { key: 'greninja_line', type: '물', egg: '날렵한 닌자 알', stages: ['froakie', 'frogadier', 'greninja'] },
+        { key: 'eevee_line', type: '노말·요정', egg: '갈색 복슬 알', stages: ['eevee', 'sylveon'] },
+        { key: 'psyduck_line', type: '물', egg: '동글동글 물오리 알', stages: ['psyduck'] },
+        { key: 'meowth_line', type: '노말', egg: '반짝반짝 금화 알', stages: ['meowth'] },
+        { key: 'slowpoke_line', type: '물·에스퍼', egg: '느긋느긋 핑크 알', stages: ['slowpoke'] },
+        { key: 'snorlax_line', type: '노말', egg: '쿨쿨 낮잠 알', stages: ['snorlax'] },
+        { key: 'ditto_line', type: '노말', egg: '말랑말랑 변신 알', stages: ['ditto'] },
+        { key: 'clefairy_line', type: '요정', egg: '달콤한 달빛 알', stages: ['clefairy'] },
+        { key: 'togepi_line', type: '요정', egg: '알록달록 행복 알', stages: ['togepi'] },
+        { key: 'lucario_line', type: '격투·강철', egg: '푸른 파동 알', stages: ['lucario'] },
         { key: 'mewtwo_leg', type: '에스퍼', egg: '무지개 전설 알', stages: ['mewtwo'], legendary: true },
         { key: 'mew_leg', type: '에스퍼', egg: '신비의 환상 알', stages: ['mew'], legendary: true },
         { key: 'lugia_leg', type: '에스퍼·비행', egg: '은빛 바다 전설 알', stages: ['lugia'], legendary: true },
@@ -1923,6 +1932,16 @@
         { id: 'froakie', name: '개구마르', type: '물' },
         { id: 'frogadier', name: '개굴반장', type: '물' },
         { id: 'greninja', name: '개굴닌자', type: '물' },
+        { id: 'eevee', name: '이브이', type: '노말' },
+        { id: 'sylveon', name: '님피아', type: '요정' },
+        { id: 'psyduck', name: '고라파덕', type: '물' },
+        { id: 'meowth', name: '나옹', type: '노말' },
+        { id: 'slowpoke', name: '야돈', type: '물·에스퍼' },
+        { id: 'snorlax', name: '잠만보', type: '노말' },
+        { id: 'ditto', name: '메타몽', type: '노말' },
+        { id: 'clefairy', name: '삐삐', type: '요정' },
+        { id: 'togepi', name: '토게피', type: '요정' },
+        { id: 'lucario', name: '루카리오', type: '격투·강철' },
         { id: 'mewtwo', name: '뮤츠', type: '에스퍼', legendary: true },
         { id: 'mew', name: '뮤', type: '에스퍼', legendary: true },
         { id: 'lugia', name: '루기아', type: '에스퍼·비행', legendary: true },
@@ -1938,6 +1957,8 @@
         dratini:147,dragonair:148,dragonite:149,chikorita:152,bayleef:153,meganium:154,
         cyndaquil:155,quilava:156,typhlosion:157,totodile:158,croconaw:159,feraligatr:160,
         piplup:393,prinplup:394,empoleon:395,froakie:656,frogadier:657,greninja:658,
+        eevee:133,sylveon:700,psyduck:54,meowth:52,slowpoke:79,
+        snorlax:143,ditto:132,clefairy:35,togepi:175,lucario:448,
         mewtwo:150,mew:151,lugia:249,rayquaza:384,arceus:493,zacian:888
       };
       document.addEventListener('error', (e) => {
@@ -3046,7 +3067,7 @@
           } else {
             const curPk = POKEMON_MAP[line.stages[stage - 1]];
             const isMax = stage >= line.stages.length;
-            stageBadge.textContent = isMax ? (line.legendary ? '👑 전설 부화!' : '🎉 최종 진화!') : `${stage}차 진화 (${stage}/${line.stages.length})`;
+            stageBadge.textContent = isMax ? (line.legendary ? '👑 전설 부화!' : (line.stages.length === 1 ? '🎉 부화 완료!' : '🎉 최종 진화!')) : `${stage}차 진화 (${stage}/${line.stages.length})`;
             typeBadge.textContent = `${curPk.type} 타입`;
             eggIconEl.style.display = 'none';
             eggIconEl.innerHTML = '';
@@ -3694,7 +3715,7 @@
         }
         const curPk = POKEMON_MAP[line.stages[stage - 1]];
         const isMax = stage >= line.stages.length;
-        const stageText = isMax ? (line.legendary ? '👑 전설 부화!' : '🎉 최종 진화!') : `${stage}차 진화 (${stage}/${line.stages.length})`;
+        const stageText = isMax ? (line.legendary ? '👑 전설 부화!' : (line.stages.length === 1 ? '🎉 부화 완료!' : '🎉 최종 진화!')) : `${stage}차 진화 (${stage}/${line.stages.length})`;
         const iconHtml = `<img src="pokemon/${curPk.id}.png" alt="${curPk.name}" style="width:46px;height:46px;object-fit:contain;" />`;
         return {
           stageText,
