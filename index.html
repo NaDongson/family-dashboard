@@ -1231,6 +1231,174 @@
       }
       .cal-nav button { font-size: 11.5px; padding: 4px 8px; white-space: nowrap; }
     }
+
+    /* ===== 파오리 알 깨기 가챠 ===== */
+    .gacha-stage {
+      position: relative;
+      height: 196px;
+      border-radius: 16px;
+      border: 3px solid var(--border);
+      background: linear-gradient(180deg, #e0f2fe 0%, #fef9c3 72%, #bbf7d0 100%);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 16px 20px;
+    }
+    .gacha-farfetchd-wrap {
+      position: relative;
+      width: 102px;
+      height: 102px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 4;
+    }
+    .gacha-farfetchd {
+      width: 98px;
+      height: 98px;
+      object-fit: contain;
+      transform: scaleX(-1);
+      filter: drop-shadow(0 6px 8px rgba(15, 23, 42, 0.18));
+      animation: gachaIdleBob 2.2s ease-in-out infinite;
+    }
+    .gacha-stage.phase-strike1 .gacha-farfetchd {
+      animation: gachaStrikeSwing 0.34s ease-in-out infinite alternate;
+    }
+    .gacha-stage.phase-strike2 .gacha-farfetchd {
+      animation: gachaStrikeHard 0.22s ease-in-out infinite alternate;
+    }
+    .gacha-hit-spark {
+      position: absolute;
+      left: 50%;
+      top: 44%;
+      transform: translate(-50%, -50%) scale(0.5);
+      font-size: 24px;
+      font-weight: 900;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 5;
+      text-shadow: 0 2px 6px rgba(250, 204, 21, 0.9);
+    }
+    .gacha-stage.phase-strike1 .gacha-hit-spark,
+    .gacha-stage.phase-strike2 .gacha-hit-spark {
+      animation: gachaSparkPop 0.34s ease-out infinite;
+    }
+    .gacha-egg-wrap {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+    }
+    .gacha-egg {
+      width: 84px;
+      height: 102px;
+      transition: transform 0.2s ease, opacity 0.25s ease;
+      filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.2));
+    }
+    .gacha-crack-1, .gacha-crack-2, .gacha-crack-light {
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .gacha-stage.phase-strike1 .gacha-crack-1 { opacity: 1; }
+    .gacha-stage.phase-strike1 .gacha-crack-light-1 { opacity: 0.85; }
+    .gacha-stage.phase-strike2 .gacha-crack-1,
+    .gacha-stage.phase-strike2 .gacha-crack-2,
+    .gacha-stage.phase-strike2 .gacha-crack-light { opacity: 1; }
+    .gacha-stage.phase-open .gacha-crack-1,
+    .gacha-stage.phase-open .gacha-crack-2,
+    .gacha-stage.phase-open .gacha-crack-light { opacity: 1; }
+    .gacha-stage.phase-strike1 .gacha-egg {
+      animation: gachaEggShakeLight 0.18s linear infinite;
+    }
+    .gacha-stage.phase-strike2 .gacha-egg {
+      animation: gachaEggShake 0.11s linear infinite;
+      filter: drop-shadow(0 0 18px rgba(254, 240, 138, 0.95));
+    }
+    .gacha-stage.phase-open .gacha-egg {
+      transform: scale(1.18);
+      opacity: 0.18;
+    }
+    .gacha-burst-light {
+      position: absolute;
+      inset: -34px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.98) 0%, rgba(254,240,138,0.92) 38%, rgba(251,146,60,0.45) 68%, transparent 78%);
+      opacity: 0;
+      transform: scale(0.2);
+      pointer-events: none;
+      z-index: 4;
+    }
+    .gacha-stage.phase-strike1 .gacha-burst-light {
+      opacity: 0.35;
+      transform: scale(0.55);
+      transition: all 0.25s ease;
+    }
+    .gacha-stage.phase-strike2 .gacha-burst-light {
+      opacity: 0.78;
+      transform: scale(0.95);
+      transition: all 0.25s ease;
+    }
+    .gacha-stage.phase-open .gacha-burst-light {
+      opacity: 1;
+      transform: scale(1.5);
+      animation: gachaPulseGlow 1.1s ease-in-out infinite alternate;
+    }
+    .gacha-result-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.94) 0%, rgba(254,249,195,0.86) 58%, rgba(224,242,254,0.65) 100%);
+      z-index: 6;
+      text-align: center;
+      padding: 12px;
+      animation: gachaPopIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .gacha-stage.phase-open .gacha-result-overlay {
+      display: flex;
+    }
+    @keyframes gachaIdleBob {
+      0%, 100% { transform: scaleX(-1) translateY(0px) rotate(-2deg); }
+      50% { transform: scaleX(-1) translateY(-4px) rotate(2deg); }
+    }
+    @keyframes gachaStrikeSwing {
+      0% { transform: scaleX(-1) translateX(0px) rotate(8deg); }
+      100% { transform: scaleX(-1) translateX(-22px) rotate(-18deg); }
+    }
+    @keyframes gachaStrikeHard {
+      0% { transform: scaleX(-1) translateX(-4px) rotate(12deg) scale(1.03); }
+      100% { transform: scaleX(-1) translateX(-28px) rotate(-24deg) scale(1.08); }
+    }
+    @keyframes gachaSparkPop {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+      45% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+      100% { opacity: 0; transform: translate(-50%, -62%) scale(1.35); }
+    }
+    @keyframes gachaEggShakeLight {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      25% { transform: translateX(-3px) rotate(-3deg); }
+      75% { transform: translateX(3px) rotate(3deg); }
+    }
+    @keyframes gachaEggShake {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      25% { transform: translateX(-6px) rotate(-7deg); }
+      75% { transform: translateX(6px) rotate(7deg); }
+    }
+    @keyframes gachaPulseGlow {
+      0% { transform: scale(1.3); opacity: 0.9; }
+      100% { transform: scale(1.55); opacity: 1; }
+    }
+    @keyframes gachaPopIn {
+      0% { opacity: 0; transform: scale(0.65); }
+      100% { opacity: 1; transform: scale(1); }
+    }
   </style>
 </head>
 <body>
@@ -1248,6 +1416,7 @@
         <button class="tab-pill" data-tab="hyunwoo">👦 현우 할 일</button>
         <button class="tab-pill" data-tab="haeri">👧 해리 할 일</button>
         <button class="tab-pill" data-tab="tidy">정리</button>
+        <button type="button" id="parentGachaPracticeBtn" class="parent-only hidden" style="border-radius:999px;padding:7px 12px;font-size:12px;background:#fef08a;color:#854d0e;border:2.5px solid var(--border);box-shadow:0 2px 0 var(--border);font-weight:800;">🧪 가챠 연습</button>
         <button type="button" id="parentModeBtn" style="border-radius:999px;padding:7px 14px;font-size:13px;background:#ffedd5;color:#9a3412;border:2.5px solid var(--border);box-shadow:0 2px 0 var(--border);font-weight:800;margin-left:auto;">🔒 부모 모드</button>
         <button type="button" id="fullscreenBtn" style="border-radius:999px;padding:7px 12px;font-size:13px;background:#e0f2fe;color:#0369a1;border:2.5px solid var(--border);box-shadow:0 2px 0 var(--border);font-weight:800;">⛶ 전체화면</button>
       </nav>
@@ -1398,6 +1567,7 @@
           <h2 class="card-title">👦 현우의 포켓몬 키우기 & 할 일</h2>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
             <span class="pill-stat" id="hwCardPts" style="background:#fef3c7;color:#b45309;font-size:12px;">🎁 0점</span>
+            <button type="button" id="hwCardGachaBtn" class="parent-only hidden" style="background:#fef08a;color:#854d0e;white-space:nowrap;">🔮 가챠</button>
             <button type="button" id="hwCardRewardBtn" style="background:#fde68a;color:#92400e;white-space:nowrap;">🎁 보상</button>
             <button type="button" id="hwOpenDexBtn" style="background:#e0f2fe;color:#0369a1;white-space:nowrap;">📖 도감 보기</button>
             <button id="hwEditTodoBtn" class="parent-only hidden" style="background:var(--yellow);white-space:nowrap;">✏️ 할 일 고치기</button>
@@ -1452,6 +1622,7 @@
           <h2 class="card-title">👧 해리의 포켓몬 키우기 & 할 일</h2>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
             <span class="pill-stat" id="hrCardPts" style="background:#fef3c7;color:#b45309;font-size:12px;">🎁 0점</span>
+            <button type="button" id="hrCardGachaBtn" class="parent-only hidden" style="background:#fef08a;color:#854d0e;white-space:nowrap;">🔮 가챠</button>
             <button type="button" id="hrCardRewardBtn" style="background:#fde68a;color:#92400e;white-space:nowrap;">🎁 보상</button>
             <button type="button" id="hrOpenDexBtn" style="background:#fce7f3;color:#be185d;white-space:nowrap;">📖 도감 보기</button>
             <button id="hrEditTodoBtn" class="parent-only hidden" style="background:var(--yellow);white-space:nowrap;">✏️ 할 일 고치기</button>
@@ -1507,6 +1678,7 @@
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
             <span class="pill-stat" id="dexStatHyunwoo">0/42마리</span>
             <span class="pill-stat" id="dexPtsHyunwoo" style="background:#fef3c7;color:#b45309;">🎁 0점</span>
+            <button type="button" id="hwGachaBtn" class="parent-only hidden" style="padding:5px 10px;font-size:12px;background:#fef08a;color:#854d0e;">🔮 가챠</button>
             <button type="button" id="hwRewardBtn" style="padding:5px 10px;font-size:12px;background:#fde68a;color:#92400e;">🎁 보상</button>
             <button type="button" id="hwBackFromDexBtn" style="padding:5px 10px;font-size:12px;background:#e0f2fe;color:#0369a1;">← 현우 할 일</button>
             <button type="button" id="hwResetDexBtn" class="parent-only hidden" style="padding:4px 8px;font-size:12px;background:#fee2e2;color:#b91c1c;">🗑️ 도감 초기화</button>
@@ -1521,6 +1693,7 @@
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
             <span class="pill-stat" id="dexStatHaeri">0/42마리</span>
             <span class="pill-stat" id="dexPtsHaeri" style="background:#fef3c7;color:#b45309;">🎁 0점</span>
+            <button type="button" id="hrGachaBtn" class="parent-only hidden" style="padding:5px 10px;font-size:12px;background:#fef08a;color:#854d0e;">🔮 가챠</button>
             <button type="button" id="hrRewardBtn" style="padding:5px 10px;font-size:12px;background:#fde68a;color:#92400e;">🎁 보상</button>
             <button type="button" id="hrBackFromDexBtn" style="padding:5px 10px;font-size:12px;background:#fce7f3;color:#be185d;">← 해리 할 일</button>
             <button type="button" id="hrResetDexBtn" class="parent-only hidden" style="padding:4px 8px;font-size:12px;background:#fee2e2;color:#b91c1c;">🗑️ 도감 초기화</button>
@@ -1687,18 +1860,106 @@
         <span style="font-size:13px;font-weight:800;color:#92400e;">사용 가능 포인트</span>
         <span id="rewardModalPts" style="font-size:18px;font-weight:900;color:#b45309;">🎁 0점</span>
       </div>
+      <div id="rewardParentPtsBox" class="parent-only hidden" style="display:flex;align-items:center;gap:6px;background:#fff7ed;border:2px solid #fb923c;border-radius:10px;padding:8px 10px;flex-wrap:wrap;">
+        <span style="font-size:12px;font-weight:800;color:#9a3412;margin-right:auto;">🔒 부모 포인트 관리</span>
+        <button type="button" data-pts-delta="-1" style="padding:4px 8px;font-size:12px;background:#fee2e2;color:#b91c1c;">-1</button>
+        <button type="button" data-pts-delta="-0.5" style="padding:4px 8px;font-size:12px;background:#fee2e2;color:#b91c1c;">-0.5</button>
+        <button type="button" data-pts-delta="0.5" style="padding:4px 8px;font-size:12px;background:#dcfce7;color:#15803d;">+0.5</button>
+        <button type="button" data-pts-delta="1" style="padding:4px 8px;font-size:12px;background:#dcfce7;color:#15803d;">+1</button>
+        <button type="button" data-pts-reset="1" style="padding:4px 8px;font-size:12px;background:#e2e8f0;color:#334155;">0점</button>
+      </div>
       <div style="font-size:11.5px;color:var(--muted);font-weight:700;">최종진화 일반 +1점 · 전설 +2점 · 쿠폰 사용 시 도감은 유지되고 포인트만 차감돼요.</div>
       <div id="rewardCouponList" style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;"></div>
       <div id="rewardAddBox" class="parent-only hidden" style="border-top:2px dashed #cbd5e1;padding-top:10px;display:flex;flex-direction:column;gap:6px;">
         <div style="font-size:12.5px;font-weight:800;color:#1e293b;">🔒 부모 모드 · 보상 쿠폰 추가</div>
         <div style="display:flex;gap:6px;">
           <input type="text" id="rewardNewName" placeholder="선물 이름 (예: 아이스크림 1개)" style="flex:1;min-width:0;border:2px solid var(--border);border-radius:8px;padding:6px 8px;font-family:inherit;font-size:13px;" />
-          <input type="number" id="rewardNewCost" min="1" max="99" value="2" placeholder="점수" style="width:64px;border:2px solid var(--border);border-radius:8px;padding:6px 8px;font-family:inherit;font-size:13px;text-align:center;" />
+          <input type="number" id="rewardNewCost" min="0.5" max="99" step="0.5" value="2" placeholder="점수" style="width:64px;border:2px solid var(--border);border-radius:8px;padding:6px 8px;font-family:inherit;font-size:13px;text-align:center;" />
         </div>
         <button type="button" id="rewardAddBtn" style="background:var(--yellow);font-weight:800;padding:8px;">+ 보상 추가</button>
       </div>
       <div id="rewardHistoryBox" style="font-size:11.5px;color:var(--muted);background:#f8fafc;border-radius:8px;padding:6px 8px;"></div>
       <button type="button" id="rewardOkBtn" style="background:#e2e8f0;font-weight:800;padding:9px;">닫기</button>
+    </div>
+  </div>
+
+  <!-- 파오리 알 깨기 가챠 모달 -->
+  <div class="hatch-modal" id="gachaModal" style="z-index:996;">
+    <div class="hatch-card" style="max-width:440px;text-align:left;align-items:stretch;max-height:90vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px dashed #cbd5e1;padding-bottom:8px;">
+        <h3 style="margin:0;font-size:17px;font-weight:800;" id="gachaModalTitle">🥬 파오리 알 깨기 가챠</h3>
+        <button type="button" id="closeGachaModal" style="padding:4px 8px;font-size:12px;">✕</button>
+      </div>
+      <div id="gachaKidSwitchBar" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" id="gachaPickHyunwooBtn" style="padding:8px 10px;font-size:13.5px;font-weight:800;border-radius:10px;border:2px solid #2563eb;background:#2563eb;color:#ffffff;cursor:pointer;">👦 현우 (0점)</button>
+        <button type="button" id="gachaPickHaeriBtn" style="padding:8px 10px;font-size:13.5px;font-weight:800;border-radius:10px;border:2px solid #f472b6;background:#fdf2f8;color:#be185d;cursor:pointer;">👧 해리 (0점)</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;background:#fef3c7;border:2px solid #f59e0b;border-radius:10px;padding:8px 12px;">
+        <span style="font-size:13px;font-weight:800;color:#92400e;" id="gachaPtsLabel">보유 포인트</span>
+        <span id="gachaModalPts" style="font-size:18px;font-weight:900;color:#b45309;">🎁 0점</span>
+      </div>
+      <div id="gachaParentPtsBox" class="hidden" style="display:flex;align-items:center;gap:6px;background:#fff7ed;border:2px solid #fb923c;border-radius:10px;padding:7px 10px;flex-wrap:wrap;">
+        <span style="font-size:12px;font-weight:800;color:#9a3412;margin-right:auto;">🔒 포인트 조절</span>
+        <button type="button" data-gacha-pts-delta="-1" style="padding:4px 8px;font-size:12px;background:#fee2e2;color:#b91c1c;">-1</button>
+        <button type="button" data-gacha-pts-delta="-0.5" style="padding:4px 8px;font-size:12px;background:#fee2e2;color:#b91c1c;">-0.5</button>
+        <button type="button" data-gacha-pts-delta="0.5" style="padding:4px 8px;font-size:12px;background:#dcfce7;color:#15803d;">+0.5</button>
+        <button type="button" data-gacha-pts-delta="1" style="padding:4px 8px;font-size:12px;background:#dcfce7;color:#15803d;">+1</button>
+        <button type="button" data-gacha-pts-reset="1" style="padding:4px 8px;font-size:12px;background:#e2e8f0;color:#334155;">0점</button>
+      </div>
+      <div id="gachaPracticeBanner" class="hidden" style="background:#ede9fe;border:2px solid #8b5cf6;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:800;color:#5b21b6;text-align:center;">
+        🧪 부모님 연습 모드 — 포인트가 차감되거나 적립되지 않아요!
+      </div>
+      <div class="gacha-stage" id="gachaStage">
+        <div class="gacha-farfetchd-wrap">
+          <img src="pokemon/farfetchd.png" alt="파오리" class="gacha-farfetchd" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/83.png';" />
+        </div>
+        <div class="gacha-hit-spark">💥 탁!</div>
+        <div class="gacha-egg-wrap">
+          <div class="gacha-burst-light"></div>
+          <svg class="gacha-egg" viewBox="0 0 80 100">
+            <defs>
+              <linearGradient id="gachaEggGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fef08a" />
+                <stop offset="55%" stop-color="#fde047" />
+                <stop offset="100%" stop-color="#f59e0b" />
+              </linearGradient>
+              <filter id="gachaCrackGlow" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="2.5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+            <path d="M40 6 C22 6 10 38 10 62 C10 83 22 94 40 94 C58 94 70 83 70 62 C70 38 58 6 40 6 Z" fill="url(#gachaEggGrad)" stroke="#1e293b" stroke-width="4" />
+            <circle cx="28" cy="48" r="5" fill="#fff" opacity="0.65" />
+            <circle cx="50" cy="68" r="7" fill="#fff" opacity="0.5" />
+            <path class="gacha-crack-1" d="M38 18 L31 36 L44 48" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+            <path class="gacha-crack-light gacha-crack-light-1" d="M38 18 L31 36 L44 48" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#gachaCrackGlow)" />
+            <path class="gacha-crack-2" d="M44 48 L32 66 L45 84 M53 26 L44 44 L58 58 M24 54 L36 60" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+            <path class="gacha-crack-light" d="M44 48 L32 66 L45 84 M53 26 L44 44 L58 58 M24 54 L36 60" fill="none" stroke="#fef9c3" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#gachaCrackGlow)" />
+          </svg>
+        </div>
+        <div class="gacha-result-overlay" id="gachaResultOverlay">
+          <div id="gachaResBadge" style="font-size:13px;font-weight:900;padding:3px 10px;border-radius:999px;background:#fef08a;border:2px solid var(--border);margin-bottom:4px;">결과</div>
+          <img id="gachaResImg" src="" alt="" style="width:54px;height:54px;object-fit:contain;display:none;margin-bottom:2px;" />
+          <div id="gachaResTitle" style="font-size:22px;font-weight:900;color:#1e293b;line-height:1.2;"></div>
+          <div id="gachaResSub" style="font-size:12.5px;font-weight:800;color:#475569;margin-top:4px;"></div>
+        </div>
+      </div>
+      <div style="font-size:11.5px;color:var(--muted);font-weight:700;background:#f8fafc;border-radius:10px;padding:8px 10px;line-height:1.5;">
+        <div>💡 1회 <b>1포인트</b> 사용 · 파오리가 대파로 알을 깨뜨려요! (꽝 없음)</div>
+        <div>🏆 1등 최종진화(0.3%) · 2등 +10점(0.5%) · 3등 +5점(1.2%) · 4등 +3점(5%) · 5등 +1점(33%) · 6등 +0.5점(60%)</div>
+      </div>
+      <div id="gachaHistoryBox" style="font-size:11.5px;color:var(--muted);background:#f8fafc;border-radius:8px;padding:6px 8px;"></div>
+      <details id="gachaActLogWrap" style="font-size:11.5px;color:#334155;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:8px;padding:6px 8px;">
+        <summary style="cursor:pointer;font-weight:800;color:#1e293b;">📋 가챠 전후 활동 기록 (최근 30건)</summary>
+        <div id="gachaActLogList" style="margin-top:6px;max-height:160px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;line-height:1.45;"></div>
+      </details>
+      <div style="display:flex;gap:8px;">
+        <button type="button" id="gachaSpinBtn" style="flex:2;background:#facc15;color:#1e293b;font-weight:900;padding:11px;font-size:15px;">🔮 알 깨기 (1점)</button>
+        <button type="button" id="gachaCloseBtn" style="flex:1;background:#e2e8f0;font-weight:800;padding:11px;">닫기</button>
+      </div>
     </div>
   </div>
 
@@ -1958,7 +2219,7 @@
         cyndaquil:155,quilava:156,typhlosion:157,totodile:158,croconaw:159,feraligatr:160,
         piplup:393,prinplup:394,empoleon:395,froakie:656,frogadier:657,greninja:658,
         eevee:133,sylveon:700,psyduck:54,meowth:52,slowpoke:79,
-        snorlax:143,ditto:132,clefairy:35,togepi:175,lucario:448,
+        snorlax:143,ditto:132,clefairy:35,togepi:175,lucario:448,farfetchd:83,
         mewtwo:150,mew:151,lugia:249,rayquaza:384,arceus:493,zacian:888
       };
       document.addEventListener('error', (e) => {
@@ -2900,6 +3161,9 @@
           if (nextStage === line.stages.length) {
             addKidPkmnPoints(kidKey, line.legendary ? 2 : 1);
           }
+          if (pk) {
+            logKidActivity(kidKey, '부화', `${pk.name}${nextStage === line.stages.length ? '(최종진화)' : ''}`);
+          }
           curExp = curExp - EXP_NEEDED;
           lsSet(`fd2_exp_${kidKey}`, String(curExp));
           lsSet(`fd2_evo_state_${kidKey}`, JSON.stringify({ lineKey: line.key, stage: nextStage }));
@@ -3162,14 +3426,36 @@
 
       function getKidPkmnPoints(kidKey) {
         ensureKidPkmnPointsInit(kidKey);
-        return Math.max(0, parseInt(lsGet(`fd_pkmn_pts_${kidKey}`, '0'), 10) || 0);
+        const raw = parseFloat(lsGet(`fd_pkmn_pts_${kidKey}`, '0'));
+        if (!Number.isFinite(raw)) return 0;
+        return Math.max(0, Math.round(raw * 10) / 10);
       }
 
       function addKidPkmnPoints(kidKey, delta) {
         const cur = getKidPkmnPoints(kidKey);
-        const next = Math.max(0, cur + delta);
+        const next = Math.max(0, Math.round((cur + delta) * 10) / 10);
         lsSet(`fd_pkmn_pts_${kidKey}`, String(next));
         return next;
+      }
+
+      function setKidPkmnPoints(kidKey, val) {
+        const next = Math.max(0, Math.round(val * 10) / 10);
+        lsSet(`fd_pkmn_pts_${kidKey}`, String(next));
+        return next;
+      }
+
+      function logKidActivity(kidKey, category, detail) {
+        if (!kidKey) return;
+        const now = new Date();
+        const mm = now.getMonth() + 1;
+        const dd = now.getDate();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mi = String(now.getMinutes()).padStart(2, '0');
+        const entry = `${mm}/${dd} ${hh}:${mi} [${category}] ${detail}`;
+        const arr = lsGetJSON(`fd_act_log_${kidKey}`, []);
+        arr.unshift(entry);
+        if (arr.length > 30) arr.length = 30;
+        lsSet(`fd_act_log_${kidKey}`, JSON.stringify(arr));
       }
 
       function getRewardCoupons() {
@@ -3195,6 +3481,8 @@
         if (!parentOn) editingCouponId = null;
         const addBox = document.getElementById('rewardAddBox');
         if (addBox) addBox.classList.toggle('hidden', !parentOn);
+        const ptsBox = document.getElementById('rewardParentPtsBox');
+        if (ptsBox) ptsBox.classList.toggle('hidden', !parentOn);
 
         const coupons = getRewardCoupons();
         const listEl = document.getElementById('rewardCouponList');
@@ -3208,7 +3496,7 @@
                 <div style="display:flex;flex-direction:column;gap:6px;border:2px solid #f59e0b;border-radius:10px;padding:8px 10px;background:#fffbeb;">
                   <div style="display:flex;gap:6px;">
                     <input type="text" data-edit-name="${c.id}" value="${safeName}" style="flex:1;min-width:0;border:2px solid var(--border);border-radius:8px;padding:5px 8px;font-family:inherit;font-size:13px;" />
-                    <input type="number" data-edit-cost="${c.id}" min="1" max="99" value="${c.cost}" style="width:60px;border:2px solid var(--border);border-radius:8px;padding:5px 6px;font-family:inherit;font-size:13px;text-align:center;" />
+                    <input type="number" data-edit-cost="${c.id}" min="0.5" max="99" step="0.5" value="${c.cost}" style="width:60px;border:2px solid var(--border);border-radius:8px;padding:5px 6px;font-family:inherit;font-size:13px;text-align:center;" />
                   </div>
                   <div style="display:flex;gap:6px;justify-content:flex-end;">
                     <button type="button" data-cancel-edit="${c.id}" style="padding:5px 10px;font-size:12px;background:#e2e8f0;">취소</button>
@@ -3238,7 +3526,7 @@
         const histEl = document.getElementById('rewardHistoryBox');
         if (histEl) {
           histEl.textContent = hist.length
-            ? `최근 사용: ${hist.slice(0, 3).join(' · ')}`
+            ? `최근 사용: ${hist.slice(0, 5).join(' · ')}`
             : '아직 사용한 보상 쿠폰이 없어요.';
         }
 
@@ -3257,11 +3545,14 @@
             armedCouponId = null;
             addKidPkmnPoints(activeRewardKid, -coupon.cost);
             const now = new Date();
-            const label = `${now.getMonth() + 1}/${now.getDate()} ${coupon.name}(-${coupon.cost}점)`;
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const label = `${now.getMonth() + 1}/${now.getDate()} ${hh}:${mm} ${coupon.name}(-${coupon.cost}점)`;
             const h = lsGetJSON(`fd_reward_hist_${activeRewardKid}`, []);
             h.unshift(label);
-            if (h.length > 10) h.length = 10;
+            if (h.length > 20) h.length = 20;
             lsSet(`fd_reward_hist_${activeRewardKid}`, JSON.stringify(h));
+            logKidActivity(activeRewardKid, '보상', `${coupon.name}(-${coupon.cost}점)`);
             speakPraise(`${coupon.name} 보상 쿠폰을 사용했어요!`);
             renderRewardModal();
             renderPokemonUI();
@@ -3289,7 +3580,7 @@
             const nameInput = listEl.querySelector(`[data-edit-name="${cid}"]`);
             const costInput = listEl.querySelector(`[data-edit-cost="${cid}"]`);
             const newName = (nameInput && nameInput.value || '').trim();
-            const newCost = Math.max(1, parseInt((costInput && costInput.value) || '1', 10) || 1);
+            const newCost = Math.max(0.5, Math.round((parseFloat((costInput && costInput.value) || '0.5') || 0.5) * 2) / 2);
             if (!newName) return;
             const next = getRewardCoupons().map(x => x.id === cid ? { ...x, name: newName, cost: newCost } : x);
             saveRewardCoupons(next);
@@ -3320,6 +3611,276 @@
       onTap(document.getElementById('hrRewardBtn'), () => openRewardModal('haeri'));
       onTap(document.getElementById('hwCardRewardBtn'), () => openRewardModal('hyunwoo'));
       onTap(document.getElementById('hrCardRewardBtn'), () => openRewardModal('haeri'));
+      document.querySelectorAll('#rewardParentPtsBox [data-pts-delta]').forEach(btn => {
+        onTap(btn, () => {
+          if (!isParentMode()) return;
+          const delta = parseFloat(btn.dataset.ptsDelta);
+          if (!Number.isFinite(delta)) return;
+          addKidPkmnPoints(activeRewardKid, delta);
+          logKidActivity(activeRewardKid, '부모', `포인트 ${delta >= 0 ? '+' + delta : delta}점`);
+          renderRewardModal();
+          renderPokemonUI();
+        });
+      });
+      document.querySelectorAll('#rewardParentPtsBox [data-pts-reset]').forEach(btn => {
+        onTap(btn, () => {
+          if (!isParentMode()) return;
+          setKidPkmnPoints(activeRewardKid, 0);
+          logKidActivity(activeRewardKid, '부모', '포인트 0점 초기화');
+          renderRewardModal();
+          renderPokemonUI();
+        });
+      });
+
+      // ===== 8-3. 파오리 알 깨기 가챠 =====
+      const GACHA_TIERS = [
+        { rank: 1, label: '👑 1등 대박!', reward: 0, grantFinalEvo: true, prob: 0.003, color: '#9333ea', sub: '포켓몬 최종진화 즉시 획득!' },
+        { rank: 2, label: '🥇 2등 당첨!', reward: 10, prob: 0.005, color: '#dc2626', sub: '+10 포인트 획득!' },
+        { rank: 3, label: '🥈 3등 당첨!', reward: 5, prob: 0.012, color: '#ea580c', sub: '+5 포인트 획득!' },
+        { rank: 4, label: '🥉 4등 당첨!', reward: 3, prob: 0.05, color: '#d97706', sub: '+3 포인트 획득!' },
+        { rank: 5, label: '✨ 5등 당첨', reward: 1, prob: 0.33, color: '#2563eb', sub: '+1 포인트 획득! (본전)' },
+        { rank: 6, label: '🍀 6등 아쉽상', reward: 0.5, prob: 0.60, color: '#16a34a', sub: '+0.5 포인트 획득!' }
+      ];
+      let activeGachaKid = 'hyunwoo';
+      let gachaPracticeMode = false;
+      let gachaSpinning = false;
+
+      function grantFinalEvoFromGacha(kidKey, isPractice) {
+        const caught = getCaughtList(kidKey);
+        const caughtSet = new Set(caught);
+        let pool = POKEMON_LINES.filter(l => !caughtSet.has(l.stages[l.stages.length - 1]));
+        if (!pool.length) pool = POKEMON_LINES.slice();
+        const line = pool[Math.floor(Math.random() * pool.length)] || POKEMON_LINES[0];
+        const finalId = line.stages[line.stages.length - 1];
+        const finalPk = POKEMON_MAP[finalId];
+        if (!isPractice) {
+          const hadFinal = caughtSet.has(finalId);
+          let addedCount = 0;
+          line.stages.forEach(id => {
+            if (!caughtSet.has(id)) {
+              caught.push(id);
+              caughtSet.add(id);
+              addedCount += 1;
+            }
+          });
+          if (addedCount > 0) {
+            lsSet(`fd2_caught_${kidKey}`, JSON.stringify(caught));
+            addKidSticker(kidKey, addedCount);
+          }
+          if (!hadFinal) {
+            addKidPkmnPoints(kidKey, line.legendary ? 2 : 1);
+          }
+          const curEvo = lsGetJSON(`fd2_evo_state_${kidKey}`, null);
+          if (curEvo && curEvo.lineKey === line.key) {
+            const nextLine = pickRandomLine(kidKey);
+            lsSet(`fd2_evo_state_${kidKey}`, JSON.stringify({ lineKey: nextLine.key, stage: 0 }));
+          }
+        }
+        return { finalPk, line };
+      }
+
+      function rollGachaTier() {
+        let r;
+        if (window.crypto && window.crypto.getRandomValues) {
+          const buf = new Uint32Array(1);
+          window.crypto.getRandomValues(buf);
+          r = buf[0] / 4294967296;
+        } else {
+          r = Math.random();
+        }
+        let acc = 0;
+        for (const t of GACHA_TIERS) {
+          acc += t.prob;
+          if (r < acc) return t;
+        }
+        return GACHA_TIERS[GACHA_TIERS.length - 1];
+      }
+
+      function renderGachaModal() {
+        const kidKo = activeGachaKid === 'hyunwoo' ? '현우' : '해리';
+        document.getElementById('gachaModalTitle').textContent = gachaPracticeMode
+          ? '🧪 파오리 가챠 (부모 연습)'
+          : `🥬 ${kidKo}의 파오리 가챠`;
+        const banner = document.getElementById('gachaPracticeBanner');
+        if (banner) banner.classList.toggle('hidden', !gachaPracticeMode);
+        const switchBar = document.getElementById('gachaKidSwitchBar');
+        const pickHwBtn = document.getElementById('gachaPickHyunwooBtn');
+        const pickHrBtn = document.getElementById('gachaPickHaeriBtn');
+        if (switchBar) switchBar.classList.toggle('hidden', gachaPracticeMode);
+        if (!gachaPracticeMode && pickHwBtn && pickHrBtn) {
+          const hwPts = getKidPkmnPoints('hyunwoo');
+          const hrPts = getKidPkmnPoints('haeri');
+          const isHw = activeGachaKid === 'hyunwoo';
+          pickHwBtn.textContent = `👦 현우 (${hwPts}점)`;
+          pickHrBtn.textContent = `👧 해리 (${hrPts}점)`;
+          pickHwBtn.style.background = isHw ? '#2563eb' : '#eff6ff';
+          pickHwBtn.style.color = isHw ? '#ffffff' : '#1d4ed8';
+          pickHwBtn.style.borderColor = '#2563eb';
+          pickHwBtn.style.boxShadow = isHw ? '0 3px 0 #1e40af' : 'none';
+          pickHrBtn.style.background = !isHw ? '#db2777' : '#fdf2f8';
+          pickHrBtn.style.color = !isHw ? '#ffffff' : '#be185d';
+          pickHrBtn.style.borderColor = '#db2777';
+          pickHrBtn.style.boxShadow = !isHw ? '0 3px 0 #9d174d' : 'none';
+        }
+        const pts = gachaPracticeMode ? '무제한' : `🎁 ${getKidPkmnPoints(activeGachaKid)}점`;
+        document.getElementById('gachaPtsLabel').textContent = gachaPracticeMode ? '연습 모드' : `${kidKo} 보유 포인트`;
+        document.getElementById('gachaModalPts').textContent = pts;
+        const gachaPtsBox = document.getElementById('gachaParentPtsBox');
+        if (gachaPtsBox) gachaPtsBox.classList.toggle('hidden', gachaPracticeMode || !isParentMode());
+
+        const spinBtn = document.getElementById('gachaSpinBtn');
+        if (gachaSpinning) {
+          spinBtn.disabled = true;
+          spinBtn.textContent = '🥬 파오리가 대파로 알을 두드리는 중...';
+        } else if (gachaPracticeMode) {
+          spinBtn.disabled = false;
+          spinBtn.textContent = '🧪 알 깨기 연습 (무료)';
+        } else {
+          const cur = getKidPkmnPoints(activeGachaKid);
+          spinBtn.disabled = cur < 1;
+          spinBtn.textContent = cur >= 1 ? `🔮 ${kidKo} 알 깨기 (1점)` : `${kidKo} 포인트 부족 (1점 필요)`;
+        }
+
+        const hist = lsGetJSON(`fd_gacha_hist_${activeGachaKid}`, []);
+        const histEl = document.getElementById('gachaHistoryBox');
+        if (histEl) {
+          histEl.innerHTML = gachaPracticeMode
+            ? '연습 모드에서는 기록이 저장되지 않아요.'
+            : (hist.length
+              ? `<b>최근 가챠:</b> ` + hist.slice(0, 6).join(' · ')
+              : '아직 가챠 기록이 없어요.');
+        }
+        const actWrap = document.getElementById('gachaActLogWrap');
+        const actList = document.getElementById('gachaActLogList');
+        if (actWrap && actList) {
+          const showAct = !gachaPracticeMode && isParentMode();
+          actWrap.classList.toggle('hidden', !showAct);
+          if (showAct) {
+            const actLogs = lsGetJSON(`fd_act_log_${activeGachaKid}`, []);
+            actList.innerHTML = actLogs.length
+              ? actLogs.map((row, idx) => `<div style="padding:2px 4px;border-bottom:1px dashed #e2e8f0;">${idx + 1}. ${row}</div>`).join('')
+              : '<div style="color:var(--muted);">아직 기록된 활동이 없어요.</div>';
+          }
+        }
+      }
+
+      function openGachaModal(kidKey, isPractice) {
+        if (gachaSpinning) return;
+        if (!isParentMode()) return;
+        activeGachaKid = kidKey || 'hyunwoo';
+        gachaPracticeMode = !!isPractice;
+        const stage = document.getElementById('gachaStage');
+        if (stage) stage.classList.remove('phase-strike1', 'phase-strike2', 'phase-open');
+        renderGachaModal();
+        document.getElementById('gachaModal').classList.add('show');
+      }
+
+      onTap(document.getElementById('hwGachaBtn'), () => openGachaModal('hyunwoo', false));
+      onTap(document.getElementById('hrGachaBtn'), () => openGachaModal('haeri', false));
+      onTap(document.getElementById('hwCardGachaBtn'), () => openGachaModal('hyunwoo', false));
+      onTap(document.getElementById('hrCardGachaBtn'), () => openGachaModal('haeri', false));
+      onTap(document.getElementById('gachaPickHyunwooBtn'), () => {
+        if (gachaSpinning || gachaPracticeMode) return;
+        activeGachaKid = 'hyunwoo';
+        const stage = document.getElementById('gachaStage');
+        if (stage) stage.classList.remove('phase-strike1', 'phase-strike2', 'phase-open');
+        const resBox = document.getElementById('gachaResultBox');
+        if (resBox) resBox.innerHTML = '아래 버튼을 눌러 파오리에게 알 깨기를 부탁해 보세요!';
+        renderGachaModal();
+      });
+      onTap(document.getElementById('gachaPickHaeriBtn'), () => {
+        if (gachaSpinning || gachaPracticeMode) return;
+        activeGachaKid = 'haeri';
+        const stage = document.getElementById('gachaStage');
+        if (stage) stage.classList.remove('phase-strike1', 'phase-strike2', 'phase-open');
+        const resBox = document.getElementById('gachaResultBox');
+        if (resBox) resBox.innerHTML = '아래 버튼을 눌러 파오리에게 알 깨기를 부탁해 보세요!';
+        renderGachaModal();
+      });
+      onTap(document.getElementById('parentGachaPracticeBtn'), () => {
+        if (!isParentMode()) return;
+        openGachaModal('hyunwoo', true);
+      });
+      onTap(document.getElementById('closeGachaModal'), () => {
+        if (gachaSpinning) return;
+        document.getElementById('gachaModal').classList.remove('show');
+      });
+      onTap(document.getElementById('gachaCloseBtn'), () => {
+        if (gachaSpinning) return;
+        document.getElementById('gachaModal').classList.remove('show');
+      });
+      onTap(document.getElementById('gachaSpinBtn'), () => {
+        if (gachaSpinning) return;
+        if (!isParentMode()) return;
+        if (!gachaPracticeMode && getKidPkmnPoints(activeGachaKid) < 1) return;
+
+        gachaSpinning = true;
+        if (!gachaPracticeMode) {
+          addKidPkmnPoints(activeGachaKid, -1);
+        }
+        renderGachaModal();
+        renderPokemonUI();
+
+        const stage = document.getElementById('gachaStage');
+        stage.classList.remove('phase-strike1', 'phase-strike2', 'phase-open');
+        void stage.offsetWidth;
+        stage.classList.add('phase-strike1');
+
+        setTimeout(() => {
+          stage.classList.add('phase-strike2');
+        }, 750);
+
+        setTimeout(() => {
+          const res = rollGachaTier();
+          const resImg = document.getElementById('gachaResImg');
+          let displayTitle = res.label;
+          let displaySub = res.sub;
+          let histText = `${res.rank}등(+${res.reward}점)`;
+
+          if (res.grantFinalEvo) {
+            const evoRes = grantFinalEvoFromGacha(activeGachaKid, gachaPracticeMode);
+            if (evoRes && evoRes.finalPk) {
+              if (resImg) {
+                resImg.src = `pokemon/${evoRes.finalPk.id}.png`;
+                resImg.alt = evoRes.finalPk.name;
+                resImg.style.display = 'block';
+              }
+              displayTitle = `👑 ${evoRes.finalPk.name} 최종진화!`;
+              displaySub = gachaPracticeMode ? '1등 당첨! (연습 모드)' : '도감에 최종진화까지 등록되었어요!';
+              histText = `1등(${evoRes.finalPk.name})`;
+            }
+          } else {
+            if (resImg) resImg.style.display = 'none';
+            if (!gachaPracticeMode && res.reward > 0) {
+              addKidPkmnPoints(activeGachaKid, res.reward);
+            }
+          }
+
+          if (!gachaPracticeMode) {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const label = `${now.getMonth() + 1}/${now.getDate()} ${hh}:${mm} ${histText}`;
+            const hist = lsGetJSON(`fd_gacha_hist_${activeGachaKid}`, []);
+            hist.unshift(label);
+            if (hist.length > 20) hist.length = 20;
+            lsSet(`fd_gacha_hist_${activeGachaKid}`, JSON.stringify(hist));
+            logKidActivity(activeGachaKid, '가챠', histText);
+          }
+
+          document.getElementById('gachaResBadge').textContent = `${res.rank}등 결과`;
+          document.getElementById('gachaResTitle').textContent = displayTitle;
+          document.getElementById('gachaResTitle').style.color = res.color;
+          document.getElementById('gachaResSub').textContent = displaySub;
+
+          stage.classList.remove('phase-strike1', 'phase-strike2');
+          stage.classList.add('phase-open');
+
+          gachaSpinning = false;
+          renderGachaModal();
+          renderPokemonUI();
+        }, 1750);
+      });
       onTap(document.getElementById('hwAddExpBtn'), () => {
         if (!isParentMode()) return;
         applyKidExpDelta('hyunwoo', true);
@@ -3354,12 +3915,32 @@
       onTap(document.getElementById('rewardOkBtn'), () => {
         document.getElementById('rewardModal').classList.remove('show');
       });
+      document.querySelectorAll('#gachaParentPtsBox [data-gacha-pts-delta]').forEach(btn => {
+        onTap(btn, () => {
+          if (!isParentMode() || gachaPracticeMode || gachaSpinning) return;
+          const delta = parseFloat(btn.dataset.gachaPtsDelta);
+          if (!Number.isFinite(delta)) return;
+          addKidPkmnPoints(activeGachaKid, delta);
+          logKidActivity(activeGachaKid, '부모', `포인트 ${delta >= 0 ? '+' + delta : delta}점`);
+          renderGachaModal();
+          renderPokemonUI();
+        });
+      });
+      document.querySelectorAll('#gachaParentPtsBox [data-gacha-pts-reset]').forEach(btn => {
+        onTap(btn, () => {
+          if (!isParentMode() || gachaPracticeMode || gachaSpinning) return;
+          setKidPkmnPoints(activeGachaKid, 0);
+          logKidActivity(activeGachaKid, '부모', '포인트 0점 초기화');
+          renderGachaModal();
+          renderPokemonUI();
+        });
+      });
       onTap(document.getElementById('rewardAddBtn'), () => {
         if (!isParentMode()) return;
         const nameEl = document.getElementById('rewardNewName');
         const costEl = document.getElementById('rewardNewCost');
         const name = (nameEl.value || '').trim();
-        const cost = Math.max(1, parseInt(costEl.value || '1', 10) || 1);
+        const cost = Math.max(0.5, Math.round((parseFloat(costEl.value || '0.5') || 0.5) * 2) / 2);
         if (!name) return;
         const list = getRewardCoupons();
         list.push({ id: 'rw_' + Date.now(), name, cost });
@@ -3470,6 +4051,7 @@
         if (next && lDate === todayStr) {
           speakPraise(`${item.text} 완료! 참 잘했어!`);
         }
+        logKidActivity(kid, '할 일', `${item.text} ${next ? '완료' : '취소'}`);
         applyKidExpDelta(kid, next);
 
         renderStudyGrid();
@@ -3897,6 +4479,7 @@
           }
         }
         applyKidExpDelta(kid, next === '1');
+        logKidActivity(kid, '아침', `${m.label} ${next === '1' ? '완료' : '취소'}`);
         renderMorning();
         renderPokemonUI();
         renderKidsCards();
@@ -4428,6 +5011,7 @@
               lsSet(dailyKey, '1');
               applyKidExpDelta(k, true);
               applyKidExpDelta(k, true);
+              logKidActivity(k, '정리', '정리 성공(+2 EXP)');
               document.getElementById('tidyTip').textContent = `🎉 우와! ${ko} 시간 안에 정리 성공! 포켓몬 경험치 +2 EXP를 얻었어요!`;
             } else {
               document.getElementById('tidyTip').textContent = `🌟 ${ko}는 오늘 정리 보상을 이미 받았어요! 그래도 정말 잘했어요!`;
@@ -4455,6 +5039,7 @@
               lsSet(dailyKey, '0');
               applyKidExpDelta(k, false);
               applyKidExpDelta(k, false);
+              logKidActivity(k, '정리', '정리 취소(-2 EXP)');
               document.getElementById('tidyTip').textContent = `↩️ ${ko}의 오늘 정리 점수(+2 EXP)를 취소했어요!`;
             }
             renderTidy();
