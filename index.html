@@ -1399,6 +1399,270 @@
       0% { opacity: 0; transform: scale(0.65); }
       100% { opacity: 1; transform: scale(1); }
     }
+    /* ===== 주간 성과 (아침 미션 + 오늘 할 일) & 주간 포인트 선물 ===== */
+    .tab-pill[data-tab="weekly"] {
+      background: #ccfbf1;
+      color: #115e59;
+      border-color: #0f766e;
+    }
+    .tab-pill[data-tab="weekly"].active {
+      background: #0f766e;
+      color: #ffffff;
+    }
+    .wk-nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .wk-nav button { padding: 9px 10px; font-size: 12.5px; background: #fff; min-height: 40px; }
+    .wk-nav .wk-nav-range { flex: 1; min-width: 110px; text-align: center; font-size: 13.5px; font-weight: 800; }
+    .wk-nav .wk-this-btn { background: #fef08a; }
+    .wk-summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .wk-kid-card {
+      border: 2.5px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .wk-kid-card.hyunwoo { background: #eff6ff; border-color: #2563eb; }
+    .wk-kid-card.haeri { background: #fdf2f8; border-color: #db2777; }
+    .wk-kid-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .wk-kid-name { font-size: 14.5px; font-weight: 900; }
+    .wk-points-pill {
+      font-size: 11px;
+      font-weight: 800;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1.5px solid #f59e0b;
+      border-radius: 999px;
+      padding: 1px 7px;
+      white-space: nowrap;
+    }
+    .wk-total-row { display: flex; align-items: flex-end; gap: 8px; }
+    .wk-total-num { font-size: 30px; font-weight: 900; line-height: 1; letter-spacing: -1px; }
+    .wk-total-side { padding-bottom: 2px; min-width: 0; }
+    .wk-total-label { font-size: 11.5px; font-weight: 800; color: #334155; }
+    .wk-total-frac { font-size: 11px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+    .wk-metric { display: flex; flex-direction: column; gap: 3px; }
+    .wk-metric-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #334155;
+      white-space: nowrap;
+    }
+    .wk-metric-head b { font-size: 13px; }
+    .wk-metric-head small { font-size: 10.5px; font-weight: 800; color: var(--muted); }
+    .wk-track {
+      flex: 1;
+      min-width: 0;
+      height: 12px;
+      background: #e2e8f0;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .wk-track.wk-total-track { height: 14px; }
+    .wk-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+    .wk-summary-note { font-size: 11.5px; color: var(--muted); font-weight: 700; line-height: 1.45; }
+
+    .wk-chart-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .wk-filter-chips { display: flex; gap: 4px; flex-wrap: wrap; }
+    .wk-filter-chip {
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      border-radius: 999px;
+      background: #fff;
+      box-shadow: none;
+      border-width: 2px;
+      min-height: 38px;
+    }
+    .wk-filter-chip.on { background: #1e293b; color: #ffffff; border-color: #1e293b; }
+    .wk-legend { display: flex; gap: 12px; font-size: 11.5px; font-weight: 800; color: #334155; flex-wrap: wrap; align-items: center; }
+    .wk-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+    .wk-day-list { display: flex; flex-direction: column; gap: 6px; }
+    .wk-day-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 54px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 6px 8px;
+      background: #fff;
+      cursor: pointer;
+      touch-action: manipulation;
+      text-align: left;
+      color: var(--ink);
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .wk-day-row.today { border-color: #f59e0b; background: #fffbeb; }
+    .wk-day-row.selected { border-color: var(--border); box-shadow: 0 2px 0 var(--border); background: #f1f5f9; }
+    .wk-day-row.future { opacity: 0.6; cursor: default; }
+    .wk-day-label { width: 42px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+    .wk-dow { font-size: 15px; font-weight: 900; }
+    .wk-dow.sun { color: #dc2626; }
+    .wk-dow.sat { color: #2563eb; }
+    .wk-date { font-size: 10.5px; font-weight: 800; color: var(--muted); }
+    .wk-today-chip { font-size: 9.5px; font-weight: 900; background: #d97706; color: #ffffff; border-radius: 999px; padding: 0 5px; margin-top: 1px; }
+    .wk-day-bars { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+    .wk-bar-line { display: flex; align-items: center; gap: 6px; }
+    .wk-kid-tag { width: 24px; flex-shrink: 0; font-size: 10.5px; font-weight: 900; text-align: right; }
+    .wk-bar-val { width: 68px; flex-shrink: 0; display: flex; align-items: baseline; gap: 3px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .wk-bar-val b { font-size: 12px; }
+    .wk-bar-val span { color: var(--muted); font-size: 10px; font-weight: 800; }
+
+    .wk-detail-box {
+      border: 2.5px solid var(--border);
+      border-radius: 16px;
+      padding: 10px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 520px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .wk-detail-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .wk-detail-title { font-size: 14px; font-weight: 900; }
+    .wk-detail-close { padding: 4px 10px; font-size: 12px; min-height: 34px; }
+    .wk-sec-title { font-size: 11.5px; font-weight: 900; color: #334155; margin: 2px 0 4px; }
+    .wk-items { display: flex; flex-direction: column; gap: 4px; }
+    .wk-items-empty { font-size: 12px; font-weight: 700; color: var(--muted); padding: 4px 2px; }
+    .wk-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 6px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: #fff;
+      border: 1.5px solid #e2e8f0;
+    }
+    .wk-item.done { background: #f0fdf4; border-color: #86efac; }
+    .wk-item-mark {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      background: #e2e8f0;
+      color: #64748b;
+    }
+    .wk-item.done .wk-item-mark { background: #16a34a; color: #ffffff; }
+    .wk-item-text { min-width: 0; word-break: break-word; }
+    .wk-item.done .wk-item-text { color: #166534; }
+
+    .wk-gift-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 768px) {
+      .wk-gift-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .wk-gift-card {
+      border: 2.5px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .wk-gift-card.hyunwoo { background: #eff6ff; border-color: #2563eb; }
+    .wk-gift-card.haeri { background: #fdf2f8; border-color: #db2777; }
+    .wk-gift-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .wk-gift-title { font-size: 14px; font-weight: 900; }
+    .wk-gift-meta { font-size: 12px; font-weight: 800; color: #334155; }
+    .wk-gift-done {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: #dcfce7;
+      border: 2px solid #16a34a;
+      border-radius: 10px;
+      padding: 8px 9px;
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #166534;
+    }
+    .wk-gift-locked {
+      background: #fff7ed;
+      border: 2px dashed #fb923c;
+      border-radius: 10px;
+      padding: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #9a3412;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-start;
+    }
+    .wk-gift-chips { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+    .wk-gift-chip {
+      padding: 8px 10px;
+      font-size: 12.5px;
+      border-radius: 999px;
+      background: #fff;
+      box-shadow: none;
+      border-width: 2px;
+      min-height: 40px;
+      min-width: 44px;
+    }
+    .wk-gift-chip.on { background: var(--yellow); }
+    .wk-gift-input-row { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 800; }
+    .wk-gift-input {
+      width: 68px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 6px;
+      font-family: inherit;
+      font-size: 13px;
+      text-align: center;
+      background: #fff;
+      color: var(--ink);
+      min-height: 40px;
+    }
+    .wk-gift-btn {
+      padding: 10px;
+      font-size: 13.5px;
+      font-weight: 900;
+      border-radius: 12px;
+      background: #fde68a;
+      color: #78350f;
+      width: 100%;
+      min-height: 44px;
+      white-space: normal;
+    }
+    .wk-gift-btn.armed { background: #ea580c; color: #ffffff; }
+    .wk-gift-btn.cancel { background: #fee2e2; color: #b91c1c; width: auto; padding: 8px 10px; font-size: 12px; min-height: 40px; }
+    .wk-gift-err { font-size: 11.5px; font-weight: 800; color: var(--red); }
+
+    @media (max-width: 767px) {
+      .wk-kid-card { padding: 9px 9px; gap: 7px; }
+      .wk-kid-name { font-size: 13.5px; }
+      .wk-total-num { font-size: 26px; }
+      .wk-total-label { font-size: 10.5px; }
+      .wk-total-frac { font-size: 10px; }
+      .wk-metric-head { font-size: 10.5px; gap: 2px; }
+      .wk-metric-head b { font-size: 12px; }
+      .wk-metric-head small { font-size: 9.5px; }
+      .wk-bar-val { width: 62px; }
+      .wk-bar-val b { font-size: 11.5px; }
+      .wk-bar-val span { font-size: 9.5px; }
+      .wk-nav button { font-size: 12px; padding: 8px 8px; }
+      .wk-nav .wk-nav-range { font-size: 12.5px; min-width: 98px; }
+      .wk-points-pill { font-size: 10px; padding: 1px 6px; }
+    }
   </style>
 </head>
 <body>
@@ -1416,6 +1680,7 @@
         <button class="tab-pill" data-tab="hyunwoo">👦 현우 할 일</button>
         <button class="tab-pill" data-tab="haeri">👧 해리 할 일</button>
         <button class="tab-pill" data-tab="tidy">정리</button>
+        <button class="tab-pill parent-only hidden" data-tab="weekly">📊 주간 성과</button>
         <button type="button" id="parentGachaPracticeBtn" class="parent-only hidden" style="border-radius:999px;padding:7px 12px;font-size:12px;background:#fef08a;color:#854d0e;border:2.5px solid var(--border);box-shadow:0 2px 0 var(--border);font-weight:800;">🧪 가챠 연습</button>
         <button type="button" id="parentModeBtn" style="border-radius:999px;padding:7px 14px;font-size:13px;background:#ffedd5;color:#9a3412;border:2.5px solid var(--border);box-shadow:0 2px 0 var(--border);font-weight:800;margin-left:auto;">🔒 부모 모드</button>
         <button type="button" id="fullscreenBtn" style="border-radius:999px;padding:7px 12px;font-size:13px;background:#e0f2fe;color:#0369a1;border:2.5px solid var(--border);box-shadow:0 2px 0 var(--border);font-weight:800;">⛶ 전체화면</button>
@@ -1735,6 +2000,52 @@
           </div>
           <div id="tidyEvoPreview" class="morning-split" style="width:100%;margin-top:10px;text-align:left;"></div>
         </div>
+      </div>
+    </section>
+
+    <!-- 탭 6: 주간 성과 (아침 미션 + 오늘 할 일 일별/주간 달성률 & 주간 포인트 선물) -->
+    <section id="view-weekly" class="col-stack hidden">
+      <div class="retro-card">
+        <div class="card-head" style="flex-wrap:wrap;">
+          <h2 class="card-title">📊 주간 성과</h2>
+          <span class="pill-stat" id="wkWeekBadge" style="background:#ccfbf1;color:#115e59;">이번 주</span>
+        </div>
+        <div class="wk-nav">
+          <button type="button" id="wkPrevBtn" aria-label="지난주">◀ 지난주</button>
+          <div class="wk-nav-range" id="wkRangeLabel">—</div>
+          <button type="button" id="wkThisBtn" class="wk-this-btn">이번 주</button>
+          <button type="button" id="wkNextBtn" aria-label="다음주">다음주 ▶</button>
+        </div>
+        <div class="wk-summary-grid" id="wkSummary"></div>
+        <div class="wk-summary-note" id="wkSummaryNote"></div>
+      </div>
+
+      <div class="retro-card">
+        <div class="wk-chart-head">
+          <h2 class="card-title">📅 요일별 달성률</h2>
+          <div class="wk-filter-chips">
+            <button type="button" class="wk-filter-chip" data-wk-filter="all">전체 통합</button>
+            <button type="button" class="wk-filter-chip" data-wk-filter="morning">🌅 아침 미션</button>
+            <button type="button" class="wk-filter-chip" data-wk-filter="todo">📝 오늘 할 일</button>
+          </div>
+        </div>
+        <div class="wk-legend">
+          <span><i style="background:#2563eb;"></i>현우</span>
+          <span><i style="background:#db2777;"></i>해리</span>
+          <span style="color:var(--muted);font-weight:700;">요일을 누르면 그날 완료/미완료 항목이 펼쳐져요</span>
+        </div>
+        <div class="wk-day-list" id="wkChart"></div>
+        <div id="wkDetail"></div>
+        <div class="wk-summary-note" id="wkChartNote">※ 과거 날짜는 그날 저장된 할 일 목록 기준이고, 저장된 적이 없는 날은 지금 설정된 요일별 목록으로 추정했어요.</div>
+      </div>
+
+      <div class="retro-card" id="wkGiftCard">
+        <div class="card-head" style="flex-wrap:wrap;">
+          <h2 class="card-title">🎁 주간 포인트 선물</h2>
+          <span class="pill-stat" id="wkGiftBadge">🔒 부모 모드 전용</span>
+        </div>
+        <div class="wk-summary-note">이 주(월~일) 달성률을 보고 아이에게 선물할 포인트를 정해 주세요. 부모 모드에서만 지급할 수 있고, 한 주에 아이별 1번 지급돼요.</div>
+        <div class="wk-gift-grid" id="wkGiftBody"></div>
       </div>
     </section>
 
@@ -2540,16 +2851,19 @@
       // ===== 4. 탭 전환 =====
       let dexOwner = 'hyunwoo';
       function switchTab(tab) {
+        // 📊 주간 성과는 부모 모드 전용: 잠겨 있으면 열지 않고 대시보드로 복귀
+        if (tab === 'weekly' && !isParentMode()) tab = 'dashboard';
         currentTab = tab;
         sessionStorage.setItem('fd_tab', tab);
         const activeNav = tab === 'pokemon' ? dexOwner : tab;
         document.querySelectorAll('.tab-pill').forEach(btn => {
           btn.classList.toggle('active', btn.dataset.tab === activeNav);
         });
-        ['dashboard', 'kids', 'hyunwoo', 'haeri', 'pokemon', 'tidy'].forEach(t => {
+        ['dashboard', 'kids', 'hyunwoo', 'haeri', 'pokemon', 'tidy', 'weekly'].forEach(t => {
           const el = document.getElementById('view-' + t);
           if (el) el.classList.toggle('hidden', t !== tab);
         });
+        if (tab === 'weekly') renderWeeklyStats();
       }
 
       function openKidDex(kid) {
@@ -2567,7 +2881,7 @@
       document.querySelectorAll('.tab-pill').forEach(btn => {
         onTap(btn, () => switchTab(btn.dataset.tab));
       });
-      if (!['dashboard', 'kids', 'hyunwoo', 'haeri', 'tidy'].includes(currentTab)) currentTab = 'dashboard';
+      if (!['dashboard', 'kids', 'hyunwoo', 'haeri', 'tidy', 'weekly'].includes(currentTab)) currentTab = 'dashboard';
       switchTab(currentTab);
 
       // ===== 5. 날씨 렌더링 =====
@@ -5322,6 +5636,7 @@
           renderPokemonUI();
           renderKidsCards();
           renderMorning();
+          renderWeeklyStats();
         }
 
         if (Date.now() - lastTipSwitch >= 12000) {
@@ -5356,13 +5671,21 @@
           selectedStudyDate.hyunwoo = null;
           selectedStudyDate.haeri = null;
           selectedMorningDate = null;
+          // 주간 성과 화면을 보고 있는 상태에서 잠그면 즉시 대시보드로 빠져나감
+          if (currentTab === 'weekly') {
+            weeklySelectedDate = null;
+            switchTab('dashboard');
+          }
         }
+        weeklyGrantArmed = null;
+        weeklyCancelArmed = null;
         renderStudyGrid();
         renderMorning();
         renderKidsCards();
         renderCalendar();
         renderDdays();
         renderMemos();
+        renderWeeklyStats();
       }
 
       const pinModal = document.getElementById('parentPinModal');
@@ -5443,10 +5766,551 @@
         updateParentModeUI();
       });
 
+      // ===== 14-2. 주간 성과 (아침 미션 + 오늘 할 일) & 주간 포인트 선물 =====
+      var weeklyWeekOffset = 0;
+      var weeklySelectedDate = null;
+      var weeklyFilter = 'all';
+      var weeklyGiftSel = null;
+      var weeklyGrantArmed = null;
+      var weeklyCancelArmed = null;
+      var weeklyGiftErr = {};
+
+      function wkKids() {
+        return [
+          { key: 'hyunwoo', ko: '현우', icon: '👦', color: '#2563eb' },
+          { key: 'haeri', ko: '해리', icon: '👧', color: '#db2777' }
+        ];
+      }
+      function wkEsc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+      function wkParseYMD(s) {
+        const p = String(s || '').split('-').map(Number);
+        return new Date(p[0] || 1970, (p[1] || 1) - 1, p[2] || 1);
+      }
+      function wkAddDays(ymd, n) {
+        const d = wkParseYMD(ymd);
+        d.setDate(d.getDate() + n);
+        return formatYMD(d);
+      }
+      function wkToday() { return getLogicalDate(new Date()); }
+      function wkWeekStart(offset) {
+        const t = new Date();
+        const m = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+        const dow = m.getDay();
+        m.setDate(m.getDate() + (dow === 0 ? -6 : 1 - dow) + (Number(offset) || 0) * 7);
+        return formatYMD(m);
+      }
+      function wkDowName(dow) { return ['일', '월', '화', '수', '목', '금', '토'][dow] || ''; }
+      function wkShortDate(ymd) {
+        const d = wkParseYMD(ymd);
+        return `${d.getMonth() + 1}/${d.getDate()}`;
+      }
+      function wkWeekLabel(weekStart) {
+        const a = wkParseYMD(weekStart);
+        const b = wkParseYMD(wkAddDays(weekStart, 6));
+        return `${a.getMonth() + 1}/${a.getDate()}~${b.getMonth() + 1}/${b.getDate()}`;
+      }
+      function wkPct(done, total) {
+        return total > 0 ? Math.round((done / total) * 100) : null;
+      }
+
+      // 과거 날짜의 분모(그날 해야 할 할 일 목록)를 한 번만 고정 저장 (이번 주의 지난 날만)
+      function wkEnsureDaySnapshot(dateStr, kid) {
+        const key = `fd_weekbase_${dateStr}_${kid}`;
+        if (lsGet(key, null) !== null) return;
+        const dow = wkParseYMD(dateStr).getDay();
+        const todo = getStudyList(kid)
+          .filter(it => !Array.isArray(it.days) || !it.days.length || it.days.includes(dow))
+          .map(it => ({ id: it.id, text: it.text, icon: it.icon || '📝' }));
+        lsSet(key, JSON.stringify({ todo: todo, at: Date.now() }));
+      }
+
+      function wkDayStats(dateStr, kid) {
+        const dow = wkParseYMD(dateStr).getDay();
+        const snap = lsGetJSON(`fd_weekbase_${dateStr}_${kid}`, null);
+        let todoItems;
+        if (snap && Array.isArray(snap.todo)) {
+          todoItems = snap.todo;
+        } else {
+          todoItems = getStudyList(kid)
+            .filter(it => !Array.isArray(it.days) || !it.days.length || it.days.includes(dow))
+            .map(it => ({ id: it.id, text: it.text, icon: it.icon || '📝' }));
+        }
+        const morning = MORNING_MISSIONS.map(m => ({
+          id: m.id,
+          text: m.label,
+          icon: m.icon,
+          done: lsGet(`fd_morning_${dateStr}_${kid}_${m.id}`, '0') === '1'
+        }));
+        const todo = todoItems.map(it => ({
+          id: it.id,
+          text: it.text,
+          icon: it.icon || '📝',
+          done: lsGet(`fd2_done_${dateStr}_${kid}_${it.id}`, '0') === '1'
+        }));
+        const mDone = morning.filter(x => x.done).length;
+        const tDone = todo.filter(x => x.done).length;
+        return {
+          date: dateStr, kid: kid, dow: dow, morning: morning, todo: todo,
+          mDone: mDone, tDone: tDone,
+          mTotal: morning.length, tTotal: todo.length,
+          allDone: mDone + tDone, allTotal: morning.length + todo.length
+        };
+      }
+      function wkFilterCounts(st, filter) {
+        if (filter === 'morning') return { done: st.mDone, total: st.mTotal };
+        if (filter === 'todo') return { done: st.tDone, total: st.tTotal };
+        return { done: st.allDone, total: st.allTotal };
+      }
+      function wkWeekSums(weekStart, todayStr) {
+        const dates = [];
+        for (let i = 0; i < 7; i++) dates.push(wkAddDays(weekStart, i));
+        const sums = {};
+        wkKids().forEach(k => {
+          const sum = { mDone: 0, mTotal: 0, tDone: 0, tTotal: 0, allDone: 0, allTotal: 0, days: 0 };
+          dates.forEach(d => {
+            if (d > todayStr) return;
+            const st = wkDayStats(d, k.key);
+            sum.mDone += st.mDone; sum.mTotal += st.mTotal;
+            sum.tDone += st.tDone; sum.tTotal += st.tTotal;
+            sum.allDone += st.allDone; sum.allTotal += st.allTotal;
+            sum.days += 1;
+          });
+          sums[k.key] = sum;
+        });
+        return sums;
+      }
+
+      function wkBonusKey(kid, weekStart) { return `fd_week_bonus_${kid}_${weekStart}`; }
+      function wkGetBonus(kid, weekStart) {
+        const b = lsGetJSON(wkBonusKey(kid, weekStart), null);
+        if (!b || typeof b !== 'object') return null;
+        const pts = Number(b.pts);
+        if (!Number.isFinite(pts) || pts <= 0) return null;
+        return { pts: Math.round(pts * 10) / 10, ts: Number(b.ts) || 0, pct: b.pct };
+      }
+      function wkFmtTs(ts) {
+        if (!ts) return '';
+        const d = new Date(ts);
+        return `${d.getMonth() + 1}/${d.getDate()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+      }
+      function wkOpenPinModal() {
+        const modal = document.getElementById('parentPinModal');
+        if (!modal) return;
+        const err = document.getElementById('pinErrMsg');
+        if (err) err.style.display = 'none';
+        const pin = document.getElementById('parentPinInput');
+        if (pin) pin.value = '';
+        const np = document.getElementById('newPinInput');
+        if (np) np.value = '';
+        modal.classList.add('show');
+      }
+      function wkGrantBonus(kid, weekStart, pts) {
+        if (!isParentMode()) return false;
+        if (wkGetBonus(kid, weekStart)) return false;
+        const kidKo = kid === 'hyunwoo' ? '현우' : '해리';
+        const sums = wkWeekSums(weekStart, wkToday());
+        const sum = sums[kid] || { allDone: 0, allTotal: 0 };
+        const pct = wkPct(sum.allDone, sum.allTotal);
+        const bonus = { pts: pts, ts: Date.now(), pct: pct };
+        lsSet(wkBonusKey(kid, weekStart), JSON.stringify(bonus));
+        addKidPkmnPoints(kid, pts);
+        const pctTxt = pct === null ? '' : ` ${pct}% 달성`;
+        logKidActivity(kid, '주간보상', `${wkWeekLabel(weekStart)} 주간${pctTxt} 선물 +${pts}점`);
+        speakPraise(`${kidKo}, 이번 주 ${pts}점 선물 받았어!`);
+        return true;
+      }
+      function wkCancelBonus(kid, weekStart) {
+        if (!isParentMode()) return false;
+        const bonus = wkGetBonus(kid, weekStart);
+        if (!bonus) return false;
+        addKidPkmnPoints(kid, -bonus.pts);
+        logKidActivity(kid, '주간보상', `${wkWeekLabel(weekStart)} 주간 선물 취소 -${bonus.pts}점`);
+        lsRemove(wkBonusKey(kid, weekStart));
+        return true;
+      }
+
+      function wkSummaryCardHtml(k, sum) {
+        const mPct = wkPct(sum.mDone, sum.mTotal);
+        const tPct = wkPct(sum.tDone, sum.tTotal);
+        const aPct = wkPct(sum.allDone, sum.allTotal);
+        const pts = getKidPkmnPoints(k.key);
+        const metric = (label, pct, done, total) => `
+          <div class="wk-metric">
+            <div class="wk-metric-head">
+              <span>${label}</span>
+              <span><b>${pct === null ? '–' : pct + '%'}</b> <small>${total > 0 ? done + '/' + total : '기록 없음'}</small></span>
+            </div>
+            <div class="wk-track"><div class="wk-fill" style="width:${pct === null ? 0 : pct}%;background:${k.color};opacity:0.8;"></div></div>
+          </div>`;
+        return `
+          <div class="wk-kid-card ${k.key}">
+            <div class="wk-kid-top">
+              <span class="wk-kid-name" style="color:${k.color};">${k.icon} ${k.ko}</span>
+              <span class="wk-points-pill">🎁 ${pts}점</span>
+            </div>
+            <div class="wk-total-row">
+              <div class="wk-total-num" style="color:${k.color};">${aPct === null ? '–' : aPct + '%'}</div>
+              <div class="wk-total-side">
+                <div class="wk-total-label">통합 달성률</div>
+                <div class="wk-total-frac">${sum.allTotal > 0 ? sum.allDone + '/' + sum.allTotal + ' 완료' : '아직 기록 없음'}</div>
+              </div>
+            </div>
+            <div class="wk-track wk-total-track"><div class="wk-fill" style="width:${aPct === null ? 0 : aPct}%;background:${k.color};"></div></div>
+            ${metric('🌅 아침 미션', mPct, sum.mDone, sum.mTotal)}
+            ${metric('📝 오늘 할 일', tPct, sum.tDone, sum.tTotal)}
+          </div>`;
+      }
+
+      function wkChartHtml(dates, todayStr) {
+        return dates.map(d => {
+          const dt = wkParseYMD(d);
+          const dow = dt.getDay();
+          const isFuture = d > todayStr;
+          const isToday = d === todayStr;
+          const isSel = weeklySelectedDate === d && !isFuture;
+          const lines = wkKids().map(k => {
+            if (isFuture) {
+              return `
+                <div class="wk-bar-line">
+                  <span class="wk-kid-tag" style="color:${k.color};">${k.ko}</span>
+                  <div class="wk-track"><div class="wk-fill" style="width:0%;background:${k.color};"></div></div>
+                  <div class="wk-bar-val"><span>예정</span></div>
+                </div>`;
+            }
+            const st = wkDayStats(d, k.key);
+            const f = wkFilterCounts(st, weeklyFilter);
+            const pct = wkPct(f.done, f.total);
+            return `
+              <div class="wk-bar-line">
+                <span class="wk-kid-tag" style="color:${k.color};">${k.ko}</span>
+                <div class="wk-track"><div class="wk-fill" style="width:${pct === null ? 0 : pct}%;background:${k.color};"></div></div>
+                <div class="wk-bar-val"><b style="color:${k.color};">${pct === null ? '–' : pct + '%'}</b><span>${f.total === 0 ? '없음' : f.done + '/' + f.total}</span></div>
+              </div>`;
+          }).join('');
+          const dayLabel = `
+            <div class="wk-day-label">
+              <span class="wk-dow ${dow === 0 ? 'sun' : dow === 6 ? 'sat' : ''}">${wkDowName(dow)}</span>
+              <span class="wk-date">${dt.getMonth() + 1}/${dt.getDate()}</span>
+              ${isToday ? '<span class="wk-today-chip">오늘</span>' : ''}
+            </div>`;
+          if (isFuture) {
+            return `<div class="wk-day-row future" aria-disabled="true">${dayLabel}<div class="wk-day-bars">${lines}</div></div>`;
+          }
+          return `<div class="wk-day-row ${isToday ? 'today' : ''} ${isSel ? 'selected' : ''}" role="button" tabindex="0" aria-pressed="${isSel ? 'true' : 'false'}" data-wk-day="${d}">${dayLabel}<div class="wk-day-bars">${lines}</div></div>`;
+        }).join('');
+      }
+
+      function wkDetailHtml(dateStr) {
+        const dt = wkParseYMD(dateStr);
+        const dow = dt.getDay();
+        const boxHtml = wkKids().map(k => {
+          const st = wkDayStats(dateStr, k.key);
+          const pct = wkPct(st.allDone, st.allTotal);
+          const itemRow = x => `
+            <div class="wk-item ${x.done ? 'done' : ''}">
+              <span class="wk-item-mark">${x.done ? '✓' : '○'}</span>
+              <span>${x.icon || '📝'}</span>
+              <span class="wk-item-text">${wkEsc(x.text)}</span>
+            </div>`;
+          return `
+            <div class="morning-kid-box ${k.key}">
+              <div class="morning-kid-head">
+                <span style="color:${k.color};">${k.icon} ${k.ko}</span>
+                <span class="pill-stat">${pct === null ? '기록 없음' : pct + '%'}</span>
+              </div>
+              <div class="wk-sec-title">🌅 아침 미션 ${st.mDone}/${st.mTotal}</div>
+              <div class="wk-items">${st.morning.map(itemRow).join('')}</div>
+              <div class="wk-sec-title" style="margin-top:8px;">📝 오늘 할 일 ${st.tDone}/${st.tTotal}</div>
+              <div class="wk-items">${st.todo.length ? st.todo.map(itemRow).join('') : '<div class="wk-items-empty">이 요일에는 할 일이 없어요.</div>'}</div>
+            </div>`;
+        }).join('');
+        return `
+          <div class="wk-detail-box">
+            <div class="wk-detail-head">
+              <span class="wk-detail-title">${dt.getMonth() + 1}/${dt.getDate()} (${wkDowName(dow)}) 상세</span>
+              <button type="button" class="wk-detail-close" id="wkDetailCloseBtn">닫기 ✕</button>
+            </div>
+            <div class="morning-split">${boxHtml}</div>
+          </div>`;
+      }
+
+      function wkGiftCardHtml(k, weekStart, sums, isFutureWeek) {
+        const kid = k.key;
+        const bonus = wkGetBonus(kid, weekStart);
+        const parent = isParentMode();
+        const pts = getKidPkmnPoints(kid);
+        const sum = sums[kid] || { allDone: 0, allTotal: 0 };
+        const pct = wkPct(sum.allDone, sum.allTotal);
+        const head = `
+          <div class="wk-gift-head">
+            <span class="wk-gift-title" style="color:${k.color};">${k.icon} ${k.ko} 주간 선물</span>
+            <span class="wk-points-pill">보유 🎁 ${pts}점</span>
+          </div>`;
+        if (isFutureWeek) {
+          return `<div class="wk-gift-card ${kid}">${head}<div class="wk-gift-meta">아직 시작하지 않은 주예요. 그 주가 시작되면 선물할 수 있어요.</div></div>`;
+        }
+        const pctLine = `<div class="wk-gift-meta">이 주 통합 달성률 <b style="color:${k.color};">${pct === null ? '–' : pct + '%'}</b> (${sum.allTotal > 0 ? sum.allDone + '/' + sum.allTotal : '기록 없음'})</div>`;
+        if (bonus) {
+          const armed = weeklyCancelArmed === kid;
+          const cancelHtml = parent ? `
+            <button type="button" class="wk-gift-btn cancel ${armed ? 'armed' : ''}" data-wk-cancel="${kid}">${armed ? '정말 취소? (다시 탭)' : '지급 취소·재조정'}</button>
+            ${armed ? `<div class="wk-gift-err" style="color:#9a3412;">취소하면 선물한 ${bonus.pts}점을 보유 포인트에서 빼요. 이미 쓴 포인트가 있으면 0점까지만 차감돼요.</div>` : ''}
+          ` : '';
+          return `
+            <div class="wk-gift-card ${kid}">
+              ${head}
+              ${pctLine}
+              <div class="wk-gift-done">✅ 지급 완료 · ${bonus.pts}점 · ${wkFmtTs(bonus.ts)}</div>
+              ${cancelHtml}
+            </div>`;
+        }
+        if (!parent) {
+          return `
+            <div class="wk-gift-card ${kid}">
+              ${head}
+              ${pctLine}
+              <div class="wk-gift-locked">
+                <span>🔒 부모 모드에서만 선물할 수 있어요.</span>
+                <button type="button" class="wk-gift-btn cancel" data-wk-unlock="1" style="background:#ffedd5;color:#9a3412;">🔒 부모 모드 잠금 해제</button>
+              </div>
+            </div>`;
+        }
+        const selRaw = weeklyGiftSel && weeklyGiftSel[kid] != null ? String(weeklyGiftSel[kid]) : '1';
+        const selNum = parseFloat(selRaw);
+        const selOk = Number.isFinite(selNum) && selNum > 0;
+        const presets = [0.5, 1, 2, 3, 5];
+        const chips = presets.map(p => `<button type="button" class="wk-gift-chip ${selNum === p ? 'on' : ''}" data-wk-preset="${p}" data-wk-kid="${kid}">${p}점</button>`).join('');
+        const armed = weeklyGrantArmed && weeklyGrantArmed.kid === kid ? weeklyGrantArmed : null;
+        const btnLabel = armed ? `${k.ko}에게 ${armed.pts}점 선물할까요? (다시 탭)` : `🎁 ${k.ko}에게 ${selOk ? selNum : '…'}점 선물하기`;
+        const err = weeklyGiftErr && weeklyGiftErr[kid] ? `<div class="wk-gift-err">${wkEsc(weeklyGiftErr[kid])}</div>` : '';
+        return `
+          <div class="wk-gift-card ${kid}">
+            ${head}
+            ${pctLine}
+            <div class="wk-gift-chips">
+              ${chips}
+              <span class="wk-gift-input-row"><input type="number" class="wk-gift-input" inputmode="decimal" min="0.5" max="99" step="0.5" value="${wkEsc(selRaw)}" data-wk-input="${kid}" aria-label="${k.ko} 선물 점수 직접 입력" />점</span>
+            </div>
+            ${err}
+            <button type="button" class="wk-gift-btn ${armed ? 'armed' : ''}" data-wk-grant="${kid}">${btnLabel}</button>
+            <div class="wk-gift-err" style="color:var(--muted);font-weight:700;">한 주에 1번만 지급돼요. 버튼을 두 번 눌러 확인 후 지급됩니다.</div>
+          </div>`;
+      }
+
+      function renderWeeklyStats() {
+        const host = document.getElementById('wkSummary');
+        if (!host) return;
+        weeklyWeekOffset = Number(weeklyWeekOffset) || 0;
+        if (!weeklyFilter) weeklyFilter = 'all';
+        if (!weeklyGiftSel || typeof weeklyGiftSel !== 'object') weeklyGiftSel = { hyunwoo: '1', haeri: '1' };
+        if (!weeklyGiftErr || typeof weeklyGiftErr !== 'object') weeklyGiftErr = {};
+        const todayStr = wkToday();
+        const curWeekStart = wkWeekStart(0);
+        const weekStart = wkWeekStart(weeklyWeekOffset);
+        const dates = [];
+        for (let i = 0; i < 7; i++) dates.push(wkAddDays(weekStart, i));
+        const weekEnd = dates[6];
+
+        // 이번 주의 지난 날은 그날의 할 일 목록(분모)을 한 번만 고정 저장 (주간 성과 화면을 열었을 때만)
+        const viewEl = document.getElementById('view-weekly');
+        const weeklyVisible = !!(viewEl && !viewEl.classList.contains('hidden'));
+        if (weeklyVisible && weekStart === curWeekStart) {
+          dates.forEach(d => {
+            if (d < todayStr) {
+              wkEnsureDaySnapshot(d, 'hyunwoo');
+              wkEnsureDaySnapshot(d, 'haeri');
+            }
+          });
+        }
+
+        const s = wkParseYMD(weekStart);
+        const e = wkParseYMD(weekEnd);
+        document.getElementById('wkRangeLabel').textContent = `${s.getMonth() + 1}/${s.getDate()}(${wkDowName(s.getDay())}) ~ ${e.getMonth() + 1}/${e.getDate()}(${wkDowName(e.getDay())})`;
+        const rel = weeklyWeekOffset === 0 ? '이번 주' : (weeklyWeekOffset === -1 ? '지난주' : (weeklyWeekOffset === 1 ? '다음주' : (weeklyWeekOffset < 0 ? `${Math.abs(weeklyWeekOffset)}주 전` : `${weeklyWeekOffset}주 후`)));
+        document.getElementById('wkWeekBadge').textContent = rel;
+        const thisBtn = document.getElementById('wkThisBtn');
+        if (thisBtn) thisBtn.style.visibility = weeklyWeekOffset === 0 ? 'hidden' : 'visible';
+
+        const sums = wkWeekSums(weekStart, todayStr);
+        host.innerHTML = wkKids().map(k => wkSummaryCardHtml(k, sums[k.key])).join('');
+
+        const noteEl = document.getElementById('wkSummaryNote');
+        if (noteEl) {
+          if (weekStart > curWeekStart) {
+            noteEl.textContent = '아직 시작하지 않은 주예요. 그 주가 되면 기록이 여기에 쌓여요.';
+          } else if (weekStart === curWeekStart) {
+            const elapsed = dates.filter(d => d <= todayStr).length;
+            const futureList = dates.filter(d => d > todayStr).map(d => wkShortDate(d)).join(', ');
+            const td = wkParseYMD(todayStr);
+            noteEl.textContent = `오늘(${td.getMonth() + 1}/${td.getDate()})까지 ${elapsed}일 기록 반영 · 아직 오지 않은 날(${futureList || '없음'})은 달성률 계산에서 제외했어요.`;
+          } else {
+            noteEl.textContent = '이 주 7일 기록 반영 · 주간 평균 달성률이에요.';
+          }
+        }
+
+        document.querySelectorAll('[data-wk-filter]').forEach(btn => {
+          btn.classList.toggle('on', btn.dataset.wkFilter === weeklyFilter);
+        });
+
+        if (weeklySelectedDate && !dates.includes(weeklySelectedDate)) weeklySelectedDate = null;
+        const chartEl = document.getElementById('wkChart');
+        chartEl.innerHTML = wkChartHtml(dates, todayStr);
+        chartEl.querySelectorAll('[data-wk-day]').forEach(row => {
+          onTap(row, () => {
+            const d = row.dataset.wkDay;
+            weeklySelectedDate = weeklySelectedDate === d ? null : d;
+            weeklyGrantArmed = null;
+            renderWeeklyStats();
+          });
+        });
+
+        const detailEl = document.getElementById('wkDetail');
+        if (weeklySelectedDate) {
+          detailEl.innerHTML = wkDetailHtml(weeklySelectedDate);
+          onTap(document.getElementById('wkDetailCloseBtn'), () => {
+            weeklySelectedDate = null;
+            renderWeeklyStats();
+          });
+        } else {
+          detailEl.innerHTML = '';
+        }
+
+        const giftBody = document.getElementById('wkGiftBody');
+        const isFutureWeek = weekStart > curWeekStart;
+        giftBody.innerHTML = wkKids().map(k => wkGiftCardHtml(k, weekStart, sums, isFutureWeek)).join('');
+        const giftBadge = document.getElementById('wkGiftBadge');
+        if (giftBadge) {
+          const pOn = isParentMode();
+          giftBadge.textContent = pOn ? '🔓 부모 모드' : '🔒 부모 모드 전용';
+          giftBadge.style.background = pOn ? '#bbf7d0' : '#ffedd5';
+          giftBadge.style.color = pOn ? '#166534' : '#9a3412';
+        }
+
+        giftBody.querySelectorAll('[data-wk-unlock]').forEach(btn => {
+          onTap(btn, () => wkOpenPinModal());
+        });
+
+        giftBody.querySelectorAll('[data-wk-preset]').forEach(btn => {
+          onTap(btn, () => {
+            const kid = btn.dataset.wkKid;
+            weeklyGiftSel[kid] = String(btn.dataset.wkPreset);
+            weeklyGiftErr[kid] = '';
+            if (weeklyGrantArmed && weeklyGrantArmed.kid === kid) weeklyGrantArmed = null;
+            renderWeeklyStats();
+          });
+        });
+
+        giftBody.querySelectorAll('[data-wk-input]').forEach(inp => {
+          inp.addEventListener('input', () => {
+            const kid = inp.dataset.wkInput;
+            weeklyGiftSel[kid] = inp.value;
+            weeklyGiftErr[kid] = '';
+            const card = inp.closest('.wk-gift-card');
+            if (!card) return;
+            const v = parseFloat(inp.value);
+            card.querySelectorAll('[data-wk-preset]').forEach(ch => ch.classList.toggle('on', Number(ch.dataset.wkPreset) === v));
+            const gbtn = card.querySelector('[data-wk-grant]');
+            if (gbtn) {
+              if (weeklyGrantArmed && weeklyGrantArmed.kid === kid) weeklyGrantArmed = null;
+              gbtn.classList.remove('armed');
+              const ko = kid === 'hyunwoo' ? '현우' : '해리';
+              gbtn.textContent = `🎁 ${ko}에게 ${Number.isFinite(v) && v > 0 ? Math.round(v * 2) / 2 : '…'}점 선물하기`;
+            }
+          });
+        });
+
+        giftBody.querySelectorAll('[data-wk-grant]').forEach(btn => {
+          onTap(btn, () => {
+            if (!isParentMode()) return;
+            const kid = btn.dataset.wkGrant;
+            const raw = weeklyGiftSel && weeklyGiftSel[kid] != null ? String(weeklyGiftSel[kid]) : '';
+            const v = parseFloat(raw);
+            if (!Number.isFinite(v) || v <= 0 || v > 99) {
+              weeklyGiftErr[kid] = '0.5점 단위로 0.5 ~ 99점 사이에서 입력해 주세요.';
+              renderWeeklyStats();
+              return;
+            }
+            const pts = Math.round(v * 2) / 2;
+            if (!weeklyGrantArmed || weeklyGrantArmed.kid !== kid || weeklyGrantArmed.pts !== pts) {
+              weeklyGrantArmed = { kid: kid, pts: pts };
+              weeklyGiftErr[kid] = '';
+              renderWeeklyStats();
+              setTimeout(() => {
+                if (weeklyGrantArmed && weeklyGrantArmed.kid === kid && weeklyGrantArmed.pts === pts) {
+                  weeklyGrantArmed = null;
+                  renderWeeklyStats();
+                }
+              }, 4000);
+              return;
+            }
+            weeklyGrantArmed = null;
+            if (wkGrantBonus(kid, weekStart, pts)) {
+              renderPokemonUI();
+              renderKidsCards();
+            }
+            renderWeeklyStats();
+          });
+        });
+
+        giftBody.querySelectorAll('[data-wk-cancel]').forEach(btn => {
+          onTap(btn, () => {
+            if (!isParentMode()) return;
+            const kid = btn.dataset.wkCancel;
+            if (weeklyCancelArmed !== kid) {
+              weeklyCancelArmed = kid;
+              renderWeeklyStats();
+              setTimeout(() => {
+                if (weeklyCancelArmed === kid) {
+                  weeklyCancelArmed = null;
+                  renderWeeklyStats();
+                }
+              }, 4000);
+              return;
+            }
+            weeklyCancelArmed = null;
+            if (wkCancelBonus(kid, weekStart)) {
+              renderPokemonUI();
+              renderKidsCards();
+            }
+            renderWeeklyStats();
+          });
+        });
+      }
+
+      onTap(document.getElementById('wkPrevBtn'), () => {
+        weeklyWeekOffset = (Number(weeklyWeekOffset) || 0) - 1;
+        weeklySelectedDate = null;
+        weeklyGrantArmed = null;
+        weeklyCancelArmed = null;
+        renderWeeklyStats();
+      });
+      onTap(document.getElementById('wkNextBtn'), () => {
+        weeklyWeekOffset = (Number(weeklyWeekOffset) || 0) + 1;
+        weeklySelectedDate = null;
+        weeklyGrantArmed = null;
+        weeklyCancelArmed = null;
+        renderWeeklyStats();
+      });
+      onTap(document.getElementById('wkThisBtn'), () => {
+        weeklyWeekOffset = 0;
+        weeklySelectedDate = null;
+        weeklyGrantArmed = null;
+        weeklyCancelArmed = null;
+        renderWeeklyStats();
+      });
+      document.querySelectorAll('[data-wk-filter]').forEach(btn => {
+        onTap(btn, () => {
+          weeklyFilter = btn.dataset.wkFilter || 'all';
+          renderWeeklyStats();
+        });
+      });
+
       // 초기화
       function renderAll() {
         [renderCalendar, renderDdays, renderMemos, renderPokemonUI, renderStudyGrid,
-         renderKidsCards, renderMorning, renderNews, renderTidy, updateParentModeUI].forEach(fn => {
+         renderKidsCards, renderMorning, renderNews, renderTidy, renderWeeklyStats, updateParentModeUI].forEach(fn => {
           try { fn(); } catch (e) {}
         });
       }
