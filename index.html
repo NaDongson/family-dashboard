@@ -1647,6 +1647,69 @@
     .wk-gift-btn.cancel { background: #fee2e2; color: #b91c1c; width: auto; padding: 8px 10px; font-size: 12px; min-height: 40px; }
     .wk-gift-err { font-size: 11.5px; font-weight: 800; color: var(--red); }
 
+    /* ===== 🎉 경험치 배수 이벤트 ===== */
+    .exp-event-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 3px solid #b45309;
+      background: linear-gradient(135deg, #fef08a 0%, #fdba74 100%);
+      color: #7c2d12;
+      font-size: 17px;
+      font-weight: 900;
+      box-shadow: 0 4px 0 #b45309;
+      line-height: 1.35;
+    }
+    .exp-event-banner .exp-event-banner-sub {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: #9a3412;
+      margin-top: 2px;
+    }
+    .exp-event-banner .exp-event-spark {
+      display: inline-block;
+      font-size: 20px;
+      animation: expEventPulse 1.1s ease-in-out infinite;
+    }
+    @keyframes expEventPulse {
+      0%, 100% { transform: scale(1) rotate(-6deg); }
+      50% { transform: scale(1.18) rotate(6deg); }
+    }
+    .exp-event-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 36px;
+      font-size: 13px;
+      font-weight: 800;
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .exp-event-check input { width: 16px; height: 16px; accent-color: #ea580c; }
+    .exp-event-active-box {
+      background: #fff7ed;
+      border: 2px solid #fb923c;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #9a3412;
+      line-height: 1.5;
+    }
+    @media (max-width: 767px) {
+      .exp-event-banner { font-size: 15px; padding: 10px 12px; }
+      .exp-event-banner .exp-event-spark { font-size: 17px; }
+    }
+
     @media (max-width: 767px) {
       .wk-kid-card { padding: 9px 9px; gap: 7px; }
       .wk-kid-name { font-size: 13.5px; }
@@ -1712,6 +1775,18 @@
         </div>
       </div>
     </header>
+
+    <!-- 🎉 경험치 배수 이벤트 배너 (이벤트 진행 중이면 누구나 보임) -->
+    <div id="expEventBanner" class="exp-event-banner hidden" role="status" aria-live="polite"></div>
+
+    <!-- 🎉 경험치 배수 이벤트 (부모 모드 전용) -->
+    <section id="expEventParentCard" class="retro-card parent-only hidden">
+      <div class="card-head">
+        <h2 class="card-title">🎉 경험치 이벤트 (부모 모드)</h2>
+        <span class="pill-stat" id="expEventStatePill">꺼짐</span>
+      </div>
+      <div id="expEventParentBody"></div>
+    </section>
 
     <!-- 탭 1: 대시보드 (폰 1열 / 태블릿 768px+ 2열) -->
     <main id="view-dashboard" class="board-grid">
@@ -1856,7 +1931,7 @@
               <div style="display:flex;align-items:center;gap:4px;">
                 <button type="button" id="hwAddExpBtn" class="parent-only hidden" style="padding:2px 8px;font-size:11px;background:#dcfce7;color:#166534;">➕ EXP +1</button>
                 <button type="button" id="hwSubExpBtn" class="parent-only hidden" style="padding:2px 8px;font-size:11px;background:#fee2e2;color:#b91c1c;">➖ EXP -1</button>
-                <span id="hwExpText">0 / 8 EXP</span>
+                <span id="hwExpText">0 / 16 EXP</span>
               </div>
             </div>
             <div class="xp-track">
@@ -1911,7 +1986,7 @@
               <div style="display:flex;align-items:center;gap:4px;">
                 <button type="button" id="hrAddExpBtn" class="parent-only hidden" style="padding:2px 8px;font-size:11px;background:#dcfce7;color:#166534;">➕ EXP +1</button>
                 <button type="button" id="hrSubExpBtn" class="parent-only hidden" style="padding:2px 8px;font-size:11px;background:#fee2e2;color:#b91c1c;">➖ EXP -1</button>
-                <span id="hrExpText">0 / 8 EXP</span>
+                <span id="hrExpText">0 / 16 EXP</span>
               </div>
             </div>
             <div class="xp-track">
@@ -1941,7 +2016,7 @@
         <div class="card-head">
           <h2 class="card-title">⚡ 현우의 포켓몬 도감</h2>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-            <span class="pill-stat" id="dexStatHyunwoo">0/42마리</span>
+            <span class="pill-stat" id="dexStatHyunwoo">0/60마리</span>
             <span class="pill-stat" id="dexPtsHyunwoo" style="background:#fef3c7;color:#b45309;">🎁 0점</span>
             <button type="button" id="hwGachaBtn" class="parent-only hidden" style="padding:5px 10px;font-size:12px;background:#fef08a;color:#854d0e;">🔮 가챠</button>
             <button type="button" id="hwRewardBtn" style="padding:5px 10px;font-size:12px;background:#fde68a;color:#92400e;">🎁 보상</button>
@@ -1956,7 +2031,7 @@
         <div class="card-head">
           <h2 class="card-title">🌸 해리의 포켓몬 도감</h2>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-            <span class="pill-stat" id="dexStatHaeri">0/42마리</span>
+            <span class="pill-stat" id="dexStatHaeri">0/60마리</span>
             <span class="pill-stat" id="dexPtsHaeri" style="background:#fef3c7;color:#b45309;">🎁 0점</span>
             <button type="button" id="hrGachaBtn" class="parent-only hidden" style="padding:5px 10px;font-size:12px;background:#fef08a;color:#854d0e;">🔮 가챠</button>
             <button type="button" id="hrRewardBtn" style="padding:5px 10px;font-size:12px;background:#fde68a;color:#92400e;">🎁 보상</button>
@@ -2260,7 +2335,8 @@
       </div>
       <div style="font-size:11.5px;color:var(--muted);font-weight:700;background:#f8fafc;border-radius:10px;padding:8px 10px;line-height:1.5;">
         <div>💡 1회 <b>1포인트</b> 사용 · 파오리가 대파로 알을 깨뜨려요! (꽝 없음)</div>
-        <div>🏆 1등 최종진화(0.3%) · 2등 +10점(0.5%) · 3등 +5점(1.2%) · 4등 +3점(5%) · 5등 +1점(33%) · 6등 +0.5점(60%)</div>
+        <div>🏆 1등 최종진화(1.3%) · 2등 +10점(1.5%) · 3등 +5점(2.2%) · 4등 +3점(6%) · 5등 +1점(34%) · 6등 +0.5점(55%)</div>
+        <div>🎉 10% 확률로 당첨 등수 +1 승급! (예: 4등 → 3등, 2등 → 1등 최종진화, 1등 → +20점(최종진화 대신))</div>
       </div>
       <div id="gachaHistoryBox" style="font-size:11.5px;color:var(--muted);background:#f8fafc;border-radius:8px;padding:6px 8px;"></div>
       <details id="gachaActLogWrap" style="font-size:11.5px;color:#334155;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:8px;padding:6px 8px;">
@@ -2459,6 +2535,9 @@
         { key: 'clefairy_line', type: '요정', egg: '달콤한 달빛 알', stages: ['clefairy'] },
         { key: 'togepi_line', type: '요정', egg: '알록달록 행복 알', stages: ['togepi'] },
         { key: 'lucario_line', type: '격투·강철', egg: '푸른 파동 알', stages: ['lucario'] },
+        { key: 'treecko_line', type: '풀', egg: '싱그러운 도마뱀 알', stages: ['treecko', 'grovyle', 'sceptile'] },
+        { key: 'torchic_line', type: '불꽃', egg: '따끈따끈 병아리 알', stages: ['torchic', 'combusken', 'blaziken'] },
+        { key: 'vulpix_line', type: '불꽃', egg: '복슬복슬 꼬리 알', stages: ['vulpix', 'ninetales'] },
         { key: 'mewtwo_leg', type: '에스퍼', egg: '무지개 전설 알', stages: ['mewtwo'], legendary: true },
         { key: 'mew_leg', type: '에스퍼', egg: '신비의 환상 알', stages: ['mew'], legendary: true },
         { key: 'lugia_leg', type: '에스퍼·비행', egg: '은빛 바다 전설 알', stages: ['lugia'], legendary: true },
@@ -2514,6 +2593,14 @@
         { id: 'clefairy', name: '삐삐', type: '요정' },
         { id: 'togepi', name: '토게피', type: '요정' },
         { id: 'lucario', name: '루카리오', type: '격투·강철' },
+        { id: 'treecko', name: '나무지기', type: '풀' },
+        { id: 'grovyle', name: '나무돌이', type: '풀' },
+        { id: 'sceptile', name: '나무킹', type: '풀' },
+        { id: 'torchic', name: '아차모', type: '불꽃' },
+        { id: 'combusken', name: '영치코', type: '불꽃' },
+        { id: 'blaziken', name: '번치코', type: '불꽃' },
+        { id: 'vulpix', name: '식스테일', type: '불꽃' },
+        { id: 'ninetales', name: '나인테일', type: '불꽃' },
         { id: 'mewtwo', name: '뮤츠', type: '에스퍼', legendary: true },
         { id: 'mew', name: '뮤', type: '에스퍼', legendary: true },
         { id: 'lugia', name: '루기아', type: '에스퍼·비행', legendary: true },
@@ -2531,6 +2618,7 @@
         piplup:393,prinplup:394,empoleon:395,froakie:656,frogadier:657,greninja:658,
         eevee:133,sylveon:700,psyduck:54,meowth:52,slowpoke:79,
         snorlax:143,ditto:132,clefairy:35,togepi:175,lucario:448,farfetchd:83,
+        treecko:252,grovyle:253,sceptile:254,torchic:255,combusken:256,blaziken:257,vulpix:37,ninetales:38,
         mewtwo:150,mew:151,lugia:249,rayquaza:384,arceus:493,zacian:888
       };
       document.addEventListener('error', (e) => {
@@ -3390,7 +3478,268 @@
       });
 
       // ===== 8. 포켓몬 키우기 & 2차/3차 진화 & 랜덤 전설 & 도감 놀이터 =====
-      const EXP_NEEDED = 8;
+      const EXP_NEEDED = 16;
+
+      // ===== 8-0. 부모 모드 경험치 배수 이벤트 (2배/3배) =====
+      let expEventDraftTargets = { todo: true, tidy: true, morning: false };
+      let expEventEndArmed = false;
+      let expEventEndArmTimer = null;
+      let expEventMsg = '';
+      let lastExpEventUiSig = '';
+
+      function parseExpEvent(raw) {
+        if (!raw) return null;
+        let ev = null;
+        try { ev = JSON.parse(raw); } catch (e) { return null; }
+        if (!ev || !ev.active) return null;
+        const mult = ev.mult === 3 ? 3 : (ev.mult === 2 ? 2 : 0);
+        if (!mult) return null;
+        let targets;
+        if (ev.targets && typeof ev.targets === 'object') {
+          targets = { todo: !!ev.targets.todo, tidy: !!ev.targets.tidy, morning: !!ev.targets.morning };
+        } else {
+          targets = ev.scope === 'all'
+            ? { todo: true, tidy: true, morning: true }
+            : { todo: true, tidy: true, morning: false };
+        }
+        if (!targets.todo && !targets.tidy && !targets.morning) return null;
+        return {
+          active: true,
+          mult,
+          scope: ev.scope || expEventScopeOf(targets),
+          targets,
+          startedAt: ev.startedAt || '',
+          label: ev.label || `${expEventTargetText(targets)} 경험치 ${mult}배!`
+        };
+      }
+
+      function getExpEvent() {
+        return parseExpEvent(lsGet('fd_exp_event', ''));
+      }
+
+      function getExpEventPrev() {
+        return parseExpEvent(lsGet('fd_exp_event_prev', ''));
+      }
+
+      function expEventTargetText(targets) {
+        const names = [];
+        if (targets.todo) names.push('할 일');
+        if (targets.tidy) names.push('정리');
+        if (targets.morning) names.push('아침 미션');
+        return names.join('·');
+      }
+
+      function expEventScopeOf(targets) {
+        if (targets.todo && targets.tidy && targets.morning) return 'all';
+        if (targets.todo && targets.tidy && !targets.morning) return 'todo_tidy';
+        return 'custom';
+      }
+
+      function getExpMultFor(area) {
+        const ev = getExpEvent();
+        if (!ev) return 1;
+        return ev.targets[area] ? ev.mult : 1;
+      }
+
+      function startExpEvent(mult, targets) {
+        const t = { todo: !!targets.todo, tidy: !!targets.tidy, morning: !!targets.morning };
+        if (!t.todo && !t.tidy && !t.morning) return null;
+        const safeMult = mult === 3 ? 3 : 2;
+        const now = new Date();
+        const startedAt = `${formatYMD(now)} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+        const ev = {
+          active: true,
+          mult: safeMult,
+          scope: expEventScopeOf(t),
+          targets: t,
+          startedAt,
+          label: `${expEventTargetText(t)} 경험치 ${safeMult}배!`
+        };
+        lsSet('fd_exp_event', JSON.stringify(ev));
+        const detail = `🎉 ${ev.label} 이벤트 시작`;
+        logKidActivity('hyunwoo', '부모', detail);
+        logKidActivity('haeri', '부모', detail);
+        return ev;
+      }
+
+      function endExpEvent() {
+        const cur = getExpEvent();
+        if (!cur) return false;
+        lsSet('fd_exp_event_prev', JSON.stringify(cur));
+        lsSet('fd_exp_event', 'null');
+        const detail = `🎉 ${cur.label} 이벤트 종료`;
+        logKidActivity('hyunwoo', '부모', detail);
+        logKidActivity('haeri', '부모', detail);
+        return true;
+      }
+
+      function restoreExpEventPrev() {
+        if (getExpEvent()) return null;
+        const prev = getExpEventPrev();
+        if (!prev) return null;
+        lsSet('fd_exp_event', JSON.stringify({
+          active: true,
+          mult: prev.mult,
+          scope: prev.scope,
+          targets: prev.targets,
+          startedAt: prev.startedAt,
+          label: prev.label
+        }));
+        lsSet('fd_exp_event_prev', 'null');
+        const detail = `↩️ ${prev.label} 이벤트 되살림`;
+        logKidActivity('hyunwoo', '부모', detail);
+        logKidActivity('haeri', '부모', detail);
+        return prev;
+      }
+
+      function applyKidExpAmount(kid, delta) {
+        let remain = Math.abs(delta);
+        while (remain > 0) {
+          applyKidExpDelta(kid, delta > 0);
+          remain -= 1;
+        }
+      }
+
+      function readExpGiven(key, fallback) {
+        const raw = parseInt(lsGet(key, ''), 10);
+        return (Number.isFinite(raw) && raw > 0) ? raw : fallback;
+      }
+
+      // 이벤트 배수를 적용해 경험치를 지급하고, 실제 지급량을 givenKey에 기록한다 (체크 해제 시 정확히 환원하기 위함)
+      function giveEventExp(kid, area, givenKey, baseAmount) {
+        const mult = getExpMultFor(area);
+        const amount = baseAmount * mult;
+        applyKidExpAmount(kid, amount);
+        if (givenKey) lsSet(givenKey, String(amount));
+        return { amount, mult };
+      }
+
+      function takeBackEventExp(kid, givenKey, baseAmount) {
+        const amount = readExpGiven(givenKey, baseAmount);
+        applyKidExpAmount(kid, -amount);
+        if (givenKey) lsRemove(givenKey);
+        return amount;
+      }
+
+      function renderExpEventUI(force) {
+        const evRaw = lsGet('fd_exp_event', '');
+        const prevRaw = lsGet('fd_exp_event_prev', '');
+        const unlocked = isParentMode();
+        const sig = `${evRaw}|${prevRaw}|${unlocked ? '1' : '0'}`;
+        if (!force && sig === lastExpEventUiSig) return;
+        lastExpEventUiSig = sig;
+        const ev = parseExpEvent(evRaw);
+        const prev = parseExpEvent(prevRaw);
+
+        const banner = document.getElementById('expEventBanner');
+        if (banner) {
+          if (ev) {
+            banner.classList.remove('hidden');
+            banner.innerHTML = `<span class="exp-event-spark">🎉</span><span>지금 경험치 <b>${ev.mult}배</b> 이벤트 중!<span class="exp-event-banner-sub">${expEventTargetText(ev.targets)} 완료하면 ${ev.mult}배로 쏙쏙! (${ev.startedAt || ''} 시작)</span></span><span class="exp-event-spark">🎉</span>`;
+          } else {
+            banner.classList.add('hidden');
+            banner.innerHTML = '';
+          }
+        }
+
+        const body = document.getElementById('expEventParentBody');
+        const pill = document.getElementById('expEventStatePill');
+        if (pill) {
+          pill.textContent = ev ? `🔥 ${ev.mult}배 진행 중` : '꺼짐';
+          pill.style.background = ev ? '#fef08a' : '';
+          pill.style.color = ev ? '#854d0e' : '';
+        }
+        if (!body) return;
+        if (!unlocked) { body.innerHTML = ''; return; }
+
+        const parts = [];
+        parts.push('<div style="font-size:12px;font-weight:800;color:var(--muted);line-height:1.5;">할 일·정리·아침 미션을 완료하면 기본 경험치의 <b>2배 또는 3배</b>를 줘요. 잘못 종료했을 땐 <b>↩️ 되살리기</b>로 바로 되돌릴 수 있어요.</div>');
+        if (expEventMsg) {
+          parts.push(`<div style="font-size:12px;font-weight:800;color:var(--red);">${expEventMsg}</div>`);
+        }
+        if (ev) {
+          parts.push(`<div class="exp-event-active-box">🔥 <b>${ev.label}</b> 진행 중!<br/>대상: ${expEventTargetText(ev.targets)} · 시작: ${ev.startedAt || '-'}</div>`);
+          parts.push(`<button type="button" id="expEventEndBtn" style="min-height:44px;width:100%;background:${expEventEndArmed ? '#fca5a5' : '#fee2e2'};color:#b91c1c;font-weight:900;">${expEventEndArmed ? '정말 종료할까요? (한 번 더 탭)' : '🛑 이벤트 종료'}</button>`);
+        } else {
+          const d = expEventDraftTargets;
+          parts.push(`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <span style="font-size:12px;font-weight:800;color:#334155;">적용 대상</span>
+            <label class="exp-event-check"><input type="checkbox" id="expEventTargetTodo" ${d.todo ? 'checked' : ''} /> 📝 할 일</label>
+            <label class="exp-event-check"><input type="checkbox" id="expEventTargetTidy" ${d.tidy ? 'checked' : ''} /> 🧹 정리</label>
+            <label class="exp-event-check"><input type="checkbox" id="expEventTargetMorning" ${d.morning ? 'checked' : ''} /> 🌅 아침 미션</label>
+          </div>`);
+          parts.push(`<div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="expEventStart2Btn" style="flex:1;min-height:44px;background:#fef08a;color:#854d0e;font-weight:900;">🎉 2배 이벤트 시작</button>
+            <button type="button" id="expEventStart3Btn" style="flex:1;min-height:44px;background:#fed7aa;color:#9a3412;font-weight:900;">🔥 3배 이벤트 시작</button>
+          </div>`);
+        }
+        if (!ev && prev) {
+          parts.push(`<button type="button" id="expEventRestoreBtn" style="min-height:44px;width:100%;background:#dcfce7;color:#166534;font-weight:900;">↩️ 방금 종료한 이벤트 되살리기 (${prev.mult}배 · ${expEventTargetText(prev.targets)})</button>`);
+        }
+        body.innerHTML = parts.join('');
+
+        ['todo', 'tidy', 'morning'].forEach(area => {
+          const cap = area.charAt(0).toUpperCase() + area.slice(1);
+          const el = document.getElementById('expEventTarget' + cap);
+          if (!el) return;
+          el.addEventListener('change', () => {
+            expEventDraftTargets[area] = !!el.checked;
+            expEventMsg = '';
+            renderExpEventUI(true);
+          });
+        });
+
+        const refreshAfterEventChange = () => {
+          renderExpEventUI(true);
+          renderTidy();
+        };
+        const doStart = (mult) => {
+          if (!isParentMode()) return;
+          const t = { todo: !!expEventDraftTargets.todo, tidy: !!expEventDraftTargets.tidy, morning: !!expEventDraftTargets.morning };
+          if (!t.todo && !t.tidy && !t.morning) {
+            expEventMsg = '적용 대상을 하나 이상 골라 주세요!';
+            renderExpEventUI(true);
+            return;
+          }
+          expEventMsg = '';
+          expEventEndArmed = false;
+          startExpEvent(mult, t);
+          refreshAfterEventChange();
+        };
+        const start2 = document.getElementById('expEventStart2Btn');
+        const start3 = document.getElementById('expEventStart3Btn');
+        if (start2) onTap(start2, () => doStart(2));
+        if (start3) onTap(start3, () => doStart(3));
+
+        const endBtn = document.getElementById('expEventEndBtn');
+        if (endBtn) onTap(endBtn, () => {
+          if (!isParentMode()) return;
+          if (!expEventEndArmed) {
+            expEventEndArmed = true;
+            renderExpEventUI(true);
+            if (expEventEndArmTimer) clearTimeout(expEventEndArmTimer);
+            expEventEndArmTimer = setTimeout(() => {
+              expEventEndArmed = false;
+              renderExpEventUI(true);
+            }, 4000);
+            return;
+          }
+          expEventEndArmed = false;
+          if (expEventEndArmTimer) { clearTimeout(expEventEndArmTimer); expEventEndArmTimer = null; }
+          endExpEvent();
+          refreshAfterEventChange();
+        });
+
+        const restoreBtn = document.getElementById('expEventRestoreBtn');
+        if (restoreBtn) onTap(restoreBtn, () => {
+          if (!isParentMode()) return;
+          expEventMsg = '';
+          expEventEndArmed = false;
+          const restored = restoreExpEventPrev();
+          if (!restored) expEventMsg = '되살릴 이벤트가 없거나 이미 다른 이벤트가 진행 중이에요.';
+          refreshAfterEventChange();
+        });
+      }
 
       function getKidStickerTotal(kidKey) {
         return Math.max(0, parseInt(lsGet('fd_stk_total_' + kidKey, '0'), 10) || 0);
@@ -3629,11 +3978,13 @@
           if (stage === 0) {
             eggIconEl.style.display = '';
             const pk = POKEMON_MAP[line.stages[0]];
-            stageBadge.textContent = line.legendary ? '✨ 전설 알' : (curExp >= 6 ? '부화 직전!' : curExp >= 3 ? '꿈틀꿈틀' : '알 단계');
+            const nearHatchExp = Math.ceil(EXP_NEEDED * 0.75);
+            const wigglingExp = Math.ceil(EXP_NEEDED * 0.375);
+            stageBadge.textContent = line.legendary ? '✨ 전설 알' : (curExp >= nearHatchExp ? '부화 직전!' : curExp >= wigglingExp ? '꿈틀꿈틀' : '알 단계');
             typeBadge.textContent = `${line.type} 타입`;
-            if (curExp >= 6) {
+            if (curExp >= nearHatchExp) {
               eggIconEl.innerHTML = `<img src="pokemon/${pk.id}.png" alt="부화 직전" style="width:100%;height:100%;object-fit:contain;filter:brightness(0) drop-shadow(0 0 8px #facc15);" />`;
-            } else if (curExp >= 3) {
+            } else if (curExp >= wigglingExp) {
               eggIconEl.innerHTML = `<img src="pokemon/${pk.id}.png" alt="꿈틀대는 알" style="width:100%;height:100%;object-fit:contain;filter:brightness(0) opacity(0.32);" />`;
             } else {
               eggIconEl.textContent = '🥚';
@@ -3947,13 +4298,14 @@
       });
 
       // ===== 8-3. 파오리 알 깨기 가챠 =====
+      const GACHA_RANKUP_PROB = 0.10;
       const GACHA_TIERS = [
-        { rank: 1, label: '👑 1등 대박!', reward: 0, grantFinalEvo: true, prob: 0.003, color: '#9333ea', sub: '포켓몬 최종진화 즉시 획득!' },
-        { rank: 2, label: '🥇 2등 당첨!', reward: 10, prob: 0.005, color: '#dc2626', sub: '+10 포인트 획득!' },
-        { rank: 3, label: '🥈 3등 당첨!', reward: 5, prob: 0.012, color: '#ea580c', sub: '+5 포인트 획득!' },
-        { rank: 4, label: '🥉 4등 당첨!', reward: 3, prob: 0.05, color: '#d97706', sub: '+3 포인트 획득!' },
-        { rank: 5, label: '✨ 5등 당첨', reward: 1, prob: 0.33, color: '#2563eb', sub: '+1 포인트 획득! (본전)' },
-        { rank: 6, label: '🍀 6등 아쉽상', reward: 0.5, prob: 0.60, color: '#16a34a', sub: '+0.5 포인트 획득!' }
+        { rank: 1, label: '👑 1등 대박!', reward: 0, grantFinalEvo: true, prob: 0.013, color: '#9333ea', sub: '포켓몬 최종진화 즉시 획득!' },
+        { rank: 2, label: '🥇 2등 당첨!', reward: 10, prob: 0.015, color: '#dc2626', sub: '+10 포인트 획득!' },
+        { rank: 3, label: '🥈 3등 당첨!', reward: 5, prob: 0.022, color: '#ea580c', sub: '+5 포인트 획득!' },
+        { rank: 4, label: '🥉 4등 당첨!', reward: 3, prob: 0.06, color: '#d97706', sub: '+3 포인트 획득!' },
+        { rank: 5, label: '✨ 5등 당첨', reward: 1, prob: 0.34, color: '#2563eb', sub: '+1 포인트 획득! (본전)' },
+        { rank: 6, label: '🍀 6등 아쉽상', reward: 0.5, prob: 0.55, color: '#16a34a', sub: '+0.5 포인트 획득!' }
       ];
       let activeGachaKid = 'hyunwoo';
       let gachaPracticeMode = false;
@@ -3993,21 +4345,38 @@
         return { finalPk, line };
       }
 
-      function rollGachaTier() {
-        let r;
+      function cryptoGachaRand() {
         if (window.crypto && window.crypto.getRandomValues) {
           const buf = new Uint32Array(1);
           window.crypto.getRandomValues(buf);
-          r = buf[0] / 4294967296;
-        } else {
-          r = Math.random();
+          return buf[0] / 4294967296;
         }
+        return Math.random();
+      }
+
+      function rollGachaTier() {
+        const r = cryptoGachaRand();
         let acc = 0;
+        let base = GACHA_TIERS[GACHA_TIERS.length - 1];
         for (const t of GACHA_TIERS) {
           acc += t.prob;
-          if (r < acc) return t;
+          if (r < acc) { base = t; break; }
         }
-        return GACHA_TIERS[GACHA_TIERS.length - 1];
+        let res = base;
+        let upgraded = false;
+        if (cryptoGachaRand() < GACHA_RANKUP_PROB) {
+          if (base.rank === 1) {
+            res = { rank: 0, label: '💎 1등 승급! 대박!', reward: 20, grantFinalEvo: false, color: '#7c3aed', sub: '+20 포인트 획득! (최종진화 대신)', rank1Upgrade: true };
+            upgraded = true;
+          } else {
+            const up = GACHA_TIERS.find(t => t.rank === base.rank - 1);
+            if (up) {
+              res = up;
+              upgraded = true;
+            }
+          }
+        }
+        return { res, base, upgraded };
       }
 
       function renderGachaModal() {
@@ -4145,11 +4514,26 @@
         }, 750);
 
         setTimeout(() => {
-          const res = rollGachaTier();
+          const roll = rollGachaTier();
+          const res = roll.res;
+          const origTier = roll.base;
+          const upgraded = roll.upgraded;
           const resImg = document.getElementById('gachaResImg');
           let displayTitle = res.label;
           let displaySub = res.sub;
           let histText = `${res.rank}등(+${res.reward}점)`;
+          const isRank1Upgrade = !!res.rank1Upgrade;
+          if (isRank1Upgrade) {
+            displayTitle = '💎 +20 포인트 대박!';
+            displaySub = gachaPracticeMode
+              ? '+20 포인트 획득! (최종진화 대신 승급 · 연습 모드)'
+              : '+20 포인트 획득! (최종진화 대신 승급)';
+            histText = '1등승급(+20점)';
+          } else if (upgraded) {
+            displayTitle = `✨ ${res.label} (승급!)`;
+            displaySub = `${res.sub} (${origTier.rank}등 → ${res.rank}등 승급!)`;
+            histText = `${origTier.rank}→${res.rank}등(+${res.reward}점)`;
+          }
 
           if (res.grantFinalEvo) {
             const evoRes = grantFinalEvoFromGacha(activeGachaKid, gachaPracticeMode);
@@ -4160,8 +4544,15 @@
                 resImg.style.display = 'block';
               }
               displayTitle = `👑 ${evoRes.finalPk.name} 최종진화!`;
-              displaySub = gachaPracticeMode ? '1등 당첨! (연습 모드)' : '도감에 최종진화까지 등록되었어요!';
-              histText = `1등(${evoRes.finalPk.name})`;
+              if (upgraded) {
+                displaySub = gachaPracticeMode
+                  ? `${res.sub} (${origTier.rank}등 → ${res.rank}등 승급! · 연습 모드)`
+                  : `${res.sub} (${origTier.rank}등 → ${res.rank}등 승급!)`;
+                histText = `${origTier.rank}→1등(${evoRes.finalPk.name})`;
+              } else {
+                displaySub = gachaPracticeMode ? '1등 당첨! (연습 모드)' : '도감에 최종진화까지 등록되었어요!';
+                histText = `1등(${evoRes.finalPk.name})`;
+              }
             }
           } else {
             if (resImg) resImg.style.display = 'none';
@@ -4182,7 +4573,11 @@
             logKidActivity(activeGachaKid, '가챠', histText);
           }
 
-          document.getElementById('gachaResBadge').textContent = `${res.rank}등 결과`;
+          document.getElementById('gachaResBadge').textContent = isRank1Upgrade
+            ? '🎉 1등 승급! +20점'
+            : (upgraded
+              ? `🎉 승급! ${origTier.rank}등 → ${res.rank}등`
+              : `${res.rank}등 결과`);
           document.getElementById('gachaResTitle').textContent = displayTitle;
           document.getElementById('gachaResTitle').style.color = res.color;
           document.getElementById('gachaResSub').textContent = displaySub;
@@ -4365,8 +4760,14 @@
         if (next && lDate === todayStr) {
           speakPraise(`${item.text} 완료! 참 잘했어!`);
         }
-        logKidActivity(kid, '할 일', `${item.text} ${next ? '완료' : '취소'}`);
-        applyKidExpDelta(kid, next);
+        const givenKey = `fd2_exp_given_todo_${lDate}_${kid}_${item.id}`;
+        if (next) {
+          const g = giveEventExp(kid, 'todo', givenKey, 1);
+          logKidActivity(kid, '할 일', `${item.text} 완료${g.mult > 1 ? ` (+${g.amount} EXP · ${g.mult}배 이벤트)` : ''}`);
+        } else {
+          const back = takeBackEventExp(kid, givenKey, 1);
+          logKidActivity(kid, '할 일', `${item.text} 취소${back > 1 ? ` (-${back} EXP)` : ''}`);
+        }
 
         renderStudyGrid();
         renderPokemonUI();
@@ -4792,8 +5193,14 @@
             addKidSticker(kid, -1);
           }
         }
-        applyKidExpDelta(kid, next === '1');
-        logKidActivity(kid, '아침', `${m.label} ${next === '1' ? '완료' : '취소'}`);
+        const givenKey = `fd2_exp_given_morning_${lDate}_${kid}_${m.id}`;
+        if (next === '1') {
+          const g = giveEventExp(kid, 'morning', givenKey, 1);
+          logKidActivity(kid, '아침', `${m.label} 완료${g.mult > 1 ? ` (+${g.amount} EXP · ${g.mult}배 이벤트)` : ''}`);
+        } else {
+          const back = takeBackEventExp(kid, givenKey, 1);
+          logKidActivity(kid, '아침', `${m.label} 취소${back > 1 ? ` (-${back} EXP)` : ''}`);
+        }
         renderMorning();
         renderPokemonUI();
         renderKidsCards();
@@ -5268,6 +5675,8 @@
         const targets = ['hyunwoo', 'haeri'];
         const parentOn = isParentMode();
         const lDate = getLogicalDate(new Date());
+        const tidyMult = getExpMultFor('tidy');
+        const tidyGain = 2 * tidyMult;
         previewEl.innerHTML = targets.map(k => {
           const evo = getKidEvoSummary(k);
           const ko = k === 'hyunwoo' ? '👦 현우' : '👧 해리';
@@ -5279,7 +5688,7 @@
           const finishBg = !isAllowed ? '#e2e8f0' : (doneToday ? '#bbf7d0' : 'var(--yellow)');
           const finishColor = !isAllowed ? '#64748b' : '#111827';
           const finishExtra = !isAllowed ? 'opacity:0.55;cursor:not-allowed;box-shadow:none;' : '';
-          const finishText = !isAllowed ? '🎉 정리 끝! (비활성)' : (doneToday ? '🌟 오늘 정리 완료!' : '🎉 정리 끝! (+2 EXP)');
+          const finishText = !isAllowed ? '🎉 정리 끝! (비활성)' : (doneToday ? '🌟 오늘 정리 완료!' : `🎉 정리 끝! (+${tidyGain} EXP${tidyMult > 1 ? ` · ${tidyMult}배!` : ''})`);
           return `
             <div class="morning-kid-box ${k}" style="${!isAllowed && !doneToday ? 'opacity:0.7;' : ''}">
               <div class="morning-kid-head">
@@ -5323,10 +5732,10 @@
             const ko = k === 'hyunwoo' ? '현우' : '해리';
             if (lsGet(dailyKey, '0') !== '1') {
               lsSet(dailyKey, '1');
-              applyKidExpDelta(k, true);
-              applyKidExpDelta(k, true);
-              logKidActivity(k, '정리', '정리 성공(+2 EXP)');
-              document.getElementById('tidyTip').textContent = `🎉 우와! ${ko} 시간 안에 정리 성공! 포켓몬 경험치 +2 EXP를 얻었어요!`;
+              const givenKey = `fd2_exp_given_tidy_${curDate}_${k}`;
+              const g = giveEventExp(k, 'tidy', givenKey, 2);
+              logKidActivity(k, '정리', `정리 성공(+${g.amount} EXP${g.mult > 1 ? ` · ${g.mult}배 이벤트` : ''})`);
+              document.getElementById('tidyTip').textContent = `🎉 우와! ${ko} 시간 안에 정리 성공! 포켓몬 경험치 +${g.amount} EXP${g.mult > 1 ? ` (${g.mult}배 이벤트!)` : ''}를 얻었어요!`;
             } else {
               document.getElementById('tidyTip').textContent = `🌟 ${ko}는 오늘 정리 보상을 이미 받았어요! 그래도 정말 잘했어요!`;
             }
@@ -5351,10 +5760,10 @@
             const ko = k === 'hyunwoo' ? '현우' : '해리';
             if (lsGet(dailyKey, '0') === '1') {
               lsSet(dailyKey, '0');
-              applyKidExpDelta(k, false);
-              applyKidExpDelta(k, false);
-              logKidActivity(k, '정리', '정리 취소(-2 EXP)');
-              document.getElementById('tidyTip').textContent = `↩️ ${ko}의 오늘 정리 점수(+2 EXP)를 취소했어요!`;
+              const givenKey = `fd2_exp_given_tidy_${curDate}_${k}`;
+              const back = takeBackEventExp(k, givenKey, 2);
+              logKidActivity(k, '정리', `정리 취소(-${back} EXP)`);
+              document.getElementById('tidyTip').textContent = `↩️ ${ko}의 오늘 정리 점수(+${back} EXP)를 취소했어요!`;
             }
             renderTidy();
             renderPokemonUI();
@@ -5648,6 +6057,7 @@
         }
 
         renderTidy();
+        renderExpEventUI();
         checkTimeOverlays();
       }
 
@@ -5686,6 +6096,7 @@
         renderDdays();
         renderMemos();
         renderWeeklyStats();
+        renderExpEventUI(true);
       }
 
       const pinModal = document.getElementById('parentPinModal');
