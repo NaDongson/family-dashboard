@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>가족 대시보드</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #f8fafc;
@@ -633,6 +636,32 @@
     }
     .day-chip.on {
       background: var(--yellow);
+    }
+    /* 할 일 추가 대상(현우/해리) 토글 칩 */
+    .todo-target-chip {
+      flex: 1 1 0;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 2.5px solid var(--border);
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: none;
+    }
+    .todo-target-chip[data-todo-target="hyunwoo"].on {
+      background: #2563eb;
+      border-color: #1d4ed8;
+      color: #fff;
+    }
+    .todo-target-chip[data-todo-target="haeri"].on {
+      background: #db2777;
+      border-color: #be185d;
+      color: #fff;
+    }
+    .todo-target-chip:active {
+      transform: scale(0.97);
     }
     .study-date-bar {
       display: flex;
@@ -1726,6 +1755,343 @@
       .wk-nav .wk-nav-range { font-size: 12.5px; min-width: 98px; }
       .wk-points-pill { font-size: 10px; padding: 1px 6px; }
     }
+
+    /* ===== ✍️ 해리 받아쓰기 따라쓰기 버튼 · 모달 ===== */
+    .fd-trace-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 44px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      border: 2.5px solid #be185d;
+      background: #fff0f7;
+      color: #9d174d;
+      font-family: 'Pretendard', -apple-system, sans-serif;
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.1;
+      white-space: nowrap;
+      box-shadow: 0 2px 0 #be185d;
+    }
+    .fd-trace-btn:active { transform: translateY(2px); box-shadow: 0 0 0 #be185d; }
+    .fd-trace-btn .fd-trace-badge {
+      font-family: 'Pretendard', -apple-system, sans-serif;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: #db2777;
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 1px 5px;
+      line-height: 1.25;
+    }
+    .study-btn-item.done .fd-trace-btn { box-shadow: 0 2px 0 #831843; }
+
+    #fdTraceModal { z-index: 997; }
+    #fdTraceModal .fdt-box {
+      background: #ffffff;
+      border: 4px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 14px 14px 16px;
+      margin: auto 0;
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+      animation: bounceCard 0.5s ease;
+    }
+    #fdTraceModal .fdt-head { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    #fdTraceModal .fdt-head-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    #fdTraceModal .fdt-head-titles { min-width: 0; flex: 1; }
+    #fdTraceModal .fdt-title {
+      margin: 0;
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-weight: 400;
+      font-size: 19px;
+      line-height: 1.2;
+      color: #9d174d;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    #fdTraceModal .fdt-sub { margin-top: 2px; font-size: 12px; font-weight: 700; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #fdTraceModal .trace-count {
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-size: 19px;
+      color: #9d174d;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    #fdTraceModal .fdt-close {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      min-height: 44px;
+      padding: 0;
+      border-radius: 50%;
+      border: 2.5px solid #1e293b;
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 17px;
+      font-weight: 900;
+      line-height: 1;
+      box-shadow: 0 2px 0 #1e293b;
+    }
+    #fdTraceModal .trace-tiles {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      gap: 6px;
+      padding: 2px 0;
+      min-height: 46px;
+    }
+    #fdTraceModal .trace-tile {
+      min-width: 44px;
+      height: 46px;
+      padding: 0 10px;
+      border-radius: 13px;
+      border: 2px solid #f3d0e3;
+      background: #fdf2f8;
+      color: #a3668b;
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-size: 25px;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: transform 0.15s, background 0.15s, border-color 0.15s;
+    }
+    #fdTraceModal .trace-tile.done { background: #dcfce7; border-color: #22c55e; color: #166534; }
+    #fdTraceModal .trace-tile.cur { background: #fce7f3; border-color: #db2777; color: #9d174d; transform: scale(1.06); }
+    #fdTraceModal .trace-tile .tile-mark { font-size: 13px; line-height: 1; font-family: 'Pretendard', sans-serif; }
+
+    #fdTraceModal .fdt-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      padding: 28px 10px 24px;
+      border: 2px dashed #f3d0e3;
+      border-radius: 16px;
+      background: #fdf2f8;
+    }
+    #fdTraceModal .fdt-empty-title { font-family: 'Jua', 'Pretendard', sans-serif; font-size: 20px; color: #9d174d; }
+    #fdTraceModal .fdt-empty-desc { font-size: 13px; font-weight: 700; color: #64748b; line-height: 1.5; }
+
+    #fdTraceModal .trace-card {
+      background: #ffffff;
+      border: 1.5px solid #f3d0e3;
+      border-radius: 18px;
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    #fdTraceModal .trace-card[hidden] { display: none; }
+    #fdTraceModal .trace-topline { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    #fdTraceModal .trace-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #fce7f3;
+      color: #9d174d;
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    #fdTraceModal .trace-word {
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-size: 26px;
+      color: #1e293b;
+      letter-spacing: 2px;
+      line-height: 1.1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    #fdTraceModal .fdt-tag {
+      font-size: 11px;
+      font-weight: 800;
+      color: #9d174d;
+      background: #fce7f3;
+      border-radius: 999px;
+      padding: 2px 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    #fdTraceModal .fdt-tag[hidden] { display: none; }
+    #fdTraceModal .trace-prog {
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+      white-space: nowrap;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    #fdTraceModal .trace-canvas-wrap {
+      position: relative;
+      border-radius: 16px;
+      border: 1.5px solid #f3d0e3;
+      background: #ffffff;
+      overflow: hidden;
+    }
+    #fdTraceModal #fdTraceCanvas {
+      display: block;
+      width: 100%;
+      max-width: 460px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      background: #ffffff;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      cursor: crosshair;
+    }
+    #fdTraceModal .trace-toast {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translate(-50%, -6px);
+      background: rgba(30, 41, 59, 0.92);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 8px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s, transform 0.18s;
+      z-index: 5;
+    }
+    #fdTraceModal .trace-toast.show { opacity: 1; transform: translate(-50%, 0); }
+    #fdTraceModal .trace-praise {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0.72);
+      background: rgba(255, 255, 255, 0.94);
+      border-radius: 999px;
+      padding: 9px 22px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-size: clamp(26px, 8.4vw, 42px);
+      line-height: 1.15;
+      color: #15803d;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.16s, transform 0.26s cubic-bezier(0.2, 1.5, 0.4, 1);
+      z-index: 6;
+    }
+    #fdTraceModal .trace-praise.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    #fdTraceModal .trace-buttons, #fdTraceModal .trace-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    #fdTraceModal .tbtn {
+      border: 2.5px solid #1e293b;
+      background: #ffffff;
+      color: #1e293b;
+      font-family: 'Jua', 'Pretendard', sans-serif;
+      font-size: 16px;
+      font-weight: 400;
+      letter-spacing: 0.2px;
+      padding: 10px 8px;
+      border-radius: 12px;
+      cursor: pointer;
+      min-height: 46px;
+      white-space: nowrap;
+      box-shadow: 0 2px 0 #1e293b;
+    }
+    #fdTraceModal .tbtn:active { transform: translateY(2px); box-shadow: 0 0 0 #1e293b; }
+    #fdTraceModal .tbtn.primary { background: #db2777; border-color: #be185d; color: #ffffff; box-shadow: 0 2px 0 #be185d; }
+    #fdTraceModal .tbtn:disabled { opacity: 0.4; cursor: default; }
+
+    #fdTraceModal .done-card {
+      background: #ffffff;
+      border: 1.5px solid #f3d0e3;
+      border-radius: 18px;
+      padding: 22px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+    #fdTraceModal .done-card[hidden] { display: none; }
+    #fdTraceModal .done-title { font-family: 'Jua', 'Pretendard', sans-serif; font-weight: 400; font-size: 24px; color: #9d174d; margin: 0; }
+    #fdTraceModal .done-desc { font-size: 13px; font-weight: 700; color: #64748b; }
+    #fdTraceModal .done-stars { font-size: 22px; letter-spacing: 2px; line-height: 1.2; }
+    #fdTraceModal .done-btns { display: grid; grid-template-columns: 1fr; gap: 8px; width: 100%; max-width: 320px; margin-top: 4px; }
+
+    /* 태블릿 가로: 한 단어의 모든 글자를 한 줄로 크게 보여 주고, 스크롤 없이 한 화면 */
+    @media (min-width: 768px) and (orientation: landscape) and (min-height: 480px) {
+      #fdTraceModal { padding: 8px; align-items: center; overflow: hidden; }
+      #fdTraceModal .fdt-box {
+        max-width: 1080px;
+        height: calc(100vh - 16px);
+        height: calc(100dvh - 16px);
+        overflow: hidden;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-rows: auto auto minmax(0, 1fr) auto;
+        column-gap: 10px;
+        row-gap: 8px;
+        padding: 8px 12px 10px;
+        margin: 0;
+      }
+      #fdTraceModal .fdt-head { grid-column: 1 / -1; grid-row: 1; gap: 6px; }
+      #fdTraceModal .fdt-title { font-size: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #fdTraceModal .trace-tiles { min-height: 0; gap: 8px; padding: 0; }
+      #fdTraceModal .trace-tile { min-width: 44px; height: 42px; font-size: 25px; padding: 0 11px; }
+      #fdTraceModal #fdTraceCard { display: contents; }
+      #fdTraceModal #fdTraceCard[hidden] { display: none; }
+      #fdTraceModal #fdTraceCard > .trace-topline {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        background: #ffffff;
+        border: 1.5px solid #f3d0e3;
+        border-radius: 14px;
+        padding: 6px 12px;
+        min-height: 0;
+      }
+      #fdTraceModal #fdTraceCard > .trace-canvas-wrap {
+        grid-column: 1 / -1;
+        grid-row: 3;
+        width: 100%;
+        max-width: none;
+        min-height: 0;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        overflow: visible;
+      }
+      #fdTraceModal #fdTraceCard > .trace-canvas-wrap #fdTraceCanvas {
+        max-width: none;
+        aspect-ratio: auto;
+        margin: 0;
+        border-radius: 16px;
+        box-shadow: 0 0 0 1.5px #e5c7d8, 0 2px 6px rgba(15, 23, 42, 0.12);
+      }
+      #fdTraceModal #fdTraceCard > .trace-buttons { grid-column: 1; grid-row: 4; }
+      #fdTraceModal #fdTraceCard > .trace-nav { grid-column: 2; grid-row: 4; }
+      #fdTraceModal .done-card { grid-column: 1 / -1; grid-row: 2 / -1; align-self: center; justify-self: center; width: 100%; max-width: 720px; }
+      #fdTraceModal .fdt-empty { grid-column: 1 / -1; }
+    }
   </style>
 </head>
 <body>
@@ -2148,6 +2514,17 @@
       <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px dashed #cbd5e1;padding-bottom:8px;">
         <h3 style="margin:0;font-size:16px;font-weight:800;">✏️ <span id="editKidName">현우</span> 공부 할 일 고치기</h3>
         <button id="closeEditModal" style="padding:4px 8px;font-size:12px;">✕</button>
+      </div>
+      <div id="newTodoTargetBox" style="display:flex;flex-direction:column;gap:6px;background:#f8fafc;border:2px solid var(--border);border-radius:12px;padding:8px 10px;margin-top:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span style="font-size:12px;font-weight:800;">👥 누구에게 추가할까요?</span>
+          <span style="font-size:11px;color:#64748b;font-weight:700;">둘 다 눌러 한 번에 추가</span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="todo-target-chip on" id="todoTargetHyunwoo" data-todo-target="hyunwoo" aria-pressed="true">👦 현우</button>
+          <button type="button" class="todo-target-chip" id="todoTargetHaeri" data-todo-target="haeri" aria-pressed="false">👧 해리</button>
+        </div>
+        <div id="todoTargetNotice" class="hidden" role="alert" style="font-size:12px;font-weight:800;color:#b91c1c;background:#fee2e2;border-radius:8px;padding:5px 8px;"></div>
       </div>
       <div id="editListWrap" style="max-height:160px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin:8px 0;"></div>
       <div style="display:flex;flex-direction:column;gap:6px;background:#f8fafc;border:2px solid var(--border);border-radius:12px;padding:8px;margin-bottom:8px;">
@@ -4809,15 +5186,21 @@
               return String(a.text || '').localeCompare(String(b.text || ''), 'ko');
             });
           let doneCount = 0;
+          const traceMeta = key === 'haeri' ? lsGetJSON('fd_trace_set', null) : null;
+          const traceRound = traceMeta && traceMeta.round !== undefined && traceMeta.round !== null && traceMeta.round !== '' ? String(traceMeta.round) : '';
           const html = list.map(it => {
             const done = isStudyDone(key, it.id, activeDate);
             if (done) doneCount++;
+            const traceBtnHtml = (key === 'haeri' && String(it.text || '').includes('받아쓰기'))
+              ? `<button type="button" class="fd-trace-btn" data-fd-trace-open="1" aria-label="받아쓰기 따라쓰기 열기">✍️ 따라쓰기${traceRound ? `<span class="fd-trace-badge">${traceRound}차</span>` : ''}</button>`
+              : '';
             return `
               <div class="study-btn-item ${done ? 'done' : ''}" data-study-id="${it.id}">
                 <div class="study-item-left">
                   <span class="study-item-icon">${it.icon || '📝'}</span>
                   <span class="study-item-text">${it.text}</span>
                 </div>
+                ${traceBtnHtml}
                 <div class="study-check-circle">${done ? '✓' : ''}</div>
               </div>
             `;
@@ -4825,6 +5208,16 @@
 
           const wrap = document.getElementById(pfx + 'StudyGrid');
           wrap.innerHTML = html;
+          wrap.querySelectorAll('[data-fd-trace-open]').forEach(btn => {
+            ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(ev => {
+              btn.addEventListener(ev, e => e.stopPropagation());
+            });
+            btn.addEventListener('click', e => {
+              e.preventDefault();
+              e.stopPropagation();
+              if (window.FdTrace && typeof window.FdTrace.open === 'function') window.FdTrace.open();
+            });
+          });
           wrap.querySelectorAll('[data-study-id]').forEach(btn => {
             onTap(btn, () => {
               const item = list.find(x => x.id === btn.dataset.studyId);
@@ -4865,6 +5258,42 @@
       const editModal = document.getElementById('editModal');
       let newTodoDays = [1, 2, 3, 4, 5, 6, 0];
       let editingTodoId = null;
+      let newTodoTargets = { hyunwoo: true, haeri: false };
+      let todoNoticeTimer = null;
+
+      function setTodoTargetNotice(msg, isOk) {
+        const el = document.getElementById('todoTargetNotice');
+        if (!el) return;
+        if (!msg) {
+          el.textContent = '';
+          el.classList.add('hidden');
+          return;
+        }
+        el.textContent = msg;
+        el.style.color = isOk ? '#166534' : '#b91c1c';
+        el.style.background = isOk ? '#dcfce7' : '#fee2e2';
+        el.classList.remove('hidden');
+      }
+
+      function syncTodoTargetChips() {
+        const box = document.getElementById('newTodoTargetBox');
+        if (box) box.classList.toggle('hidden', !!editingTodoId);
+        document.querySelectorAll('[data-todo-target]').forEach(btn => {
+          const on = !!newTodoTargets[btn.dataset.todoTarget];
+          btn.classList.toggle('on', on);
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+      }
+
+      document.querySelectorAll('[data-todo-target]').forEach(btn => {
+        onTap(btn, () => {
+          if (editingTodoId) return;
+          const k = btn.dataset.todoTarget;
+          newTodoTargets[k] = !newTodoTargets[k];
+          setTodoTargetNotice('');
+          syncTodoTargetChips();
+        });
+      });
 
       function resetTodoForm() {
         editingTodoId = null;
@@ -4873,7 +5302,11 @@
         document.getElementById('addTodoBtn').textContent = '추가';
         document.getElementById('cancelEditTodoBtn').classList.add('hidden');
         newTodoDays = [1, 2, 3, 4, 5, 6, 0];
+        newTodoTargets = { hyunwoo: activeKid !== 'haeri', haeri: activeKid === 'haeri' };
+        clearTimeout(todoNoticeTimer);
+        setTodoTargetNotice('');
         syncDayChips();
+        syncTodoTargetChips();
       }
 
       function syncDayChips() {
@@ -4934,6 +5367,8 @@
             document.getElementById('newTodoText').value = target.text || '';
             newTodoDays = (Array.isArray(target.days) && target.days.length) ? [...target.days] : [1, 2, 3, 4, 5, 6, 0];
             syncDayChips();
+            setTodoTargetNotice('');
+            syncTodoTargetChips();
             document.getElementById('addTodoBtn').textContent = '수정 저장';
             document.getElementById('cancelEditTodoBtn').classList.remove('hidden');
           });
@@ -4974,12 +5409,42 @@
         const icon = (eInp.value || '').trim() || '📝';
         const text = (tInp.value || '').trim();
         if (!text) return;
-        const prefix = activeKid === 'hyunwoo' ? 'fd2_hw_todo_' : 'fd2_hr_todo_';
-        const id = editingTodoId || ('td_' + Date.now());
-        saveItemByKey(prefix, { id, icon, text, days: [...newTodoDays] });
+        if (editingTodoId) {
+          // 기존 항목 수정은 지금 보고 있는 아이 한 명에게만 저장
+          const prefix = activeKid === 'hyunwoo' ? 'fd2_hw_todo_' : 'fd2_hr_todo_';
+          saveItemByKey(prefix, { id: editingTodoId, icon, text, days: [...newTodoDays] });
+          resetTodoForm();
+          renderEditList();
+          renderStudyGrid();
+          return;
+        }
+        const targets = ['hyunwoo', 'haeri'].filter(k => newTodoTargets[k]);
+        if (!targets.length) {
+          setTodoTargetNotice('👦 현우나 👧 해리를 한 명 이상 선택해 주세요.');
+          return;
+        }
+        const usedIds = new Set();
+        ['hyunwoo', 'haeri'].forEach(k => {
+          const pfx = k === 'hyunwoo' ? 'fd2_hw_todo_' : 'fd2_hr_todo_';
+          getStudyList(k).forEach(it => usedIds.add(it.id));
+          (lsGetJSON(pfx + '_deleted', []) || []).forEach(id => usedIds.add(id));
+        });
+        const base = Date.now();
+        targets.forEach((k, idx) => {
+          let n = base + idx;
+          while (usedIds.has('td_' + n)) n += 1;
+          const id = 'td_' + n;
+          usedIds.add(id);
+          const prefix = k === 'hyunwoo' ? 'fd2_hw_todo_' : 'fd2_hr_todo_';
+          saveItemByKey(prefix, { id, icon, text, days: [...newTodoDays] });
+        });
+        const names = targets.map(k => (k === 'hyunwoo' ? '현우' : '해리'));
         resetTodoForm();
         renderEditList();
         renderStudyGrid();
+        setTodoTargetNotice(`✅ ${names.join('·')} 할 일에 추가했어요!`, true);
+        clearTimeout(todoNoticeTimer);
+        todoNoticeTimer = setTimeout(() => { setTodoTargetNotice(''); }, 2600);
       }
 
       ['newTodoEmoji', 'newTodoText'].forEach(fid => {
@@ -6729,6 +7194,1695 @@
       tick();
       setInterval(tick, 1000);
       fdSyncInit();
+    })();
+  </script>
+
+
+
+  <!-- ✍️ 해리 받아쓰기 따라쓰기 모달 -->
+  <div class="hatch-modal" id="fdTraceModal" role="dialog" aria-modal="true" aria-label="해리 받아쓰기 따라쓰기">
+    <div class="fdt-box" id="fdTraceBox">
+      <section class="fdt-head" id="fdTraceHead">
+        <div class="fdt-head-top">
+          <div class="fdt-head-titles">
+            <h3 class="fdt-title" id="fdTraceTitle">✍️ 해리 받아쓰기 따라쓰기</h3>
+            <div class="fdt-sub" id="fdTraceSub">회색 글씨를 따라 검게 채워요</div>
+          </div>
+          <div class="trace-count" id="fdTraceCount">1 / 10</div>
+          <button type="button" class="fdt-close" id="fdTraceCloseBtn" aria-label="닫기">✕</button>
+        </div>
+        <div class="trace-tiles" id="fdTraceTiles"></div>
+      </section>
+
+      <section class="fdt-empty hidden" id="fdTraceEmpty">
+        <div style="font-size:44px;line-height:1;">✍️</div>
+        <div class="fdt-empty-title">아직 따라쓰기 단어가 없어요</div>
+        <div class="fdt-empty-desc">7살 받아쓰기에서 결과를 보내면 다음 회차 10단어가<br />여기에 자동으로 들어와요.</div>
+      </section>
+
+      <section class="trace-card" id="fdTraceCard">
+        <div class="trace-topline">
+          <div class="trace-num" id="fdTraceNum">1</div>
+          <div class="trace-word" id="fdTraceWord">뒷자리</div>
+          <div class="fdt-tag" id="fdTraceTag">새 단어</div>
+          <div class="trace-prog" id="fdTraceProg">1/3번째 글자 · 1/5획</div>
+        </div>
+        <div class="trace-canvas-wrap" id="fdTraceCanvasWrap">
+          <canvas id="fdTraceCanvas" aria-label="따라쓰기 캔버스"></canvas>
+          <div class="trace-toast" id="fdTraceToast"></div>
+          <div class="trace-praise" id="fdTracePraise">잘했어요! ⭐</div>
+        </div>
+        <div class="trace-buttons">
+          <button type="button" class="tbtn" id="fdTraceResetBtn">↩️ 지우고 다시</button>
+          <button type="button" class="tbtn" id="fdTraceHintBtn">💡 획순 보기</button>
+        </div>
+        <div class="trace-nav">
+          <button type="button" class="tbtn" id="fdTracePrevBtn">◀ 이전</button>
+          <button type="button" class="tbtn" id="fdTraceNextBtn">다음 ▶</button>
+        </div>
+      </section>
+
+      <section class="done-card" id="fdTraceDoneCard" hidden>
+        <div class="done-stars">⭐⭐⭐⭐⭐⭐⭐⭐⭐⭐</div>
+        <h2 class="done-title" id="fdTraceDoneTitle">🎉 1~10번 따라쓰기 완성!</h2>
+        <div class="done-desc">10문제를 모두 따라 썼어요. 정말 잘했어요!</div>
+        <div class="done-btns">
+          <button type="button" class="tbtn primary" id="fdTraceRestartBtn">처음부터 다시 연습하기</button>
+          <button type="button" class="tbtn" id="fdTraceDoneCloseBtn">닫기</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    /* ───────── ✍️ 해리 받아쓰기 따라쓰기 모달 (7살 받아쓰기 TRACE-ENGINE 이식) ───────── */
+    (function () {
+/* TRACE-ENGINE-START */
+      /* 한글 음절 → 표준 획순 획 목록. 실제 한글 폰트(Jua) 글리프에 맞춰 자동 정렬한다.
+         모든 좌표는 [x, y] (0~1 정규화 셀, 왼→오른쪽, 위→아래). */
+      var HANGUL_CHOSEONG = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+      var HANGUL_JUNGSEONG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
+      var HANGUL_JONGSEONG = ['', 'ㄱ', 'ㄲ', 'ㄳ', 'ㄴ', 'ㄵ', 'ㄶ', 'ㄷ', 'ㄹ', 'ㄺ', 'ㄻ', 'ㄼ', 'ㄽ', 'ㄾ', 'ㄿ', 'ㅀ', 'ㅁ', 'ㅂ', 'ㅄ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+      var TRACE_VERTICAL = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅣ';
+      var TRACE_HORIZONTAL = 'ㅗㅛㅜㅠㅡ';
+      var TRACE_COMPOUND = 'ㅘㅙㅚㅝㅞㅟㅢ';
+      var TRACE_COMPOUND_SPLIT = {
+        'ㅘ': ['ㅗ', 'ㅏ'], 'ㅙ': ['ㅗ', 'ㅐ'], 'ㅚ': ['ㅗ', 'ㅣ'],
+        'ㅝ': ['ㅜ', 'ㅓ'], 'ㅞ': ['ㅜ', 'ㅔ'], 'ㅟ': ['ㅜ', 'ㅣ'], 'ㅢ': ['ㅡ', 'ㅣ']
+      };
+      var TRACE_DOUBLE = { 'ㄲ': 'ㄱ', 'ㄸ': 'ㄷ', 'ㅃ': 'ㅂ', 'ㅆ': 'ㅅ', 'ㅉ': 'ㅈ' };
+      var TRACE_COMPOUND_FINAL_SPLIT = {
+        'ㄳ': ['ㄱ', 'ㅅ'], 'ㄵ': ['ㄴ', 'ㅈ'], 'ㄶ': ['ㄴ', 'ㅎ'],
+        'ㄺ': ['ㄹ', 'ㄱ'], 'ㄻ': ['ㄹ', 'ㅁ'], 'ㄼ': ['ㄹ', 'ㅂ'], 'ㄽ': ['ㄹ', 'ㅅ'],
+        'ㄾ': ['ㄹ', 'ㅌ'], 'ㄿ': ['ㄹ', 'ㅍ'], 'ㅀ': ['ㄹ', 'ㅎ'], 'ㅄ': ['ㅂ', 'ㅅ']
+      };
+
+      var TRACE_FONT_FAMILY = '"Jua", "Pretendard", sans-serif';
+      var TRACE_F_CELL = 0.97;      /* 글리프 글자 크기 / 캔버스 안쪽 셀 크기 */
+      var TRACE_T = 0.121;          /* Jua 글리프 획 두께 (셀 단위) */
+      var TRACE_GRID = 128;         /* 글리프 마스크·정렬 격자 해상도 */
+      var TRACE_BRUSH = 0.150;      /* 따라쓴 획 채우기 붓 두께 (셀 단위, ≈1.25×TRACE_T) */
+      var TRACE_FIT_STEPS = [0.045, 0.028, 0.018, 0.011, 0.006];
+      var TRACE_SAMPLE_CELL = (TRACE_T / 2) * 0.45;
+
+      /* ── 기하 헬퍼 ── */
+      function traceBez(p0, p1, p2, n) {
+        var out = [];
+        for (var i = 0; i <= n; i++) {
+          var t = i / n, u = 1 - t;
+          out.push([
+            u * u * p0[0] + 2 * t * u * p1[0] + t * t * p2[0],
+            u * u * p0[1] + 2 * t * u * p1[1] + t * t * p2[1]
+          ]);
+        }
+        return out;
+      }
+
+      /* 초타원(둥근 사각형에 가까운 타원) — 12시에서 시작해 시계 반대 방향(위→왼→아래→오른) */
+      function traceSuperellipse(cx, cy, rx, ry, e, steps) {
+        var pts = [];
+        for (var i = 0; i <= steps; i++) {
+          var a = 2 * Math.PI * i / steps;
+          var s = Math.sin(a), c = Math.cos(a);
+          var xs = Math.pow(Math.abs(s), 2.0 / e) * (s >= 0 ? 1 : -1);
+          var yc = Math.pow(Math.abs(c), 2.0 / e) * (c >= 0 ? 1 : -1);
+          pts.push([cx - rx * xs, cy - ry * yc]);
+        }
+        return pts;
+      }
+
+      /* 자음 기본 획 — b = [x0,y0,x1,y1] 글자 잉크 박스 */
+      function traceConsStrokes(ch, b) {
+        var x0 = b[0], y0 = b[1], x1 = b[2], y1 = b[3];
+        var ix0 = x0 + TRACE_T / 2, iy0 = y0 + TRACE_T / 2, ix1 = x1 - TRACE_T / 2, iy1 = y1 - TRACE_T / 2;
+        var icy = (iy0 + iy1) / 2, icx = (ix0 + ix1) / 2;
+        var rx = ix1 - ix0, ry = iy1 - iy0;
+        if (ch === 'ㄱ') return [[[ix0, iy0], [ix1, iy0], [ix1, iy1]]];
+        if (ch === 'ㄴ') return [[[ix0, iy0], [ix0, iy1], [ix1, iy1]]];
+        if (ch === 'ㄷ') return [[[ix0, iy0], [ix1, iy0]], [[ix0, iy0], [ix0, iy1], [ix1, iy1]]];
+        if (ch === 'ㄹ') return [[[ix0, iy0], [ix1, iy0], [ix1, icy]], [[ix0, icy], [ix1, icy]], [[ix0, icy], [ix0, iy1], [ix1, iy1]]];
+        if (ch === 'ㅁ') return [[[ix0, iy0], [ix0, iy1]], [[ix0, iy0], [ix1, iy0], [ix1, iy1]], [[ix0, iy1], [ix1, iy1]]];
+        if (ch === 'ㅂ') return [[[ix0, iy0], [ix0, iy1]], [[ix1, iy0], [ix1, iy1]], [[ix0, icy], [ix1, icy]], [[ix0, iy1], [ix1, iy1]]];
+        if (ch === 'ㅅ') {
+          var cl = [icx - 0.065 * rx, iy0 + 0.57 * ry];
+          var cr = [icx + 0.065 * rx, iy0 + 0.57 * ry];
+          return [traceBez([icx, iy0], cl, [ix0, iy1], 10), traceBez([icx, iy0], cr, [ix1, iy1], 10)];
+        }
+        if (ch === 'ㅇ') {
+          return [traceSuperellipse(icx, icy, Math.max(0.001, rx / 2), Math.max(0.001, ry / 2), 2.5, 44)];
+        }
+        if (ch === 'ㅈ') {
+          var jl = [icx - 0.065 * rx, iy0 + 0.57 * ry];
+          var jr = [icx + 0.065 * rx, iy0 + 0.57 * ry];
+          return [[[ix0, iy0], [ix1, iy0]], traceBez([icx, iy0], jl, [ix0, iy1], 10), traceBez([icx, iy0], jr, [ix1, iy1], 10)];
+        }
+        if (ch === 'ㅊ') {
+          var barY = iy0 + 0.215 * ry;
+          var apexY = iy0 + 0.42 * ry;
+          var cl2 = [icx - 0.065 * rx, apexY + 0.50 * (iy1 - apexY)];
+          var cr2 = [icx + 0.065 * rx, apexY + 0.50 * (iy1 - apexY)];
+          return [[[icx, iy0], [icx, iy0 + 0.03]], [[ix0, barY], [ix1, barY]],
+            traceBez([icx, apexY], cl2, [ix0, iy1], 10), traceBez([icx, apexY], cr2, [ix1, iy1], 10)];
+        }
+        if (ch === 'ㅋ') return [[[ix0, iy0], [ix1, iy0], [ix1, iy1]], [[ix0, icy], [ix1, icy]]];
+        if (ch === 'ㅌ') return [[[ix0, iy0], [ix1, iy0]], [[ix0, icy], [ix1, icy]], [[ix0, iy0], [ix0, iy1], [ix1, iy1]]];
+        if (ch === 'ㅍ') {
+          return [[[ix0, iy0], [ix1, iy0]], [[ix0 + 0.21 * rx, iy0], [ix0 + 0.21 * rx, iy1]],
+            [[ix0 + 0.79 * rx, iy0], [ix0 + 0.79 * rx, iy1]], [[ix0, iy1], [ix1, iy1]]];
+        }
+        if (ch === 'ㅎ') {
+          var w = x1 - x0, h = y1 - y0;
+          var hbarY = iy0 + 0.21 * (iy1 - iy0);
+          var ow = 0.88 * w, oh = 0.60 * h;
+          var orx = (ow - TRACE_T) / 2, ory = (oh - TRACE_T) / 2;
+          var ocy = y0 + 0.40 * h + oh / 2;
+          return [[[icx, iy0], [icx, iy0 + 0.03]], [[ix0, hbarY], [ix1, hbarY]],
+            traceSuperellipse(icx, ocy, orx, ory, 2.5, 44)];
+        }
+        return [];
+      }
+
+      /* 모음 획 — tf: 가로 짧은 획의 세로 위치(0~1) */
+      function traceVowelStrokes(ch, b, tf) {
+        var x0 = b[0], y0 = b[1], x1 = b[2], y1 = b[3];
+        var ix0 = x0 + TRACE_T / 2, iy0 = y0 + TRACE_T / 2, ix1 = x1 - TRACE_T / 2, iy1 = y1 - TRACE_T / 2;
+        var w = x1 - x0, h = y1 - y0;
+        var cx = (x0 + x1) / 2;
+        if (ch === 'ㅏ') {
+          var tya = y0 + 0.47 * h;
+          return [[[ix0, iy0], [ix0, iy1]], [[ix0, tya], [ix1, tya]]];
+        }
+        if (ch === 'ㅑ') {
+          return [[[ix0, iy0], [ix0, iy1]], [[ix0, y0 + 0.34 * h], [ix1, y0 + 0.34 * h]], [[ix0, y0 + 0.655 * h], [ix1, y0 + 0.655 * h]]];
+        }
+        if (ch === 'ㅓ') {
+          var tyo = y0 + (tf || 0.47) * h;
+          return [[[ix0, tyo], [ix1, tyo]], [[ix1, iy0], [ix1, iy1]]];
+        }
+        if (ch === 'ㅕ') {
+          return [[[ix0, y0 + 0.34 * h], [ix1, y0 + 0.34 * h]], [[ix0, y0 + 0.655 * h], [ix1, y0 + 0.655 * h]], [[ix1, iy0], [ix1, iy1]]];
+        }
+        if (ch === 'ㅣ') return [[[cx, iy0], [cx, iy1]]];
+        if (ch === 'ㅐ') {
+          var tyae = y0 + (tf || 0.48) * h;
+          return [[[ix0, iy0], [ix0, iy1]], [[ix0, tyae], [ix1, tyae]], [[ix1, iy0], [ix1, iy1]]];
+        }
+        if (ch === 'ㅒ') {
+          return [[[ix0, iy0], [ix0, iy1]], [[ix0, y0 + 0.34 * h], [ix1, y0 + 0.34 * h]], [[ix0, y0 + 0.655 * h], [ix1, y0 + 0.655 * h]], [[ix1, iy0], [ix1, iy1]]];
+        }
+        if (ch === 'ㅔ') {
+          var tye = y0 + (tf || 0.48) * h;
+          var v1 = ix0 + 0.45 * (ix1 - ix0);
+          return [[[ix0, tye], [v1, tye]], [[v1, iy0], [v1, iy1]], [[ix1, iy0], [ix1, iy1]]];
+        }
+        if (ch === 'ㅖ') {
+          var v1b = ix0 + 0.45 * (ix1 - ix0);
+          return [[[ix0, y0 + 0.34 * h], [v1b, y0 + 0.34 * h]], [[ix0, y0 + 0.655 * h], [v1b, y0 + 0.655 * h]], [[v1b, iy0], [v1b, iy1]], [[ix1, iy0], [ix1, iy1]]];
+        }
+        if (ch === 'ㅗ') return [[[cx, iy0], [cx, iy1]], [[ix0, iy1], [ix1, iy1]]];
+        if (ch === 'ㅛ') {
+          var o1 = 0.20 * (ix1 - ix0);
+          return [[[cx - o1, iy0], [cx - o1, iy1]], [[cx + o1, iy0], [cx + o1, iy1]], [[ix0, iy1], [ix1, iy1]]];
+        }
+        if (ch === 'ㅜ') return [[[ix0, iy0], [ix1, iy0]], [[cx, iy0], [cx, iy1]]];
+        if (ch === 'ㅠ') {
+          var o2 = 0.257 * (ix1 - ix0);
+          return [[[ix0, iy0], [ix1, iy0]], [[cx - o2, iy0], [cx - o2, iy1]], [[cx + o2, iy0], [cx + o2, iy1]]];
+        }
+        if (ch === 'ㅡ') return [[[ix0, (y0 + y1) / 2], [ix1, (y0 + y1) / 2]]];
+        return [];
+      }
+
+      function traceElemStrokes(el, box) {
+        var b = box || el.box;
+        if (el.kind === 'cons') return traceConsStrokes(el.ch, b);
+        return traceVowelStrokes(el.ch, b, el.tf);
+      }
+
+      function traceSplitBox(b, gap) {
+        var x0 = b[0], y0 = b[1], x1 = b[2], y1 = b[3];
+        var w = x1 - x0, mid = (x0 + x1) / 2, g = (gap || 0.02) * w;
+        return [[x0, y0, mid - g / 2, y1], [mid + g / 2, y0, x1, y1]];
+      }
+
+      /* 음절 구성 요소(초성 1~2개, 중성 1~2개, 종성 0~2개)와 초기 박스 */
+      function traceElementList(ch, ib) {
+        var code = ch.charCodeAt(0) - 0xAC00;
+        if (code < 0 || code > 11171) return [];
+        var cho = HANGUL_CHOSEONG.charAt(Math.floor(code / 588));
+        var jung = HANGUL_JUNGSEONG.charAt(Math.floor((code % 588) / 28));
+        var jong = HANGUL_JONGSEONG[code % 28];
+        var ix0 = ib[0], iy0 = ib[1], ix1 = ib[2], iy1 = ib[3];
+        var W = ix1 - ix0, H = iy1 - iy0;
+        function R(fx0, fy0, fx1, fy1) {
+          return [ix0 + fx0 * W, iy0 + fy0 * H, ix0 + fx1 * W, iy0 + fy1 * H];
+        }
+        var elems = [];
+        function addBoxAs(chr, box) {
+          if (chr.length === 1 && TRACE_DOUBLE[chr]) {
+            var sp = traceSplitBox(box);
+            elems.push({ kind: 'cons', ch: TRACE_DOUBLE[chr], box: sp[0] });
+            elems.push({ kind: 'cons', ch: TRACE_DOUBLE[chr], box: sp[1] });
+          } else {
+            elems.push({ kind: 'cons', ch: chr, box: box });
+          }
+        }
+        function addJong(box) {
+          if (!jong) return;
+          if (TRACE_COMPOUND_FINAL_SPLIT[jong]) {
+            var pair = TRACE_COMPOUND_FINAL_SPLIT[jong];
+            var sp = traceSplitBox(box);
+            elems.push({ kind: 'cons', ch: pair[0], box: sp[0] });
+            elems.push({ kind: 'cons', ch: pair[1], box: sp[1] });
+          } else {
+            addBoxAs(jong, box);
+          }
+        }
+        function addJungSingle(box) {
+          elems.push({ kind: 'vowel', ch: jung, box: box });
+        }
+        function addJungCompound(hbox, vbox) {
+          var pair = TRACE_COMPOUND_SPLIT[jung];
+          elems.push({ kind: 'vowel', ch: pair[0], box: hbox });
+          elems.push({ kind: 'vowel', ch: pair[1], box: vbox });
+        }
+
+        if (TRACE_VERTICAL.indexOf(jung) >= 0) {
+          var leftTick = 'ㅓㅕㅔㅖ'.indexOf(jung) >= 0;
+          if (jong) {
+            addBoxAs(cho, R(0.00, 0.00, 0.64, 0.56));
+            addJungSingle(R(leftTick ? 0.56 : 0.63, 0.00, 1.00, 0.59));
+            addJong(R(0.04, 0.61, 0.96, 1.00));
+          } else if (leftTick) {
+            addBoxAs(cho, R(0.00, 0.00, 0.48, 1.00));
+            addJungSingle(R(0.36, 0.00, 1.00, 1.00));
+          } else {
+            addBoxAs(cho, R(0.00, 0.00, 0.62, 1.00));
+            addJungSingle(R(0.63, 0.00, 1.00, 1.00));
+          }
+        } else if (TRACE_HORIZONTAL.indexOf(jung) >= 0) {
+          if (jong) {
+            var hy = (jung === 'ㅗ' || jung === 'ㅛ') ? 0.30 : ((jung === 'ㅜ' || jung === 'ㅠ') ? 0.40 : 0.42);
+            var hy1 = jung === 'ㅡ' ? 0.58 : 0.60;
+            addBoxAs(cho, R(0.08, 0.00, 0.92, 0.40));
+            addJungSingle(R(0.00, hy, 1.00, hy1));
+            addJong(R(0.06, 0.60, 0.94, 1.00));
+          } else {
+            addBoxAs(cho, R(0.07, 0.00, 0.93, 0.56));
+            addJungSingle(R(0.00, 0.60, 1.00, 1.00));
+          }
+        } else {
+          var hp = TRACE_COMPOUND_SPLIT[jung];
+          var hch = hp[0], vch = hp[1];
+          if (jong) {
+            var chy = (hch === 'ㅗ' || hch === 'ㅛ') ? 0.30 : ((hch === 'ㅜ' || hch === 'ㅠ') ? 0.40 : 0.60);
+            var chy1 = hch === 'ㅡ' ? 0.76 : 0.60;
+            addBoxAs(cho, R(0.03, 0.00, 0.64, 0.42));
+            addJungCompound(R(0.00, chy, 0.72, chy1), R(0.64, 0.00, 1.00, 0.62));
+            addJong(R(0.06, 0.62, 0.96, 1.00));
+          } else {
+            var hbox;
+            if (hch === 'ㅗ' || hch === 'ㅛ') hbox = R(0.00, 0.44, 0.72, 0.93);
+            else if (hch === 'ㅜ' || hch === 'ㅠ') hbox = R(0.00, 0.53, 0.74, 0.99);
+            else hbox = R(0.00, 0.70, 0.76, 0.90);
+            var vx0 = (vch === 'ㅐ' || vch === 'ㅒ' || vch === 'ㅔ' || vch === 'ㅖ') ? 0.62 : (vch === 'ㅏ' ? 0.66 : 0.62);
+            addBoxAs(cho, R(0.03, 0.00, 0.68, 0.55));
+            addJungCompound(hbox, R(vx0, 0.00, 1.00, 1.00));
+            if ((vch === 'ㅓ' || vch === 'ㅔ') && (hch === 'ㅜ' || hch === 'ㅠ')) elems[elems.length - 1].tf = 0.80;
+            else if (vch === 'ㅐ' && (hch === 'ㅗ' || hch === 'ㅛ')) elems[elems.length - 1].tf = 0.50;
+          }
+        }
+        return elems;
+      }
+
+      /* ── 글리프 측정·마스크 ── */
+      var traceMeasureCanvas = null;
+      var traceGridCanvas = null;
+
+      function traceMeasureGlyph(ch) {
+        if (!traceMeasureCanvas) traceMeasureCanvas = document.createElement('canvas');
+        traceMeasureCanvas.width = 8; traceMeasureCanvas.height = 8;
+        var ctx = traceMeasureCanvas.getContext('2d');
+        if (!ctx) return { cxE: 0, cyE: 0 };
+        try {
+          ctx.font = '200px ' + TRACE_FONT_FAMILY;
+          var m = ctx.measureText(ch);
+          var l = m.actualBoundingBoxLeft, r = m.actualBoundingBoxRight;
+          var a = m.actualBoundingBoxAscent, d = m.actualBoundingBoxDescent;
+          if (isFinite(l) && isFinite(r) && isFinite(a) && isFinite(d) && (r - l) > 20) {
+            return { cxE: (r - l) / 2 / 200, cyE: (d - a) / 2 / 200 };
+          }
+        } catch (e) {}
+        return { cxE: 0, cyE: 0 };
+      }
+
+      function traceGlyphGrid(ch, off) {
+        var G = TRACE_GRID;
+        if (!traceGridCanvas) traceGridCanvas = document.createElement('canvas');
+        var c = traceGridCanvas;
+        if (c.width !== G || c.height !== G) { c.width = G; c.height = G; }
+        var x = c.getContext('2d');
+        x.setTransform(1, 0, 0, 1, 0, 0);
+        x.clearRect(0, 0, G, G);
+        var F = TRACE_F_CELL * G;
+        x.font = F + 'px ' + TRACE_FONT_FAMILY;
+        x.textAlign = 'left';
+        x.textBaseline = 'alphabetic';
+        x.fillStyle = '#000000';
+        x.fillText(ch, G / 2 - off.cxE * F, G / 2 - off.cyE * F);
+        var data = x.getImageData(0, 0, G, G).data;
+        var B = new Uint8Array(G * G);
+        var minx = G, maxx = -1, miny = G, maxy = -1, area = 0;
+        for (var i = 0, p = 3; i < B.length; i++, p += 4) {
+          if (data[p] > 127) {
+            B[i] = 1; area++;
+            var xx = i % G, yy = (i - xx) / G;
+            if (xx < minx) minx = xx;
+            if (xx > maxx) maxx = xx;
+            if (yy < miny) miny = yy;
+            if (yy > maxy) maxy = yy;
+          }
+        }
+        return { B: B, area: area, minx: minx, maxx: maxx, miny: miny, maxy: maxy };
+      }
+
+      var traceGlyphPrepCache = {};
+      function tracePrepareGlyph(ch) {
+        var cached = traceGlyphPrepCache[ch];
+        if (cached) return cached;
+        var off = traceMeasureGlyph(ch);
+        var g = traceGlyphGrid(ch, off);
+        for (var k = 0; k < 2; k++) {
+          if (g.maxx < 0) break;
+          var bx = (g.minx + g.maxx + 1) / 2 / TRACE_GRID;
+          var by = (g.miny + g.maxy + 1) / 2 / TRACE_GRID;
+          var dx = bx - 0.5, dy = by - 0.5;
+          if (Math.abs(dx) < 0.003 && Math.abs(dy) < 0.003) break;
+          off = { cxE: off.cxE + dx / TRACE_F_CELL, cyE: off.cyE + dy / TRACE_F_CELL };
+          g = traceGlyphGrid(ch, off);
+        }
+        var res = {
+          ch: ch, off: off, B: g.B, area: g.area,
+          ib: [g.minx / TRACE_GRID, g.miny / TRACE_GRID, (g.maxx + 1) / TRACE_GRID, (g.maxy + 1) / TRACE_GRID]
+        };
+        traceGlyphPrepCache[ch] = res;
+        return res;
+      }
+
+      /* ── 정렬용 붓 마스크 ── */
+      var traceDiskCache = null;
+      function traceDisk() {
+        if (traceDiskCache) return traceDiskCache;
+        var G = TRACE_GRID;
+        var r = TRACE_T / 2 * G;
+        var rmax = Math.ceil(r);
+        var dxs = [], dys = [];
+        for (var dy = -rmax; dy <= rmax; dy++) {
+          for (var dx = -rmax; dx <= rmax; dx++) {
+            if (dx * dx + dy * dy <= r * r) { dxs.push(dx); dys.push(dy); }
+          }
+        }
+        traceDiskCache = { dx: Int16Array.from(dxs), dy: Int16Array.from(dys), n: dxs.length };
+        return traceDiskCache;
+      }
+
+      function traceStampMask(mask, px, py) {
+        var G = TRACE_GRID, d = traceDisk(), dx = d.dx, dy = d.dy, n = d.n;
+        for (var q = 0; q < n; q++) {
+          var xx = px + dx[q], yy = py + dy[q];
+          if (xx >= 0 && xx < G && yy >= 0 && yy < G) mask[yy * G + xx] = 1;
+        }
+      }
+
+      function traceRasterInto(strokes, mask) {
+        var G = TRACE_GRID;
+        var step = TRACE_SAMPLE_CELL * G;
+        for (var s = 0; s < strokes.length; s++) {
+          var pts = strokes[s];
+          if (!pts || !pts.length) continue;
+          var lastx = 1e9, lasty = 1e9;
+          for (var i = 0; i < pts.length - 1; i++) {
+            var ax = pts[i][0] * G, ay = pts[i][1] * G;
+            var bx = pts[i + 1][0] * G, by = pts[i + 1][1] * G;
+            var d = Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay));
+            var cnt = Math.max(1, Math.ceil(d / step));
+            for (var k = 0; k < cnt; k++) {
+              var t = k / cnt;
+              var px = Math.round(ax + (bx - ax) * t), py = Math.round(ay + (by - ay) * t);
+              if (px === lastx && py === lasty) continue;
+              lastx = px; lasty = py;
+              traceStampMask(mask, px, py);
+            }
+          }
+          var lp = pts[pts.length - 1];
+          traceStampMask(mask, Math.round(lp[0] * G), Math.round(lp[1] * G));
+        }
+      }
+
+      var TRACE_FIT_MOVES = [
+        [-1, 0, 0, 0], [1, 0, 0, 0], [0, -1, 0, 0], [0, 1, 0, 0],
+        [0, 0, -1, 0], [0, 0, 1, 0], [0, 0, 0, -1], [0, 0, 0, 1],
+        [-1, 0, -1, 0], [1, 0, 1, 0], [0, -1, 0, -1], [0, 1, 0, 1],
+        [-1, 0, 1, 0], [1, 0, -1, 0], [0, -1, 0, 1], [0, 1, 0, -1]
+      ];
+
+      function traceClampBox(el, b) {
+        var x0 = b[0], y0 = b[1], x1 = b[2], y1 = b[3];
+        var minw = (el.kind === 'vowel' && el.ch === 'ㅣ') ? TRACE_T * 0.55 : 0.04;
+        var minh = (el.kind === 'vowel' && el.ch === 'ㅡ') ? TRACE_T * 0.55 : 0.04;
+        if (x1 - x0 < minw) { var c = (x0 + x1) / 2; x0 = c - minw / 2; x1 = c + minw / 2; }
+        if (y1 - y0 < minh) { var c2 = (y0 + y1) / 2; y0 = c2 - minh / 2; y1 = c2 + minh / 2; }
+        return [x0, y0, x1, y1];
+      }
+
+      /* 실제 폰트 글리프에 맞춰 자음·모음 박스 자동 정렬 */
+      function traceFitSyllable(ch) {
+        var prep = tracePrepareGlyph(ch);
+        var G = TRACE_GRID, N2 = G * G, B = prep.B, areaB = prep.area;
+        var elems = traceElementList(ch, prep.ib);
+        var strokesArr = [], masks = [];
+        for (var i = 0; i < elems.length; i++) {
+          elems[i].box = traceClampBox(elems[i], elems[i].box);
+          var st = traceElemStrokes(elems[i]);
+          strokesArr.push(st);
+          var mk = new Uint8Array(N2);
+          traceRasterInto(st, mk);
+          masks.push(mk);
+        }
+        var cand = new Uint8Array(N2);
+        var base = new Uint8Array(N2);
+        function scoreWith(baseMask, m) {
+          var area = 0, inter = 0;
+          for (var idx = 0; idx < N2; idx++) {
+            if (baseMask[idx] | m[idx]) {
+              area++;
+              if (B[idx]) inter++;
+            }
+          }
+          if (!area || !areaB) return 0;
+          var cov = inter / areaB, prec = inter / area;
+          return (cov + prec) > 0 ? (2 * cov * prec / (cov + prec)) : 0;
+        }
+
+        for (var si = 0; si < TRACE_FIT_STEPS.length; si++) {
+          var step = TRACE_FIT_STEPS[si];
+          for (var iter = 0; iter < 8; iter++) {
+            var improved = false;
+            for (var ei = 0; ei < elems.length; ei++) {
+              var el = elems[ei];
+              base.fill(0);
+              for (var j = 0; j < elems.length; j++) {
+                if (j === ei) continue;
+                var mj = masks[j];
+                for (var q = 0; q < N2; q++) base[q] |= mj[q];
+              }
+              var bestScore = scoreWith(base, masks[ei]);
+              var origBox = el.box;
+              var bestBox = null, bestStrokes = null;
+              for (var mi = 0; mi < TRACE_FIT_MOVES.length; mi++) {
+                var mv = TRACE_FIT_MOVES[mi];
+                var nb = traceClampBox(el, [
+                  origBox[0] + mv[0] * step, origBox[1] + mv[1] * step,
+                  origBox[2] + mv[2] * step, origBox[3] + mv[3] * step
+                ]);
+                if (nb[0] === origBox[0] && nb[1] === origBox[1] && nb[2] === origBox[2] && nb[3] === origBox[3]) continue;
+                var nst = traceElemStrokes(el, nb);
+                cand.fill(0);
+                traceRasterInto(nst, cand);
+                var sc = scoreWith(base, cand);
+                if (sc > bestScore + 1e-7) {
+                  bestScore = sc; bestBox = nb; bestStrokes = nst;
+                }
+              }
+              if (bestBox) {
+                el.box = bestBox;
+                strokesArr[ei] = bestStrokes;
+                masks[ei].fill(0);
+                traceRasterInto(bestStrokes, masks[ei]);
+                improved = true;
+              }
+            }
+            if (!improved) break;
+          }
+        }
+
+        var strokes = [];
+        for (var s = 0; s < strokesArr.length; s++) {
+          for (var t = 0; t < strokesArr[s].length; t++) strokes.push(strokesArr[s][t]);
+        }
+        var geoms = [];
+        for (var gg = 0; gg < strokes.length; gg++) geoms.push(traceGeom(strokes[gg]));
+
+        /* 획별 픽셀 소유권: 잉크 덩어리(연결 요소) 안에서 가장 가까운 획에 픽셀을 배정
+           → 아직 안 쓴 이웃 획으로 채우기가 번지지 않는다 */
+        var samples = [];
+        for (var sk = 0; sk < strokes.length; sk++) {
+          var sp = strokes[sk], arr = [];
+          for (var pi = 0; pi < sp.length - 1; pi++) {
+            var ax = sp[pi][0] * G, ay = sp[pi][1] * G, bx = sp[pi + 1][0] * G, by = sp[pi + 1][1] * G;
+            var dl = Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay));
+            var cn = Math.max(1, Math.ceil(dl / 1.6));
+            for (var kk = 0; kk < cn; kk++) {
+              var tt = kk / cn;
+              arr.push([ax + (bx - ax) * tt, ay + (by - ay) * tt]);
+            }
+          }
+          var ep = sp[sp.length - 1];
+          arr.push([ep[0] * G, ep[1] * G]);
+          samples.push(arr);
+        }
+        /* 잉크 연결 요소 라벨링 */
+        var comp = new Int16Array(N2);
+        var compCount = 0;
+        var stack = new Int32Array(N2);
+        for (var ci0 = 0; ci0 < N2; ci0++) {
+          if (!B[ci0] || comp[ci0]) continue;
+          compCount++;
+          var top = 0;
+          stack[top++] = ci0;
+          comp[ci0] = compCount;
+          while (top > 0) {
+            var cidx = stack[--top];
+            var cx2 = cidx % G, cy2 = (cidx - cx2) / G;
+            for (var oy = -1; oy <= 1; oy++) {
+              for (var ox = -1; ox <= 1; ox++) {
+                var nx = cx2 + ox, ny = cy2 + oy;
+                if (nx < 0 || nx >= G || ny < 0 || ny >= G) continue;
+                var ni = ny * G + nx;
+                if (B[ni] && !comp[ni]) { comp[ni] = compCount; stack[top++] = ni; }
+              }
+            }
+          }
+        }
+        /* 획 → 주요 연결 요소 */
+        var strokeComp = new Int16Array(strokes.length);
+        for (var sk3 = 0; sk3 < samples.length; sk3++) {
+          var votes = {}, bestC = 0, bestV = 0, sa3 = samples[sk3];
+          for (var qi2 = 0; qi2 < sa3.length; qi2++) {
+            var sx = Math.round(sa3[qi2][0]), sy = Math.round(sa3[qi2][1]);
+            var cid = (sx >= 0 && sx < G && sy >= 0 && sy < G) ? comp[sy * G + sx] : 0;
+            if (!cid) {
+              for (var rr = 1; rr <= 2 && !cid; rr++) {
+                for (var oyy = -rr; oyy <= rr && !cid; oyy++) {
+                  for (var oxx = -rr; oxx <= rr && !cid; oxx++) {
+                    var nx2 = sx + oxx, ny2 = sy + oyy;
+                    if (nx2 >= 0 && nx2 < G && ny2 >= 0 && ny2 < G && B[ny2 * G + nx2]) cid = comp[ny2 * G + nx2];
+                  }
+                }
+              }
+            }
+            if (cid) {
+              votes[cid] = (votes[cid] || 0) + 1;
+              if (votes[cid] > bestV) { bestV = votes[cid]; bestC = cid; }
+            }
+          }
+          strokeComp[sk3] = bestC;
+        }
+        var compStrokes = {};
+        for (var sk4 = 0; sk4 < strokes.length; sk4++) {
+          var ccid = strokeComp[sk4];
+          if (!ccid) continue;
+          if (!compStrokes[ccid]) compStrokes[ccid] = [];
+          compStrokes[ccid].push(sk4);
+        }
+        var strokeMap = new Uint8Array(N2);
+        for (var idx = 0; idx < N2; idx++) {
+          if (!B[idx]) continue;
+          var px = idx % G, py = (idx - px) / G;
+          var cand2 = compStrokes[comp[idx]];
+          var list = (cand2 && cand2.length) ? cand2 : null;
+          var bestD = 1e18, bestI = 0;
+          if (list) {
+            for (var li = 0; li < list.length; li++) {
+              var sk5 = list[li], sa5 = samples[sk5];
+              for (var q5 = 0; q5 < sa5.length; q5++) {
+                var ddx = sa5[q5][0] - px, ddy = sa5[q5][1] - py;
+                var d2 = ddx * ddx + ddy * ddy;
+                if (d2 < bestD) { bestD = d2; bestI = sk5; }
+              }
+            }
+          } else {
+            for (var sk6 = 0; sk6 < samples.length; sk6++) {
+              var sa6 = samples[sk6];
+              for (var q6 = 0; q6 < sa6.length; q6++) {
+                var ddx6 = sa6[q6][0] - px, ddy6 = sa6[q6][1] - py;
+                var d26 = ddx6 * ddx6 + ddy6 * ddy6;
+                if (d26 < bestD) { bestD = d26; bestI = sk6; }
+              }
+            }
+          }
+          strokeMap[idx] = bestI + 1;
+        }
+        return { ch: ch, off: prep.off, strokes: strokes, geoms: geoms, strokeMap: strokeMap };
+      }
+
+      var traceModelCache = {};
+      function traceGetModel(ch) {
+        var m = traceModelCache[ch];
+        if (m) return m;
+        m = traceFitSyllable(ch);
+        traceModelCache[ch] = m;
+        return m;
+      }
+      function traceResetModelCache() {
+        traceModelCache = {};
+        traceGlyphPrepCache = {};
+      }
+      /* TRACE-ENGINE-END */
+
+      function fdtActive() { return traceState.open === true; }
+
+      var TRACE_PAD = 0.05;
+      var TRACE_START_RADIUS = 0.17;
+      var TRACE_TOLERANCE = 0.14;
+      var TRACE_DONE_FRAC = 0.70;
+      var TRACE_MAX_STEP = 0.32;
+
+      var traceState = {
+        inited: false,
+        open: false,
+        sig: '',
+        set: null,
+        wordIdx: 0,
+        sylIdx: 0,
+        ch: '',
+        model: null,
+        maskCanvas: null,
+        claimCanvas: null,
+        claimImage: null,
+        claimFor: -1,
+        fontsReady: false,
+        wp: {},
+        strokes: [],
+        geoms: [],
+        strokeIdx: 0,
+        prog: 0,
+        dragging: false,
+        pointerId: null,
+        finished: false,
+        advTimer: null,
+        toastTimer: null,
+        praiseTimer: null,
+        hintStart: 0,
+        hintUntil: 0,
+        glowUntil: 0,
+        rafId: 0,
+        audio: null,
+        actx: null,
+        mode: 'single',        /* 'single': 한 글자씩 / 'word': 태블릿 가로에서 단어 전체를 한 줄로 */
+        wordModels: [],
+        wordSylCount: 1,
+        canvasW: 0,
+        canvasH: 0
+      };
+
+      /* 태블릿 가로에서는 단어의 모든 글자를 한 줄에 보여 준다 */
+      var traceWideQuery = null;
+      try {
+        if (window.matchMedia) traceWideQuery = window.matchMedia('(min-width: 768px) and (orientation: landscape) and (min-height: 480px)');
+      } catch (e) {}
+      function traceWantsWide() {
+        return !!(traceWideQuery && traceWideQuery.matches);
+      }
+      function traceLayoutCanvas() {
+        var cv = document.getElementById('fdTraceCanvas');
+        var wrap = document.getElementById('fdTraceCanvasWrap');
+        if (!cv || !wrap) return;
+        if (traceState.mode !== 'word') {
+          if (cv.style.width || cv.style.height) {
+            cv.style.width = '';
+            cv.style.height = '';
+            traceState.canvasW = 0;
+            traceState.canvasH = 0;
+          }
+          return;
+        }
+        var n = Math.max(1, traceState.wordSylCount || 1);
+        var availW = wrap.clientWidth - 2;
+        var availH = wrap.clientHeight - 2;
+        if (availW < 120 || availH < 120) return;
+        var cell = Math.floor(Math.min(availH, availW / n));
+        if (cell < 80) cell = 80;
+        var w = cell * n, h = cell;
+        if (traceState.canvasW !== w || traceState.canvasH !== h) {
+          cv.style.width = w + 'px';
+          cv.style.height = h + 'px';
+          traceState.canvasW = w;
+          traceState.canvasH = h;
+        }
+      }
+      function traceCheckMode() {
+        if (!traceState.inited) return;
+        var mode = traceWantsWide() ? 'word' : 'single';
+        if (mode !== traceState.mode) {
+          traceState.mode = mode;
+          if (fdtActive()) {
+            traceClearAdvance();
+            traceHidePraise();
+            traceState.dragging = false;
+            traceState.pointerId = null;
+            traceLoadSyllable();
+          }
+        } else if (fdtActive()) {
+          traceLayoutCanvas();
+          traceDraw();
+        }
+      }
+
+      function traceNow() {
+        return (window.performance && performance.now) ? performance.now() : Date.now();
+      }
+
+      function traceStorageKey(round) { return 'fd_trace_progress_' + round; }
+      function traceSyllablesOf(word) { return Array.from(String(word || '')); }
+      function traceWordObj() { return traceState.set ? traceState.set.words[traceState.wordIdx] : null; }
+      function traceSetSig(set) {
+        if (!set) return '';
+        return String(set.round) + ':' + set.words.map(function (w) { return w.word; }).join('|');
+      }
+      function traceCircleNum(n) {
+        var marks = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩', '⑪', '⑫', '⑬', '⑭', '⑮', '⑯', '⑰', '⑱', '⑲', '⑳'];
+        return (n >= 1 && n <= marks.length) ? marks[n - 1] : String(n);
+      }
+
+      function traceGeom(pts) {
+        var cum = [0], len = 0;
+        for (var i = 1; i < pts.length; i++) {
+          len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+          cum.push(len);
+        }
+        return { pts: pts, cum: cum, len: len };
+      }
+
+      function tracePointAt(g, frac) {
+        if (!g || !g.len) return g ? g.pts[0] : [0, 0];
+        var target = Math.max(0, Math.min(1, frac)) * g.len;
+        for (var i = 1; i < g.pts.length; i++) {
+          if (g.cum[i] >= target) {
+            var seg = g.cum[i] - g.cum[i - 1];
+            var t = seg > 0 ? (target - g.cum[i - 1]) / seg : 0;
+            return [
+              g.pts[i - 1][0] + (g.pts[i][0] - g.pts[i - 1][0]) * t,
+              g.pts[i - 1][1] + (g.pts[i][1] - g.pts[i - 1][1]) * t
+            ];
+          }
+        }
+        return g.pts[g.pts.length - 1];
+      }
+
+      /* [lo, hi] 구간(획 길이 비율) 안에서 손가락에 가장 가까운 획 위의 점 */
+      function traceProject(g, x, y, lo, hi) {
+        var bestD = Infinity, bestF = lo;
+        if (!g || !g.len) return { dist: Infinity, frac: lo };
+        for (var i = 1; i < g.pts.length; i++) {
+          var s0 = g.cum[i - 1] / g.len, s1 = g.cum[i] / g.len;
+          if (s1 < lo || s0 > hi) continue;
+          var a = g.pts[i - 1], b = g.pts[i];
+          var dx = b[0] - a[0], dy = b[1] - a[1];
+          var l2 = dx * dx + dy * dy;
+          var t = l2 > 0 ? ((x - a[0]) * dx + (y - a[1]) * dy) / l2 : 0;
+          t = Math.max(0, Math.min(1, t));
+          var f = s0 + (s1 - s0) * t;
+          if (f < lo) f = lo;
+          if (f > hi) f = hi;
+          var tf = (s1 - s0) > 0 ? (f - s0) / (s1 - s0) : 0;
+          tf = Math.max(0, Math.min(1, tf));
+          var px = a[0] + dx * tf, py = a[1] + dy * tf;
+          var d = Math.hypot(x - px, y - py);
+          if (d < bestD) { bestD = d; bestF = f; }
+        }
+        return { dist: bestD, frac: bestF };
+      }
+
+      function traceClearAdvance() {
+        if (traceState.advTimer) { clearTimeout(traceState.advTimer); traceState.advTimer = null; }
+      }
+      function traceHidePraise() {
+        if (traceState.praiseTimer) { clearTimeout(traceState.praiseTimer); traceState.praiseTimer = null; }
+        var p = document.getElementById('fdTracePraise');
+        if (p) p.classList.remove('show');
+      }
+      function traceShowPraise(text) {
+        var p = document.getElementById('fdTracePraise');
+        if (!p) return;
+        p.textContent = text;
+        p.classList.remove('show');
+        void p.offsetWidth;
+        p.classList.add('show');
+        if (traceState.praiseTimer) clearTimeout(traceState.praiseTimer);
+        traceState.praiseTimer = setTimeout(function () { p.classList.remove('show'); }, 800);
+      }
+      function traceToast(msg) {
+        var t = document.getElementById('fdTraceToast');
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.add('show');
+        if (traceState.toastTimer) clearTimeout(traceState.toastTimer);
+        traceState.toastTimer = setTimeout(function () { t.classList.remove('show'); }, 1600);
+      }
+      function traceBeep(freq, dur) {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!traceState.actx) traceState.actx = new AC();
+          var ctx = traceState.actx;
+          if (ctx.state === 'suspended' && ctx.resume) { try { ctx.resume(); } catch (e) {} }
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          var t0 = ctx.currentTime;
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.exponentialRampToValueAtTime(0.12, t0 + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + dur + 0.03);
+        } catch (e) {}
+      }
+
+      function traceSaveProgress() {
+        try {
+          if (!traceState.set) return;
+          sessionStorage.setItem(traceStorageKey(traceState.set.round), JSON.stringify({
+            wp: traceState.wp,
+            wordIdx: traceState.wordIdx
+          }));
+        } catch (e) {}
+      }
+
+      function traceRestoreProgress() {
+        var wp = {}, wordIdx = 0;
+        try {
+          var raw = sessionStorage.getItem(traceStorageKey(traceState.set.round));
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              if (parsed.wp && typeof parsed.wp === 'object') wp = parsed.wp;
+              if (typeof parsed.wordIdx === 'number' && isFinite(parsed.wordIdx)) wordIdx = parsed.wordIdx;
+            }
+          }
+        } catch (e) {}
+        traceState.wp = wp;
+        traceState.wordIdx = Math.max(0, Math.min(traceState.set.words.length - 1, Math.floor(wordIdx)));
+      }
+
+      function traceAllDone() {
+        if (!traceState.set) return false;
+        for (var i = 0; i < traceState.set.words.length; i++) {
+          var w = traceState.set.words[i];
+          if ((traceState.wp[w.num] || 0) < traceSyllablesOf(w.word).length) return false;
+        }
+        return true;
+      }
+
+      function traceLoadSyllable() {
+        traceClearAdvance();
+        traceState.dragging = false;
+        traceState.pointerId = null;
+        traceState.prog = 0;
+        traceState.hintUntil = 0;
+        traceState.glowUntil = 0;
+        var word = traceWordObj();
+        if (!word) return;
+        var syls = traceSyllablesOf(word.word);
+        var done = traceState.wp[word.num] || 0;
+        var model;
+        if (done >= syls.length) {
+          traceState.sylIdx = syls.length - 1;
+          traceState.ch = syls[traceState.sylIdx];
+          model = traceGetModel(traceState.ch);
+          traceState.model = model;
+          traceState.strokes = model.strokes;
+          traceState.strokeIdx = traceState.strokes.length;
+        } else {
+          traceState.sylIdx = Math.max(0, done);
+          traceState.ch = syls[traceState.sylIdx];
+          model = traceGetModel(traceState.ch);
+          traceState.model = model;
+          traceState.strokes = model.strokes;
+          traceState.strokeIdx = 0;
+        }
+        traceState.geoms = model.geoms;
+        traceState.claimFor = -1;
+        traceState.wordSylCount = syls.length;
+        if (traceState.mode === 'word') {
+          var wordModels = [];
+          for (var wmI = 0; wmI < syls.length; wmI++) wordModels.push(traceGetModel(syls[wmI]));
+          traceState.wordModels = wordModels;
+        } else {
+          traceState.wordModels = [model];
+        }
+        traceUpdateUI();
+      }
+
+      function traceUpdateUI() {
+        if (!traceState.set) return;
+        var set = traceState.set;
+        var word = traceWordObj();
+        if (!word) return;
+        var syls = traceSyllablesOf(word.word);
+        var doneCount = traceState.wp[word.num] || 0;
+        var wordComplete = doneCount >= syls.length;
+
+        document.getElementById('fdTraceTitle').textContent = '✍️ 해리 받아쓰기 따라쓰기 ·\u00a0' + set.round + '차';
+        document.getElementById('fdTraceSub').textContent = '회색 글씨를 따라 검게 채워요';
+        document.getElementById('fdTraceDoneTitle').textContent = '🎉 1~' + set.words.length + '번 따라쓰기 완성!';
+        document.getElementById('fdTraceCount').textContent = (traceState.wordIdx + 1) + ' / ' + set.words.length;
+
+        var tiles = document.getElementById('fdTraceTiles');
+        tiles.textContent = '';
+        for (var i = 0; i < syls.length; i++) {
+          var t = fdtEl('div', 'trace-tile');
+          if (wordComplete || i < doneCount) t.classList.add('done');
+          else if (i === traceState.sylIdx) t.classList.add('cur');
+          t.appendChild(document.createTextNode(syls[i]));
+          if (wordComplete || i < doneCount) t.appendChild(fdtEl('span', 'tile-mark', '✓'));
+          tiles.appendChild(t);
+        }
+
+        document.getElementById('fdTraceNum').textContent = String(word.num);
+        document.getElementById('fdTraceWord').textContent = word.word;
+        var tagEl = document.getElementById('fdTraceTag');
+        if (tagEl) {
+          tagEl.textContent = word.tag || '';
+          tagEl.hidden = !word.tag;
+        }
+
+        var progText;
+        if (wordComplete) {
+          progText = syls.length + '글자 모두 완성! ✅';
+        } else {
+          progText = (traceState.sylIdx + 1) + '/' + syls.length + '번째 글자 · ' +
+            Math.min(traceState.strokeIdx + 1, traceState.strokes.length) + '/' + traceState.strokes.length + '획';
+        }
+        document.getElementById('fdTraceProg').textContent = progText;
+
+        var prevBtn = document.getElementById('fdTracePrevBtn');
+        var nextBtn = document.getElementById('fdTraceNextBtn');
+        prevBtn.disabled = traceState.wordIdx <= 0;
+        nextBtn.disabled = traceState.wordIdx >= set.words.length - 1;
+
+        var card = document.getElementById('fdTraceCard');
+        var doneCard = document.getElementById('fdTraceDoneCard');
+        if (traceState.finished) {
+          card.hidden = true;
+          doneCard.hidden = false;
+          traceHidePraise();
+        } else {
+          card.hidden = false;
+          doneCard.hidden = true;
+        }
+        traceLayoutCanvas();
+        traceDraw();
+      }
+
+      function traceStrokePolyline(ctx, g, frac, X, Y) {
+        if (!g || !g.pts.length) return;
+        var f = Math.max(0, Math.min(1, frac));
+        ctx.beginPath();
+        ctx.moveTo(X(g.pts[0][0]), Y(g.pts[0][1]));
+        if (f >= 1) {
+          for (var i = 1; i < g.pts.length; i++) ctx.lineTo(X(g.pts[i][0]), Y(g.pts[i][1]));
+        } else {
+          var target = f * g.len;
+          for (var j = 1; j < g.pts.length; j++) {
+            if (g.cum[j] <= target) {
+              ctx.lineTo(X(g.pts[j][0]), Y(g.pts[j][1]));
+            } else {
+              var seg = g.cum[j] - g.cum[j - 1];
+              var t = seg > 0 ? (target - g.cum[j - 1]) / seg : 0;
+              var a = g.pts[j - 1], b = g.pts[j];
+              ctx.lineTo(X(a[0] + (b[0] - a[0]) * t), Y(a[1] + (b[1] - a[1]) * t));
+              break;
+            }
+          }
+        }
+        ctx.stroke();
+      }
+
+      function traceRoundRect(ctx, x, y, w, h, r) {
+        var rr = Math.max(0, Math.min(r, w / 2, h / 2));
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.lineTo(x + w - rr, y);
+        ctx.arcTo(x + w, y, x + w, y + rr, rr);
+        ctx.lineTo(x + w, y + h - rr);
+        ctx.arcTo(x + w, y + h, x + w - rr, y + h, rr);
+        ctx.lineTo(x + rr, y + h);
+        ctx.arcTo(x, y + h, x, y + h - rr, rr);
+        ctx.lineTo(x, y + rr);
+        ctx.arcTo(x, y, x + rr, y, rr);
+        ctx.closePath();
+      }
+
+      /* 한 칸(글자)에 Jua 글리프를 단색으로 그린다. ox: 캔버스 안에서 칸의 왼쪽 위치 */
+      function traceDrawGlyph(ctx, ch, model, cell, ox, color) {
+        var pad = cell * TRACE_PAD;
+        var S = cell - pad * 2;
+        var F = TRACE_F_CELL * S;
+        var gx = ox + cell / 2 - model.off.cxE * F;
+        var gy = cell / 2 - model.off.cyE * F;
+        ctx.font = F + 'px ' + TRACE_FONT_FAMILY;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = color;
+        ctx.fillText(ch, gx, gy);
+      }
+
+      function traceDrawCross(ctx, ox, cell) {
+        var pad = cell * TRACE_PAD;
+        ctx.save();
+        ctx.strokeStyle = '#ece6da';
+        ctx.lineWidth = Math.max(1, cell * 0.004);
+        ctx.setLineDash([cell * 0.018, cell * 0.02]);
+        ctx.beginPath();
+        ctx.moveTo(ox + cell / 2, 2 + pad * 0.7);
+        ctx.lineTo(ox + cell / 2, cell - pad * 0.7);
+        ctx.moveTo(ox + pad * 0.7, cell / 2);
+        ctx.lineTo(ox + cell - pad * 0.7, cell / 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function traceDraw(now) {
+        var cv = document.getElementById('fdTraceCanvas');
+        if (!cv) return;
+        if (traceState.finished) return;
+        if (!fdtActive()) return;
+        var cssW = cv.clientWidth;
+        var cssH = cv.clientHeight;
+        if (!cssW || !cssH) return;
+        var dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+        var pxW = Math.round(cssW * dpr), pxH = Math.round(cssH * dpr);
+        if (cv.width !== pxW || cv.height !== pxH) { cv.width = pxW; cv.height = pxH; }
+        var ctx = cv.getContext('2d');
+        if (!ctx) return;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, cssW, cssH);
+
+        /* 종이는 라이트/다크 모드 모두 흰색 고정 — 회색 글씨가 검게 채워지는 게 보이도록 */
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, cssW, cssH);
+
+        var word = traceWordObj();
+        if (!word) return;
+        var wide = traceState.mode === 'word';
+        var syls = traceSyllablesOf(word.word);
+        var n = wide ? syls.length : 1;
+        var cell = wide ? cssH : cssW;
+        var doneCount = traceState.wp[word.num] || 0;
+        var wordComplete = doneCount >= syls.length;
+        var activeIdx = wide ? traceState.sylIdx : 0;
+        var now2 = (typeof now === 'number' && now > 0) ? now : traceNow();
+        var cur = traceState.strokeIdx;
+        var prog = traceState.prog;
+        var strokes = traceState.strokes;
+        var geoms = traceState.geoms;
+
+        var activeDone = wide
+          ? (wordComplete || activeIdx < doneCount)
+          : (wordComplete || cur >= strokes.length);
+        var activeCh = wide ? syls[activeIdx] : traceState.ch;
+        var activeModel = wide ? (traceState.wordModels && traceState.wordModels[activeIdx]) : traceState.model;
+
+        /* ── 1) 칸 테두리와 나머지 글자들 (완성=검정, 아직 안 쓴 글자=회색 가이드) ── */
+        for (var ci = 0; ci < n; ci++) {
+          var oxc = ci * cell;
+          var ch, model, isDone, isActive;
+          if (wide) {
+            ch = syls[ci];
+            model = traceState.wordModels && traceState.wordModels[ci];
+            isDone = wordComplete || ci < doneCount;
+            isActive = !isDone && ci === activeIdx;
+            ctx.save();
+            traceRoundRect(ctx, oxc + 2, 2, cell - 4, cell - 4, Math.max(10, cell * 0.075));
+            if (isActive) {
+              ctx.fillStyle = '#fffbf5';
+              ctx.fill();
+              ctx.lineWidth = Math.max(2.5, cell * 0.012);
+              ctx.strokeStyle = '#f97316';
+              ctx.stroke();
+            } else if (isDone) {
+              ctx.lineWidth = Math.max(2, cell * 0.008);
+              ctx.strokeStyle = '#86efac';
+              ctx.stroke();
+            } else {
+              ctx.lineWidth = Math.max(1.5, cell * 0.006);
+              ctx.strokeStyle = '#eadcc5';
+              ctx.stroke();
+            }
+            ctx.restore();
+            if (isActive) continue;
+          } else {
+            ch = traceState.ch;
+            model = traceState.model;
+            isDone = wordComplete || cur >= strokes.length;
+            isActive = !isDone;
+            if (isActive) continue;
+            traceDrawCross(ctx, oxc, cell);
+          }
+          if (!ch || !model) continue;
+          traceDrawGlyph(ctx, ch, model, cell, oxc, isDone ? '#111111' : '#d4d0c8');
+        }
+
+        /* ── 2) 지금 따라 쓰는 글자 ── */
+        if (activeDone || !activeCh || !activeModel) return;
+        var ox = wide ? activeIdx * cell : 0;
+        var pad = cell * TRACE_PAD;
+        var S = cell - pad * 2;
+        var X = function (x) { return ox + pad + x * S; };
+        var Y = function (y) { return pad + y * S; };
+
+        /* 십자 점선 안내선 */
+        traceDrawCross(ctx, ox, cell);
+
+        /* 실제 한글 폰트(Jua) 글리프 — 회색 가이드 글씨 */
+        var F = TRACE_F_CELL * S;
+        var gx = ox + cell / 2 - activeModel.off.cxE * F;
+        var gy = cell / 2 - activeModel.off.cyE * F;
+        ctx.font = F + 'px ' + TRACE_FONT_FAMILY;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = '#d4d0c8';
+        ctx.fillText(activeCh, gx, gy);
+
+        var g = geoms[cur];
+        if (!g) return;
+
+        /* 획순 보기 시범 */
+        var demo = 0;
+        if (traceState.hintUntil && now2 < traceState.hintUntil) {
+          var span = Math.max(1, traceState.hintUntil - traceState.hintStart);
+          demo = Math.max(0, Math.min(1, (now2 - traceState.hintStart) / span));
+        }
+
+        var frac = demo > 0 ? demo : prog;
+
+        /* 완료된 획 + 진행 중인 획을 붓으로 그린 뒤, 실제 글리프 모양 안쪽에만 검정으로 채운다 */
+        var maskCv = traceState.maskCanvas;
+        if (!maskCv) { maskCv = document.createElement('canvas'); traceState.maskCanvas = maskCv; }
+        if (maskCv.width !== pxW || maskCv.height !== pxH) { maskCv.width = pxW; maskCv.height = pxH; }
+        var mc = maskCv.getContext('2d');
+        if (!mc) return;
+        mc.setTransform(dpr, 0, 0, dpr, 0, 0);
+        mc.globalCompositeOperation = 'source-over';
+        mc.clearRect(0, 0, cssW, cssH);
+        mc.lineCap = 'round';
+        mc.lineJoin = 'round';
+        mc.strokeStyle = '#111111';
+        mc.lineWidth = Math.max(4, S * TRACE_BRUSH);
+        for (var j = 0; j < Math.min(cur, strokes.length); j++) traceStrokePolyline(mc, geoms[j], 1, X, Y);
+        if (frac > 0) traceStrokePolyline(mc, g, frac, X, Y);
+        mc.globalCompositeOperation = 'source-in';
+        mc.font = F + 'px ' + TRACE_FONT_FAMILY;
+        mc.textAlign = 'left';
+        mc.textBaseline = 'alphabetic';
+        mc.fillStyle = '#111111';
+        mc.fillText(activeCh, gx, gy);
+        /* 지금까지 쓴 획(1..cur+1)의 잉크 픽셀에만 칠한다 — 아직 안 쓴 획으로 번지지 않게 */
+        if (activeModel.strokeMap) {
+          var G = TRACE_GRID, N2 = G * G;
+          var claimCv = traceState.claimCanvas;
+          if (!claimCv) { claimCv = document.createElement('canvas'); claimCv.width = G; claimCv.height = G; traceState.claimCanvas = claimCv; }
+          if (traceState.claimFor !== cur) {
+            var cctx = claimCv.getContext('2d');
+            var img = traceState.claimImage;
+            if (!img || img.width !== G) {
+              img = cctx.createImageData(G, G);
+              traceState.claimImage = img;
+            }
+            var cd = img.data, smap = activeModel.strokeMap;
+            for (var ci2 = 0; ci2 < N2; ci2++) {
+              cd[ci2 * 4 + 3] = (smap[ci2] > cur + 1) ? 255 : 0;
+            }
+            cctx.putImageData(img, 0, 0);
+            traceState.claimFor = cur;
+          }
+          mc.globalCompositeOperation = 'destination-out';
+          mc.imageSmoothingEnabled = true;
+          mc.drawImage(claimCv, ox, 0, cell, cell);
+        }
+        mc.globalCompositeOperation = 'source-over';
+        ctx.drawImage(maskCv, 0, 0, cssW, cssH);
+
+        if (demo > 0) {
+          var dp = tracePointAt(g, demo);
+          ctx.beginPath();
+          ctx.arc(X(dp[0]), Y(dp[1]), Math.max(5, S * 0.022), 0, Math.PI * 2);
+          ctx.fillStyle = '#f97316';
+          ctx.fill();
+          return;
+        }
+
+        /* 시작점 주황 배지 (현재 획 번호) */
+        var sp = g.pts[0];
+        var pulse = 0;
+        if (traceState.glowUntil && now2 < traceState.glowUntil) {
+          pulse = Math.sin((now2 - (traceState.glowUntil - 900)) / 900 * Math.PI);
+          if (pulse < 0) pulse = 0;
+        }
+        var br = Math.max(15, S * 0.062) * (1 + 0.16 * pulse);
+        var bx = X(sp[0]), by = Y(sp[1]);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(bx, by, br, 0, Math.PI * 2);
+        ctx.fillStyle = '#f97316';
+        ctx.shadowColor = 'rgba(249, 115, 22, 0.45)';
+        ctx.shadowBlur = 10 + 10 * pulse;
+        ctx.fill();
+        ctx.restore();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 ' + Math.round(br * 1.15) + 'px Pretendard, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(cur + 1), bx, by + br * 0.05);
+
+        /* 지금 따라 쓴 구간 끝 표시 */
+        if (prog > 0 && !traceState.dragging) {
+          var cp = tracePointAt(g, prog);
+          ctx.beginPath();
+          ctx.arc(X(cp[0]), Y(cp[1]), Math.max(5, S * 0.022), 0, Math.PI * 2);
+          ctx.fillStyle = '#ea580c';
+          ctx.fill();
+        }
+
+        /* 움직이는 반짝이 점 — 아직 안 쓴 구간을 따라 방향 안내 */
+        if (!traceState.dragging) {
+          var pc = (now2 % 1500) / 1500;
+          var from = Math.max(prog + 0.04, 0.03);
+          var to = 0.97;
+          if (to > from) {
+            var tt = from + (to - from) * pc;
+            var pp = tracePointAt(g, tt);
+            ctx.save();
+            ctx.globalAlpha = 0.85 * Math.min(1, pc * 6) * Math.min(1, (1 - pc) * 6);
+            ctx.beginPath();
+            ctx.arc(X(pp[0]), Y(pp[1]), Math.max(4, S * 0.019), 0, Math.PI * 2);
+            ctx.fillStyle = '#fb923c';
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+      }
+
+      function traceLoop() {
+        traceState.rafId = 0;
+        if (!fdtActive()) return;
+        traceDraw();
+        if (fdtActive()) traceState.rafId = requestAnimationFrame(traceLoop);
+      }
+      function traceStartLoop() {
+        if (!traceState.rafId && fdtActive() && typeof requestAnimationFrame === 'function') {
+          traceState.rafId = requestAnimationFrame(traceLoop);
+        }
+      }
+      function traceStopLoop() {
+        if (traceState.rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(traceState.rafId);
+        traceState.rafId = 0;
+      }
+
+      function traceEventBox(e) {
+        var cv = document.getElementById('fdTraceCanvas');
+        var rect = cv.getBoundingClientRect();
+        if (!rect.width) return null;
+        if (traceState.mode === 'word') {
+          var n = Math.max(1, traceState.wordSylCount || 1);
+          var cellW = rect.width / n;
+          var lx = e.clientX - rect.left;
+          var ly = e.clientY - rect.top;
+          var cellIdx = Math.floor(lx / cellW);
+          if (cellIdx < 0) cellIdx = 0;
+          if (cellIdx >= n) cellIdx = n - 1;
+          var padW = cellW * TRACE_PAD;
+          var SW = cellW - padW * 2;
+          return {
+            x: (lx - cellIdx * cellW - padW) / SW,
+            y: (ly - padW) / SW,
+            cell: cellIdx
+          };
+        }
+        var pad = rect.width * TRACE_PAD;
+        var S = rect.width - pad * 2;
+        return {
+          x: (e.clientX - rect.left - pad) / S,
+          y: (e.clientY - rect.top - pad) / S,
+          cell: 0
+        };
+      }
+
+      function traceOnDown(e) {
+        if (traceState.finished || traceState.dragging) return;
+        if (!fdtActive()) return;
+        if (document.getElementById('fdTraceCard').hidden) return;
+        var cur = traceState.strokeIdx;
+        if (cur >= traceState.strokes.length) return;
+        var now = traceNow();
+        if (traceState.hintUntil && now < traceState.hintUntil) return;
+        var p = traceEventBox(e);
+        if (!p) return;
+        if (traceState.mode === 'word' && p.cell !== traceState.sylIdx) {
+          var tw = traceWordObj();
+          var tsyls = tw ? traceSyllablesOf(tw.word) : [];
+          if (p.cell < traceState.sylIdx) {
+            traceToast('그 글자는 다 썼어요! 지금은 ' + traceCircleNum(traceState.sylIdx + 1) + '번째 글자를 써요.');
+          } else {
+            traceToast('차례대로! 지금은 ' + traceCircleNum(traceState.sylIdx + 1) + '번째 글자 ' +
+              (tsyls[traceState.sylIdx] || '') + '을(를) 써요.');
+          }
+          return;
+        }
+        var g = traceState.geoms[cur];
+        if (!g || !g.pts.length) return;
+        var start = g.pts[0];
+        var dStart = Math.hypot(p.x - start[0], p.y - start[1]);
+        var dProg = Infinity;
+        if (traceState.prog > 0.04) {
+          var cp = tracePointAt(g, traceState.prog);
+          dProg = Math.hypot(p.x - cp[0], p.y - cp[1]);
+        }
+        var startOk = dStart <= TRACE_START_RADIUS;
+        var contOk = dProg <= TRACE_TOLERANCE;
+        if (!startOk && !contOk) {
+          traceState.glowUntil = now + 900;
+          traceToast(traceCircleNum(cur + 1) + '번 동그라미에서 시작해 볼까?');
+          return;
+        }
+        traceState.dragging = true;
+        traceState.pointerId = e.pointerId;
+        try { e.preventDefault(); } catch (err) {}
+        try { document.getElementById('fdTraceCanvas').setPointerCapture(e.pointerId); } catch (err) {}
+        if (startOk && !(contOk && dProg < dStart && traceState.prog > 0.04)) {
+          traceState.prog = 0;
+        }
+      }
+
+      function traceOnMove(e) {
+        if (!traceState.dragging || e.pointerId !== traceState.pointerId) return;
+        var cur = traceState.strokeIdx;
+        if (cur >= traceState.strokes.length) return;
+        var g = traceState.geoms[cur];
+        if (!g) return;
+        var p = traceEventBox(e);
+        if (!p) return;
+        try { e.preventDefault(); } catch (err) {}
+        var lo = Math.max(0, traceState.prog - 0.03);
+        /* 아주 짧은 점 획(ㅊ·ㅎ의 첫 점)도 한 번의 손가락 움직임으로 따라갈 수 있게 */
+        var fracStep = Math.max(TRACE_MAX_STEP, 0.05 / Math.max(0.001, g.len));
+        var hi = Math.min(1, Math.max(traceState.prog + fracStep, 0.12));
+        var r = traceProject(g, p.x, p.y, lo, hi);
+        if (r.dist <= TRACE_TOLERANCE && r.frac > traceState.prog) {
+          traceState.prog = r.frac;
+          if (traceState.prog >= TRACE_DONE_FRAC) traceCompleteStroke();
+        }
+      }
+
+      function traceOnUp(e) {
+        if (e.pointerId !== traceState.pointerId) return;
+        traceState.dragging = false;
+        traceState.pointerId = null;
+      }
+
+      function traceCompleteStroke() {
+        traceState.dragging = false;
+        traceState.pointerId = null;
+        traceState.prog = 0;
+        traceState.hintUntil = 0;
+        traceState.strokeIdx = Math.min(traceState.strokes.length, traceState.strokeIdx + 1);
+        traceBeep(880, 0.09);
+        if (traceState.strokeIdx >= traceState.strokes.length) {
+          traceOnSyllableComplete();
+        } else {
+          traceUpdateUI();
+        }
+      }
+
+      function traceOnSyllableComplete() {
+        traceClearAdvance();
+        var word = traceWordObj();
+        if (!word) return;
+        var syls = traceSyllablesOf(word.word);
+        var num = word.num;
+        traceState.wp[num] = Math.max(traceState.wp[num] || 0, traceState.sylIdx + 1);
+        traceSaveProgress();
+        traceBeep(1175, 0.16);
+        traceUpdateUI();
+        traceState.advTimer = setTimeout(function () {
+          traceState.advTimer = null;
+          if ((traceState.wp[num] || 0) >= syls.length) {
+            traceOnWordComplete();
+          } else {
+            traceLoadSyllable();
+          }
+        }, 550);
+      }
+
+      function traceOnWordComplete() {
+        traceClearAdvance();
+        traceShowPraise('잘했어요! ⭐');
+        traceBeep(1318, 0.12);
+        setTimeout(function () { traceBeep(1568, 0.2); }, 130);
+        var isLast = traceState.wordIdx >= traceState.set.words.length - 1;
+        traceState.advTimer = setTimeout(function () {
+          traceState.advTimer = null;
+          traceHidePraise();
+          if (isLast) {
+            traceState.finished = traceAllDone();
+            traceUpdateUI();
+          } else {
+            traceState.wordIdx++;
+            traceSaveProgress();
+            traceLoadSyllable();
+          }
+        }, 900);
+      }
+
+      function traceGoWord(idx) {
+        if (!traceState.set) return;
+        traceClearAdvance();
+        traceHidePraise();
+        traceState.finished = false;
+        traceState.wordIdx = Math.max(0, Math.min(traceState.set.words.length - 1, idx));
+        traceSaveProgress();
+        traceLoadSyllable();
+      }
+
+      function traceResetWord() {
+        var word = traceWordObj();
+        if (!word) return;
+        traceClearAdvance();
+        traceHidePraise();
+        traceState.finished = false;
+        traceState.wp[word.num] = 0;
+        traceSaveProgress();
+        traceLoadSyllable();
+      }
+
+      /* 한글 폰트(Jua) 로드가 늦는 기기 대비: 준비되면 모델을 다시 정렬해 한 번 더 그린다 */
+      function traceFontsCheckReady() {
+        try {
+          if (!traceMeasureCanvas) traceMeasureCanvas = document.createElement('canvas');
+          traceMeasureCanvas.width = 8; traceMeasureCanvas.height = 8;
+          var c = traceMeasureCanvas.getContext('2d');
+          if (!c) return false;
+          c.font = '100px "Jua", monospace';
+          var w1 = c.measureText('가넓뷁').width;
+          c.font = '100px "NoSuchTraceFont__", monospace';
+          var w2 = c.measureText('가넓뷁').width;
+          if (Math.abs(w1 - w2) > 0.5) return true;
+          try {
+            if (document.fonts && document.fonts.check && document.fonts.check('100px Jua', '가')) {
+              /* @font-face로 늦게 붙은 경우: FontFace 목록에 Jua가 있을 때만 인정 */
+              if (document.fonts.forEach) {
+                var hasFace = false;
+                document.fonts.forEach(function (f) { if (f && f.family && String(f.family).replace(/"/g, '') === 'Jua') hasFace = true; });
+                if (hasFace) return true;
+              }
+            }
+          } catch (e2) {}
+          return false;
+        } catch (e) { return false; }
+      }
+      function traceOnFontsReady() {
+        if (traceState.fontsReady) return;
+        if (!traceFontsCheckReady()) return;
+        traceState.fontsReady = true;
+        traceResetModelCache();
+        if (fdtActive() && traceState.inited) fdtRefreshFromStorage(true);
+      }
+      function traceSetupFonts() {
+        if (traceState.fontsReady) return;
+        if (traceFontsCheckReady()) { traceState.fontsReady = true; return; }
+        try {
+          if (document.fonts && document.fonts.load) {
+            var p = document.fonts.load('100px Jua', '가');
+            if (p && p.then) p.then(traceOnFontsReady, function () {});
+          }
+          if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+            document.fonts.ready.then(traceOnFontsReady, function () {});
+          }
+        } catch (e) {}
+      }
+
+      /* ── 저장값(fd_trace_set) 읽기 ── */
+      function fdtLsGet(k, fb) {
+        try { var v = localStorage.getItem(k); return v === null ? fb : v; } catch (e) { return fb; }
+      }
+      function fdtEl(tag, cls, text) {
+        var n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text !== undefined && text !== null) n.appendChild(document.createTextNode(text));
+        return n;
+      }
+      function fdtParseSet() {
+        var raw = fdtLsGet('fd_trace_set', '');
+        if (!raw) return null;
+        var obj = null;
+        try { obj = JSON.parse(raw); } catch (e) { return null; }
+        if (!obj || !Array.isArray(obj.words)) return null;
+        var words = [];
+        for (var i = 0; i < obj.words.length; i++) {
+          var w = obj.words[i];
+          if (!w || !w.word) continue;
+          var word = String(w.word).trim();
+          if (!word) continue;
+          words.push({
+            num: (typeof w.num === 'number' && isFinite(w.num)) ? w.num : (i + 1),
+            word: word,
+            tag: w.tag ? String(w.tag) : ''
+          });
+        }
+        if (!words.length) return null;
+        return {
+          round: (obj.round !== undefined && obj.round !== null && obj.round !== '') ? obj.round : '-',
+          date: obj.date ? String(obj.date) : '',
+          words: words
+        };
+      }
+
+      function fdtRefreshFromStorage(force) {
+        var set = fdtParseSet();
+        var emptyEl = document.getElementById('fdTraceEmpty');
+        var cardEl = document.getElementById('fdTraceCard');
+        var doneEl = document.getElementById('fdTraceDoneCard');
+        var tilesEl = document.getElementById('fdTraceTiles');
+        if (!set) {
+          traceClearAdvance();
+          traceHidePraise();
+          traceState.set = null;
+          traceState.sig = '';
+          traceState.finished = false;
+          traceState.dragging = false;
+          traceState.pointerId = null;
+          emptyEl.classList.remove('hidden');
+          cardEl.hidden = true;
+          doneEl.hidden = true;
+          tilesEl.textContent = '';
+          document.getElementById('fdTraceTitle').textContent = '✍️ 해리 받아쓰기 따라쓰기';
+          document.getElementById('fdTraceSub').textContent = '아직 준비된 단어가 없어요';
+          document.getElementById('fdTraceCount').textContent = '';
+          document.getElementById('fdTraceProg').textContent = '';
+          document.getElementById('fdTraceWord').textContent = '';
+          var tagEl = document.getElementById('fdTraceTag');
+          if (tagEl) { tagEl.textContent = ''; tagEl.hidden = true; }
+          return;
+        }
+        emptyEl.classList.add('hidden');
+        var sig = traceSetSig(set);
+        if (force || sig !== traceState.sig) {
+          traceClearAdvance();
+          traceHidePraise();
+          traceState.dragging = false;
+          traceState.pointerId = null;
+          traceState.sig = sig;
+          traceState.set = set;
+          traceRestoreProgress();
+          traceState.finished = traceAllDone();
+          if (traceState.finished) traceState.wordIdx = set.words.length - 1;
+          traceLoadSyllable();
+        } else {
+          traceUpdateUI();
+        }
+      }
+
+      function fdtOpen() {
+        if (traceState.open) return;
+        var modal = document.getElementById('fdTraceModal');
+        if (!modal) return;
+        modal.classList.add('show');
+        traceState.open = true;
+        traceState.inited = true;
+        traceState.mode = traceWantsWide() ? 'word' : 'single';
+        traceSetupFonts();
+        fdtRefreshFromStorage(true);
+        traceCheckMode();
+        traceStartLoop();
+      }
+
+      function fdtClose() {
+        traceStopLoop();
+        traceState.open = false;
+        traceState.dragging = false;
+        traceState.pointerId = null;
+        traceClearAdvance();
+        traceHidePraise();
+        var t = document.getElementById('fdTraceToast');
+        if (t) t.classList.remove('show');
+        var modal = document.getElementById('fdTraceModal');
+        if (modal) modal.classList.remove('show');
+      }
+
+      document.getElementById('fdTraceResetBtn').addEventListener('click', traceResetWord);
+      document.getElementById('fdTraceHintBtn').addEventListener('click', function () {
+        if (traceState.finished || traceState.dragging) return;
+        if (traceState.strokeIdx >= traceState.strokes.length) return;
+        var now = traceNow();
+        traceState.hintStart = now;
+        traceState.hintUntil = now + 1100;
+      });
+      document.getElementById('fdTracePrevBtn').addEventListener('click', function () { traceGoWord(traceState.wordIdx - 1); });
+      document.getElementById('fdTraceNextBtn').addEventListener('click', function () { traceGoWord(traceState.wordIdx + 1); });
+      document.getElementById('fdTraceRestartBtn').addEventListener('click', function () {
+        traceClearAdvance();
+        traceHidePraise();
+        traceState.wp = {};
+        traceState.wordIdx = 0;
+        traceState.finished = false;
+        traceSaveProgress();
+        traceLoadSyllable();
+        traceStartLoop();
+      });
+      document.getElementById('fdTraceCloseBtn').addEventListener('click', fdtClose);
+      document.getElementById('fdTraceDoneCloseBtn').addEventListener('click', fdtClose);
+
+      (function bindTraceCanvas() {
+        var cv = document.getElementById('fdTraceCanvas');
+        cv.addEventListener('pointerdown', traceOnDown);
+        cv.addEventListener('pointermove', traceOnMove);
+        cv.addEventListener('pointerup', traceOnUp);
+        cv.addEventListener('pointercancel', traceOnUp);
+        cv.addEventListener('lostpointercapture', function (e) {
+          if (e.pointerId === traceState.pointerId) {
+            traceState.dragging = false;
+            traceState.pointerId = null;
+          }
+        });
+        window.addEventListener('resize', function () {
+          if (fdtActive()) traceCheckMode();
+        });
+        try {
+          if (traceWideQuery) {
+            var fdtModeChanged = function () { if (fdtActive()) traceCheckMode(); };
+            if (traceWideQuery.addEventListener) traceWideQuery.addEventListener('change', fdtModeChanged);
+            else if (traceWideQuery.addListener) traceWideQuery.addListener(fdtModeChanged);
+          }
+        } catch (e) {}
+      })();
+
+      /* 검증·디버깅용 핸들 */
+      window.__fdTrace = { state: traceState, getModel: traceGetModel, invalidate: traceResetModelCache, fit: traceFitSyllable };
+      window.FdTrace = { open: fdtOpen, close: fdtClose, refresh: fdtRefreshFromStorage, state: traceState };
     })();
   </script>
 
