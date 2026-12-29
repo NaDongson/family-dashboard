@@ -420,6 +420,22 @@
     .check-row.done .check-box { background: #22c55e; color: #fff; }
     .check-text { font-size: 14px; font-weight: 700; word-break: break-word; }
     .check-row.done .check-text { text-decoration: line-through; color: #475569; }
+    /* 아침 미션 시간 제한(06:00~08:00, 부모 모드는 예외) */
+    .check-row.morning-locked { opacity: 0.55; background: #eef2f7; cursor: not-allowed; }
+    .check-row .morning-lock-badge { font-size: 11px; font-weight: 800; color: #475569; white-space: nowrap; flex-shrink: 0; }
+    .morning-lock-bar {
+      display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
+      padding: 8px 12px; margin-bottom: 10px; border: 2px dashed #94a3b8; border-radius: 12px;
+      background: #f1f5f9; font-size: 13px; font-weight: 800; color: #475569; text-align: center;
+    }
+    .morning-lock-bar.open { border-color: #16a34a; border-style: solid; background: #dcfce7; color: #166534; }
+    .fd-toast {
+      position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translate(-50%, 16px);
+      max-width: min(92vw, 440px); padding: 12px 18px; border-radius: 14px; background: #0f172a; color: #fff;
+      font-size: 14px; font-weight: 800; line-height: 1.5; text-align: center; z-index: 2000;
+      opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; box-shadow: 0 6px 20px rgba(15,23,42,.35);
+    }
+    .fd-toast.show { opacity: 0.96; transform: translate(-50%, 0); }
 
     .del-btn { padding: 3px 8px; font-size: 12px; background: #fee2e2; border-width: 2px; }
     .inline-form { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -2244,7 +2260,7 @@
         </div>
         <div class="card-head">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <h2 class="card-title" id="morningKidTitle">👦 현우 아침 미션 (07:00~08:00)</h2>
+            <h2 class="card-title" id="morningKidTitle">👦 현우 아침 미션 (06:00~08:00)</h2>
             <button type="button" id="hwLunchBtn" style="background:#fef08a;color:#92400e;font-weight:800;white-space:nowrap;">🔊 오늘 점심</button>
           </div>
           <span class="pill-stat" id="morningTabStat">0/5</span>
@@ -2255,6 +2271,7 @@
           <button type="button" id="morningTodayBtn">오늘</button>
           <button type="button" id="morningResetDateBtn" style="background:#fee2e2;color:#b91c1c;">체크 초기화</button>
         </div>
+        <div id="morningLockBar" class="morning-lock-bar">🔒 아침 미션은 오전 6시~8시에만 선택할 수 있어요 (부모 모드에서는 언제든 가능)</div>
         <div id="morningTabList" class="morning-split" style="margin-bottom:14px;"></div>
         <div style="border-top:2px dashed #cbd5e1;padding-top:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -5623,6 +5640,40 @@
       // ===== 11. 등원 도우미 (07:00~08:00 + 칭찬 음성 + 3초 어른 해제 + 현우/해리 구분 + 부모 날짜 확인) =====
       let selectedMorningDate = null;
 
+      // 아침 미션 선택 가능 시간: 매일 06:00~08:00(분 단위, 08:00 포함) 또는 부모 모드(PIN 1195)
+      const MORNING_OPEN_MINS = 6 * 60;
+      const MORNING_CLOSE_MINS = 8 * 60;
+      const MORNING_LOCK_MSG = '아침 미션은 오전 6시~8시에만 선택할 수 있어요! (부모 모드에서는 언제든 가능)';
+      let lastMorningLocked = null;
+      let fdToastTimer = null;
+
+      function isMorningTimeWindow(now) {
+        const d = now || new Date();
+        const mins = d.getHours() * 60 + d.getMinutes();
+        return mins >= MORNING_OPEN_MINS && mins <= MORNING_CLOSE_MINS;
+      }
+
+      function isMorningLocked() {
+        return !isMorningTimeWindow() && !isParentMode();
+      }
+
+      function showFdToast(msg, ms) {
+        const t = document.getElementById('fdToast');
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.add('show');
+        if (fdToastTimer) clearTimeout(fdToastTimer);
+        fdToastTimer = setTimeout(() => t.classList.remove('show'), ms || 2600);
+      }
+
+      function syncMorningLockState() {
+        const locked = isMorningLocked();
+        if (locked !== lastMorningLocked) {
+          lastMorningLocked = locked;
+          renderMorning();
+        }
+      }
+
       function getActiveMorningDate() {
         const todayStr = getLogicalDate(new Date());
         if (isParentMode() && selectedMorningDate) {
@@ -5637,6 +5688,10 @@
       }
 
       function toggleMorningMission(kid, m) {
+        if (isMorningLocked()) {
+          showFdToast(MORNING_LOCK_MSG);
+          return;
+        }
         const lDate = getActiveMorningDate();
         const todayStr = getLogicalDate(new Date());
         const key = `fd_morning_${lDate}_${kid}_${m.id}`;
@@ -5673,16 +5728,18 @@
 
       function buildMorningSingleHtml(kidKey, dateStr) {
         const kidName = kidKey === 'hyunwoo' ? '👦 현우 아침 미션' : '👧 해리 아침 미션';
+        const locked = isMorningLocked();
         const doneCnt = MORNING_MISSIONS.filter(m => isMorningDone(kidKey, m.id, dateStr)).length;
         const rows = MORNING_MISSIONS.map(m => {
           const done = isMorningDone(kidKey, m.id, dateStr);
           return `
-            <div class="check-row ${done ? 'done' : ''}" data-morning-kid="${kidKey}" data-morning-id="${m.id}">
+            <div class="check-row ${done ? 'done' : ''}${locked ? ' morning-locked' : ''}" data-morning-kid="${kidKey}" data-morning-id="${m.id}"${locked ? ' aria-disabled="true"' : ''}>
               <div class="check-left">
                 <div class="check-box">${done ? '✓' : ''}</div>
                 <span style="font-size:18px;">${m.icon}</span>
                 <span class="check-text">${m.label}</span>
               </div>
+              ${locked ? '<span class="morning-lock-badge">🔒 06:00~08:00</span>' : ''}
             </div>
           `;
         }).join('');
@@ -5898,7 +5955,18 @@
         }
         const mTitle = document.getElementById('morningKidTitle');
         if (mTitle) {
-          mTitle.textContent = '🌅 현우·해리 아침 미션 (07:00~08:00)';
+          mTitle.textContent = '🌅 현우·해리 아침 미션 (06:00~08:00)';
+        }
+        const morningLocked = isMorningLocked();
+        lastMorningLocked = morningLocked;
+        const lockBar = document.getElementById('morningLockBar');
+        if (lockBar) {
+          lockBar.classList.toggle('open', !morningLocked);
+          lockBar.textContent = morningLocked
+            ? '🔒 아침 미션은 오전 6시~8시에만 선택할 수 있어요 (부모 모드에서는 언제든 가능)'
+            : (isParentMode()
+              ? '🔓 부모 모드: 아침 미션을 언제든 선택할 수 있어요'
+              : '✅ 지금은 아침 미션 선택 시간(06:00~08:00)이에요');
         }
         const hwLunchBtn = document.getElementById('hwLunchBtn');
         if (hwLunchBtn) {
@@ -6524,6 +6592,7 @@
         renderTidy();
         renderExpEventUI();
         checkTimeOverlays();
+        syncMorningLockState();
       }
 
       // ===== 14-1. 부모 모드 (비밀번호 잠금/해제) =====
@@ -8886,6 +8955,6 @@
     })();
   </script>
 
-
+  <div class="fd-toast" id="fdToast" role="status" aria-live="polite"></div>
 </body>
 </html>
